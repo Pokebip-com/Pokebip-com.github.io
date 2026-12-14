@@ -34,7 +34,7 @@ async function getData() {
 }
 
 function getTowerName(towerId) {
-    const tower = jData.proto.passioTower.find(t => t.towerId === towerId);
+    const tower = findBy(jData.proto.passioTower, "towerId", towerId);
     return tower ? tower.name : '';
 }
 
@@ -97,11 +97,11 @@ function fetchNPCs() {
 
     const battle = jData.proto.battle.find(b => b.battleId === storyQuestDetail.battleIds[0]);
 
-    const battleParams = jData.proto.battleParameter.find(bp => bp.battleParameterId === battle.battleParameterId);;
+    const battleParams = findBy(jData.proto.battleParameter, "battleParameterId", battle.battleParameterId);;
 
-    towerData.npc.center = jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId1);
-    towerData.npc.left = jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId2);
-    towerData.npc.right = jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId3);
+    towerData.npc.center = findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId1);
+    towerData.npc.left = findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId2);
+    towerData.npc.right = findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId3);
 
     towerData.npc.center.enemyOverwriteParams = jData.proto.enemyOverwriteParameter.find(eop => eop.enemyOverwriteParameterId.toString() === towerData.currentFloor.enemyOverwriteParameter[0].toString());
     towerData.npc.left.enemyOverwriteParams = towerData.npc.right.enemyOverwriteParams = jData.proto.enemyOverwriteParameter.find(eop => eop.enemyOverwriteParameterId.toString() === towerData.currentFloor.enemyOverwriteParameter[1].toString());
@@ -212,7 +212,7 @@ function renderPokemonTabs() {
 
     $('#pokemonTabs').innerHTML = ['left', 'center', 'right'].map(slot => {
         const npc = towerData.npc[slot];
-        const monster = jData.proto.monsterBase.find(mb => mb.actorId === npc.monsterActorId);
+        const monster = findBy(jData.proto.monsterBase, "actorId", npc.monsterActorId);
         const monsterName = jData.lsd.monsterName[monster.monsterNameId];
         return `
             <button class="pokemon-tab ${slot === state.npc ? 'is-active' : ''} ${slot === 'left' ? 'slot-left' : slot === 'center' ? 'slot-center' : 'slot-right'}" type="button" data-slot="${slot}">
@@ -258,7 +258,7 @@ function renderPokemonPanel() {
         return;
     }
 
-    const monster = jData.proto.monsterBase.find(mb => mb.actorId === npc.monsterActorId);
+    const monster = findBy(jData.proto.monsterBase, "actorId", npc.monsterActorId);
     const monsterName = jData.lsd.monsterName[monster.monsterNameId];
 
     const moves = [];

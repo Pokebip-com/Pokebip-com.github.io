@@ -136,7 +136,7 @@ function setContent() {
 
 function getRewardsDetails(chest, boxesWeight) {
     const chances = (chest.weight / boxesWeight) * 100;
-    const rewardsList = jData.proto.passioTowerRandomBox.filter(box => box.itemId === chest.itemId);
+    const rewardsList = filterBy(jData.proto.passioTowerRandomBox, "itemId", chest.itemId);
     const itemsWeight = rewardsList.reduce((total, box) => total + box.weight, 0);
 
     let p = document.createElement("p");
@@ -196,7 +196,7 @@ function setMainUL() {
     for(let set = 1;;set++) {
         let isSetVisible = true;
 
-        let setData = jData.proto.battleRallyRoleBonusSet.filter(brrbs => brrbs.setId === set);
+        let setData = filterBy(jData.proto.battleRallyRoleBonusSet, "setId", set);
 
         if(setData.length === 0) {
             break;

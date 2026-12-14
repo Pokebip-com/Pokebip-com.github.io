@@ -69,9 +69,9 @@ printEnemies = (enemyIds, battleParams) => {
 
     let npcs = [];
 
-    npcs.push(jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId1));
-    npcs.push(jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId2));
-    npcs.push(jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId3));
+    npcs.push(findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId1));
+    npcs.push(findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId2));
+    npcs.push(findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId3));
 
     for(let i = 0; i < npcs.length; i++) {
         let npc = npcs[i];
@@ -79,7 +79,7 @@ printEnemies = (enemyIds, battleParams) => {
         let enemyId = enemyIds[isCenter ? 0 : 1];
         const enemyType = isCenter ? "Center" : "Side";
         let enemy = jData.proto.gvGEnemyOverwrite.find(e => e.gvgEnemyOverwriteId.toString() === enemyId.toString());
-        let monster = jData.proto.monsterBase.find(mb => mb.actorId === npc.monsterActorId);
+        let monster = findBy(jData.proto.monsterBase, "actorId", npc.monsterActorId);
         const monsterName = jData.lsd.monsterName[monster.monsterNameId];
 
         console.log(npc);
@@ -411,7 +411,7 @@ printRound = (roundId, themeId, roundNum) => {
     const storyQuestDetail = jData.proto.storyQuestDetail.find(sqd => sqd.storyQuestId.toString() === storyQuest.storyQuestId.toString());
     const questName = jData.lsd.storyQuestName[storyQuest.questNameId];
     const battle = jData.proto.battle.find(b => b.battleId === storyQuestDetail.battleIds[0]);
-    const battleParams = jData.proto.battleParameter.find(bp => bp.battleParameterId === battle.battleParameterId);
+    const battleParams = findBy(jData.proto.battleParameter, "battleParameterId", battle.battleParameterId);
 
     let h4 = document.createElement("h4");
     h4.innerHTML = `Cycle ${roundNum} - ${questName} (${roundId})`;
@@ -489,8 +489,8 @@ printBoss = (bossId, bossListDiv) => {
 }
 
 printGvG = (GvG) => {
-    const eqg = jData.proto.eventQuestGroup.find(eqg => eqg.questGroupId === GvG.eventQuestGroupId.toString());
-    const banner = jData.proto.banner.find(b => b.bannerId === eqg.bannerId);
+    const eqg = findBy(jData.proto.eventQuestGroup, "questGroupId", GvG.eventQuestGroupId.toString());
+    const banner = findBy(jData.proto.banner, "bannerId", eqg.bannerId);
     const gvgName = `${jData.lsd.bannerText[banner.text1Id]} - ${jData.lsd.bannerText[banner.text2Id].replace("\n", " ")}`;
 
     let gvgList = document.getElementById("gvgList");

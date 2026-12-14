@@ -97,8 +97,8 @@ function getMissionInfo(mission) {
 }
 
 function getBipcodeMissionGroupTable(missionGroupId) {
-    let missionGroup = jData.proto.missionGroup.find(mg => mg.missionGroupId === missionGroupId);
-    let missions = jData.proto.mission.filter(m => m.missionGroupId === missionGroupId);
+    let missionGroup = findBy(jData.proto.missionGroup, "missionGroupId", missionGroupId);
+    let missions = filterBy(jData.proto.mission, "missionGroupId", missionGroupId);
 
     let tableStr = "[center][table]\n";
     tableStr += "\t[tr][th]N°[/th][th]Mission[/th][th]Récompense obtenue[/th][/tr]\n";
@@ -115,8 +115,8 @@ function getBipcodeMissionGroupTable(missionGroupId) {
 }
 
 function setMissionGroupInfos(missionGroupId) {
-    let missionGroup = jData.proto.missionGroup.find(mg => mg.missionGroupId === missionGroupId);
-    let missions = jData.proto.mission.filter(m => m.missionGroupId === missionGroupId);
+    let missionGroup = findBy(jData.proto.missionGroup, "missionGroupId", missionGroupId);
+    let missions = filterBy(jData.proto.mission, "missionGroupId", missionGroupId);
 
     let table = document.createElement("table");
     table.classList.add("bipcode");

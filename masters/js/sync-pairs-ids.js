@@ -47,7 +47,7 @@ function getTrainerUID(t) {
 }
 
 function getMonsterUID(t, m, variation) {
-    const mon = jData.proto.monster.find(mon => mon.monsterId === m);
+    const mon = findBy(jData.proto.monster, "monsterId", m);
     const mbid = variation === null ? mon.monsterBaseId : getMonsterBaseIdFromActorId(variation.actorId);
     const mb = jData.proto.monsterBase.find(mb => mb.monsterBaseId.toString() === mbid.toString());
 
@@ -73,7 +73,7 @@ function getUID(t, m = null, variation = null) {
 }
 
 function getEvoData(t, taid) {
-    const evos = jData.proto.monsterEvolution.filter(me => me.trainerId === t.trainerId);
+    const evos = filterBy(jData.proto.monsterEvolution, "trainerId", t.trainerId);
     let data = [];
 
     if(evos.length === 0) return data;

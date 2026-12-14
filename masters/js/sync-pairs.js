@@ -155,11 +155,66 @@ class SyncGridShareManager {
 
 const syncGridShareManager = new SyncGridShareManager();
 
+// AbilityPanel is loaded pair by pair (data-slim/ability-panel/<trainerId>.json, ~10 KB)
+// instead of the full 7 MB file. jData.proto.abilityPanel holds the rows of the pairs
+// loaded so far, so filterBy(jData.proto.abilityPanel, "trainerId", id) is unchanged.
+const pairPanelPromises = new Map();
+const loadedPairPanels = new Set();
+let allPanelsPromise = null;
+let allPanelsLoaded = false;
+
+function arePairPanelsLoaded(trainerId) {
+    return allPanelsLoaded || loadedPairPanels.has(trainerId);
+}
+
+function loadPairPanels(trainerId) {
+    if (allPanelsPromise) return allPanelsPromise;
+    if (!pairPanelPromises.has(trainerId)) {
+        const promise = jsonCache.fetchData(`${jsonCache.baseDir}/data-slim/ability-panel/${encodeURIComponent(trainerId)}.json`, true)
+            .then(panels => {
+                if (allPanelsPromise) {
+                    return allPanelsPromise; // the full file is being loaded: wait for it
+                }
+                jData.proto.abilityPanel.push(...panels);
+                loadedPairPanels.add(trainerId);
+            })
+            // Missing file (pair added before the slim files were regenerated): use the full file
+            .catch(() => loadAllPanels())
+            .catch(error => {
+                pairPanelPromises.delete(trainerId);
+                throw error;
+            });
+        pairPanelPromises.set(trainerId, promise);
+    }
+    return pairPanelPromises.get(trainerId);
+}
+
+function loadAllPanels() {
+    if (!allPanelsPromise) {
+        allPanelsPromise = jsonCache.fetchData(`${jsonCache.baseDir}/data/proto/AbilityPanel.json`, true)
+            .then(panels => {
+                jData.proto.abilityPanel = panels;
+                allPanelsLoaded = true;
+            })
+            .catch(error => {
+                allPanelsPromise = null;
+                throw error;
+            });
+    }
+    return allPanelsPromise;
+}
+
 async function getData() {
+
+    // Start loading the panels of the pair given in the URL right away
+    jData.proto.abilityPanel = [];
+    const urlPairId = new URL(window.location).searchParams.get('pair');
+    if (urlPairId !== null) {
+        loadPairPanels(urlPairId).catch(() => {});
+    }
 
     // PROTO
     jsonCache.preloadProto("Ability");
-    jsonCache.preloadProto("AbilityPanel");
     jsonCache.preloadProto("AbilityPanelReleaseItemSet");
     jsonCache.preloadProto("AbilityReleaseCondition");
     jsonCache.preloadProto("ExRoleStatusUp");
@@ -192,6 +247,9 @@ async function getData() {
 
     // Custom
     jsonCache.preloadCustom("version_release_dates");
+
+    // Slim
+    jsonCache.preloadSlim("ability-panel-summary", null, true);
 
     preloadUtils(true);
     preloadMovePassiveSkills();
@@ -428,7 +486,7 @@ function getStatRow(name, statValues, rarity, level, exRoleBonus, scale = 1) {
     let pointBIdx = breakPointLevels.findIndex((a) => a >= level);
     let pointAIdx = pointBIdx - 1;
 
-    let buildupParameter = jData.proto.trainerBuildupParameter.filter(tbp => tbp.trainerId === syncPairSelect.value);
+    let buildupParameter = filterBy(jData.proto.trainerBuildupParameter, "trainerId", syncPairSelect.value);
     let buildupBonus = 0;
 
     let numCols = 6 - rarity + 1;
@@ -494,7 +552,7 @@ function setStatsTable(input, statsDiv, monsterData, variation = null, hasExRole
 
     if (exRoleStats) {
         let exRoleId = getExRoleId(syncPairSelect.value);
-        exRoleBonus = jData.proto.exRoleStatusUp.find(ersu => ersu.roleId === exRoleId);
+        exRoleBonus = findBy(jData.proto.exRoleStatusUp, "roleId", exRoleId);
     }
 
     table.appendChild(headRow);
@@ -624,7 +682,7 @@ function addPassiveRow(table, passiveId, isSpecialAwaking = false) {
 }
 
 function setPairPassives(contentDiv, monsterId, variation = null) {
-    let tr = jData.proto.trainer.find(t => t.trainerId === syncPairSelect.value);
+    let tr = findBy(jData.proto.trainer, "trainerId", syncPairSelect.value);
     let mb = jData.proto.monsterBase.find(m => m.monsterBaseId === getMonsterBaseIdFromMonsterId(monsterId));
 
     let skillsH2 = document.createElement("h2");
@@ -653,7 +711,7 @@ function setPairPassives(contentDiv, monsterId, variation = null) {
 
     table.appendChild(titleRow);
 
-    let specialAwaking = jData.proto.trainerSpecialAwaking.find(t => t.trainerId === syncPairSelect.value);
+    let specialAwaking = findBy(jData.proto.trainerSpecialAwaking, "trainerId", syncPairSelect.value);
 
     if (specialAwaking) {
         addPassiveRow(table, specialAwaking["passiveSkillId"], true);
@@ -679,13 +737,13 @@ function setPairPassives(contentDiv, monsterId, variation = null) {
 }
 
 function setPairSuperAwakening(contentDiv) {
-    let trsa = jData.proto.trainerSpecialAwaking.find(t => t.trainerId === syncPairSelect.value);
-    const role = jData.proto.trainer.find(t => t.trainerId === syncPairSelect.value).role;
+    let trsa = findBy(jData.proto.trainerSpecialAwaking, "trainerId", syncPairSelect.value);
+    const role = findBy(jData.proto.trainer, "trainerId", syncPairSelect.value).role;
 
     if (!trsa || !role)
         return;
 
-    const saEffect = Object.groupBy(jData.proto.specialAwakingEffect.filter(sae => sae.roleId === role)
+    const saEffect = Object.groupBy(filterBy(jData.proto.specialAwakingEffect, "roleId", role)
         .sort((a, b) => a.specialAwakingLevel - b.specialAwakingLevel), ({ specialAwakingLevel }) => specialAwakingLevel);
 
     let specialAwakingH2 = document.createElement("h2");
@@ -785,7 +843,7 @@ function getCookieName(cookie) {
 }
 
 function setPairLuckySkills(contentDiv) {
-    let luckySkills = jData.proto.potentialItem.filter(pi => pi.trainerId === syncPairSelect.value);
+    let luckySkills = filterBy(jData.proto.potentialItem, "trainerId", syncPairSelect.value);
 
     if (luckySkills.length === 0)
         return;
@@ -862,7 +920,7 @@ function setPairLuckySkills(contentDiv) {
 }
 
 function setPairTeamSkills(contentDiv) {
-    let tr = jData.proto.trainer.find(t => t.trainerId === syncPairSelect.value);
+    let tr = findBy(jData.proto.trainer, "trainerId", syncPairSelect.value);
 
     let table = document.createElement("table");
     table.classList.add("bipcode");
@@ -1070,7 +1128,7 @@ function getGMaxMoveRow(moveId) {
 
 function getSyncMoveRow(syncMoveId, tr) {
     let row = document.createElement("tr");
-    let mov = jData.proto.move.find(m => m.moveId === syncMoveId);
+    let mov = findBy(jData.proto.move, "moveId", syncMoveId);
 
     let nameCell = document.createElement("td");
     nameCell.innerText = jData.lsd.moveName[syncMoveId];
@@ -1167,7 +1225,7 @@ function setPairMoves(contentDiv, monsterId, variation = null) {
 
     table.appendChild(titleRow);
 
-    let tr = jData.proto.trainer.find(t => t.trainerId === syncPairSelect.value);
+    let tr = findBy(jData.proto.trainer, "trainerId", syncPairSelect.value);
 
     let convertNormalTo = -1;
     let moveOverrideData = [];
@@ -1187,7 +1245,7 @@ function setPairMoves(contentDiv, monsterId, variation = null) {
         }
     }
 
-    let mon = jData.proto.monster.find(m => m.monsterId === monsterId);
+    let mon = findBy(jData.proto.monster, "monsterId", monsterId);
 
     for (let i = 1; i <= 4; i++) {
         let moveId;
@@ -1815,7 +1873,7 @@ function setGridPicker(ap, gridPickerDiv) {
                     gVisual.setAttribute("data-category", "moveeffect");
                     break;
                 case 9: case 10:
-                    let m = jData.proto.move.find(m => m.moveId === panel.ability.moveId);
+                    let m = findBy(jData.proto.move, "moveId", panel.ability.moveId);
                     if (m.group === "Sync") {
                         gVisual.setAttribute("data-category", "syncmove");
                     } else if (m.group === "Maxmove") {
@@ -2107,7 +2165,8 @@ function setGridPicker(ap, gridPickerDiv) {
     exportButton.innerText = jData.locale.syncPairs.sync_grid_export;
     exportButton.classList.add("orangeBtn");
     exportButton.addEventListener("click", () =>
-        htmlToImage.toPng(document.getElementById("grid"))
+        loadLibs("htmlToImage", "fileSaver")
+            .then(() => htmlToImage.toPng(document.getElementById("grid")))
             .then(function (dataUrl) {
                 saveAs(dataUrl, "sync-grid.png");
             })
@@ -2153,13 +2212,13 @@ function setGridPicker(ap, gridPickerDiv) {
 
 function setSyncGrid() {
 
-    let charaScheduleId = jData.proto.schedule.map(s => s.scheduleId);
-    let ap = jData.proto.abilityPanel.filter(ap => ap.trainerId === syncPairSelect.value)
+    let charaScheduleId = new Set(jData.proto.schedule.map(s => s.scheduleId));
+    let ap = filterBy(jData.proto.abilityPanel, "trainerId", syncPairSelect.value)
         .map(ap => {
-            ap.ability = jData.proto.ability.find(a => a.abilityId === ap.abilityId);
+            ap.ability = findBy(jData.proto.ability, "abilityId", ap.abilityId);
             ap.level = 1;
             ap.conditionIds.forEach(cid => {
-                let releaseCon = jData.proto.abilityReleaseCondition.find(arc => arc.conditionId === cid);
+                let releaseCon = findBy(jData.proto.abilityReleaseCondition, "conditionId", cid);
 
                 switch (releaseCon.type) {
                     case 6:
@@ -2168,7 +2227,7 @@ function setSyncGrid() {
                 }
             });
             ap.items = [];
-            ap.releaseItemSet = jData.proto.abilityPanelReleaseItemSet.find(a => a.abilityPanelId === ap.cellId);
+            ap.releaseItemSet = findBy(jData.proto.abilityPanelReleaseItemSet, "abilityPanelId", ap.cellId);
 
             if (ap.orbCost > 0 && !ap.releaseItemSet) {
                 ap.items.push({ "itemName": jData.lsd.abilityItemName["2"], "cost": ap.orbCost });
@@ -2178,7 +2237,7 @@ function setSyncGrid() {
                 ap.items.push( { "itemName": getItemName(ap.releaseItemSet[`item${i}`]), "cost": ap.releaseItemSet[`item${i}Qty`] });
             }
             ap.type = getAbilityType(ap.ability);
-            ap.isNew = charaScheduleId.includes(ap.scheduleId);
+            ap.isNew = charaScheduleId.has(ap.scheduleId);
             return ap;
         })
         .reduce((acc, curr) => {
@@ -2307,8 +2366,28 @@ function createTab(monsterId, monTabs, tabContentDiv, pushState = false, isDefau
     }
 }
 
+let pairInfosRequest = 0;
+
 function setPairInfos(id, pushState = false) {
-    let pairEvolutions = jData.proto.monsterEvolution.filter(me => me.trainerId === id);
+    const request = ++pairInfosRequest;
+
+    if (arePairPanelsLoaded(id)) {
+        renderPairInfos(id, pushState);
+        return;
+    }
+
+    loadPairPanels(id)
+        .then(() => {
+            // Ignore the answer if another pair was requested in the meantime
+            if (request === pairInfosRequest) {
+                renderPairInfos(id, pushState);
+            }
+        })
+        .catch(() => loadingIndicator.showError());
+}
+
+function renderPairInfos(id, pushState = false) {
+    let pairEvolutions = filterBy(jData.proto.monsterEvolution, "trainerId", id);
     let monsterIds = [];
     let pairVariations = {};
 
@@ -2341,7 +2420,7 @@ function setPairInfos(id, pushState = false) {
     tabContentDiv.id = "tabContentDiv";
     syncPairDiv.appendChild(tabContentDiv);
 
-    monsterIds.push(jData.proto.trainer.find(t => t.trainerId === id).monsterId);
+    monsterIds.push(findBy(jData.proto.trainer, "trainerId", id).monsterId);
     pairEvolutions.forEach(pe => monsterIds.push(pe.monsterIdNext));
 
     for (let i = 0; i < monsterIds.length; i++) {
@@ -2356,7 +2435,7 @@ function setPairInfos(id, pushState = false) {
 
         if (enhancements.length > 0) {
             enhancements.forEach(e => {
-                variations.push(...jData.proto.monsterVariation.filter(mv => mv.monsterId === e.monsterIdNext));
+                variations.push(...filterBy(jData.proto.monsterVariation, "monsterId", e.monsterIdNext));
             });
         }
 
@@ -2395,6 +2474,7 @@ function setUrlMonsterInfos(monsterId, baseId, formId, pushState) {
 }
 
 function setLatestPairs() {
+    const scheduleIdSet = new Set(jData.proto.schedule.map(s => s.scheduleId));
     lastReleasePairsDiv = document.getElementById('lastReleasedPairs');
 
     let newTrainers = jData.proto.trainer
@@ -2406,7 +2486,7 @@ function setLatestPairs() {
 
             return t;
         })
-        .filter(t => jData.proto.schedule.map(s => s.scheduleId).includes(t.scheduleId))
+        .filter(t => scheduleIdSet.has(t.scheduleId))
         .sort((a, b) => a.scheduleId.localeCompare(b.scheduleId));
 
     let h2 = document.createElement("h2");
@@ -2455,14 +2535,16 @@ function setLatestPairs() {
     gridH3.innerText = jData.locale.syncPairs.extended_grids;
     lastReleasePairsDiv.appendChild(gridH3);
 
-    let updatedGridTrainer = [...new Set(jData.proto.abilityPanel.filter(ap => jData.proto.schedule.map(s => s.scheduleId).includes(ap.scheduleId)).map(ap => ap.trainerId))]
+    // Summary rows: [trainerId, scheduleId, number of panels], in AbilityPanel order
+    const panelSummary = jData.slim.abilityPanelSummary;
+    let updatedGridTrainer = [...new Set(panelSummary.filter(([, scheduleId]) => scheduleIdSet.has(scheduleId)).map(([trainerId]) => trainerId))]
 
     updatedGridTrainer = updatedGridTrainer.map(tid => {
-        let trainerPanels = jData.proto.abilityPanel.filter(ap => ap.trainerId === tid);
+        let trainerPanels = panelSummary.filter(([trainerId]) => trainerId === tid);
         return {
             "trainerId": tid,
-            "new": trainerPanels.length,
-            "old": trainerPanels.filter(tp => !jData.proto.schedule.map(s => s.scheduleId).includes(tp.scheduleId)).length
+            "new": trainerPanels.reduce((sum, [, , count]) => sum + count, 0),
+            "old": trainerPanels.filter(([, scheduleId]) => !scheduleIdSet.has(scheduleId)).reduce((sum, [, , count]) => sum + count, 0)
         };
     });
 
@@ -2549,6 +2631,18 @@ function selectChange(instantScroll = false) {
 function urlStateChange() {
     const url = new URL(window.location);
     const urlPairId = url.searchParams.get('pair');
+
+    if (urlPairId !== null && !arePairPanelsLoaded(urlPairId)) {
+        const request = ++pairInfosRequest;
+        loadPairPanels(urlPairId)
+            .then(() => {
+                if (request === pairInfosRequest) {
+                    urlStateChange();
+                }
+            })
+            .catch(() => loadingIndicator.showError());
+        return;
+    }
 
     if (urlPairId !== null) {
         syncPairSelect.value = urlPairId;
@@ -2829,7 +2923,7 @@ function getPairStatsRowBipCode(name, statValues, t, scale = 1) {
     let pointBIdx = breakPointLevels.findIndex((a) => a >= level);
     let pointAIdx = pointBIdx - 1;
 
-    let buildupParameter = jData.proto.trainerBuildupParameter.filter(tbp => tbp.trainerId === t.trainerId);
+    let buildupParameter = filterBy(jData.proto.trainerBuildupParameter, "trainerId", t.trainerId);
     let buildupBonus = 0;
 
     let numCols = 6 - t.rarity + 1;
@@ -2990,9 +3084,9 @@ function getPairBipCode(trainerId) {
         + `[include=jeuxvideo/pokemon-masters/duos/menus-deroulants/A_MODIFIER]\n\n`
         + `[include=jeuxvideo/pokemon-masters/duos/0-sommaire-duo]\n\n`;
 
-    let t = jData.proto.trainer.find(t => t.trainerId === trainerId);
+    let t = findBy(jData.proto.trainer, "trainerId", trainerId);
     let trainerActorDress = getActorDressFromTrainerId(trainerId);
-    let pairEvolutions = jData.proto.monsterEvolution.filter(me => me.trainerId === trainerId);
+    let pairEvolutions = filterBy(jData.proto.monsterEvolution, "trainerId", trainerId);
     let monsterIds = [];
     let monsters = [];
     let pairVariations = {};
@@ -3007,7 +3101,7 @@ function getPairBipCode(trainerId) {
 
         if (enhancements.length > 0) {
             enhancements.forEach(e => {
-                variations.push(...jData.proto.monsterVariation.filter(mv => mv.monsterId === e.monsterIdNext));
+                variations.push(...filterBy(jData.proto.monsterVariation, "monsterId", e.monsterIdNext));
             });
         }
 
@@ -3234,12 +3328,12 @@ function getPairBipCode(trainerId) {
         + `[center][table]\n`
         + `\t[tr][th|width=250px]Amélioration[/th][th|width=300px]Effet[/th][th|width=100px]Énergie requise[/th][th|width=100px]Duo-Sphères requises[/th][th|width=100px]Niveau des Capacités requis[/th][/tr]\n`;
 
-    let ap = jData.proto.abilityPanel.filter(ap => ap.trainerId === trainerId)
+    let ap = filterBy(jData.proto.abilityPanel, "trainerId", trainerId)
         .map(ap => {
-            ap.ability = jData.proto.ability.find(a => a.abilityId === ap.abilityId);
+            ap.ability = findBy(jData.proto.ability, "abilityId", ap.abilityId);
             ap.level = 1;
             ap.conditionIds.forEach(cid => {
-                let releaseCon = jData.proto.abilityReleaseCondition.find(arc => arc.conditionId === cid);
+                let releaseCon = findBy(jData.proto.abilityReleaseCondition, "conditionId", cid);
 
                 switch (releaseCon.type) {
                     case 6:
@@ -3276,7 +3370,8 @@ function downloadData() {
     document.body.removeChild(e);
 }
 
-function downloadAll() {
+async function downloadAll() {
+    await Promise.all([loadLibs("jszip", "fileSaver"), loadAllPanels()]);
     let zip = new JSZip();
     let trainerIds = jData.proto.trainer.filter(t => t.scheduleId !== "NEVER_CHECK_DICTIONARY" && t.scheduleId !== "NEVER")
         .map(t => t.trainerId);

@@ -51,11 +51,11 @@ function setTable(eggGroup) {
     jData.proto.eggLotGroup
         .filter(elg => elg.eggLotGroupId === eggGroup)
         .map(elg => {
-            let fm = jData.proto.farmMonster.find(fm => fm.farmMonsterId === elg.farmMonsterId);
+            let fm = findBy(jData.proto.farmMonster, "farmMonsterId", elg.farmMonsterId);
             fm.monsterBaseId = getMonsterBaseIdFromTrainerId(fm.trainerId);
-            fm.gender = jData.proto.monsterBase.find(mb => mb.monsterBaseId === fm.monsterBaseId).gender;
+            fm.gender = findBy(jData.proto.monsterBase, "monsterBaseId", fm.monsterBaseId).gender;
             fm.monName = getMonsterNameByTrainerId(fm.trainerId);
-            fm.trainer = jData.proto.trainer.find(t => t.trainerId === fm.trainerId);
+            fm.trainer = findBy(jData.proto.trainer, "trainerId", fm.trainerId);
             fm.type = jData.lsd.motifTypeName[fm.trainer.type];
             fm.role = jData.locale.common.role_names[fm.trainer.role];
             return fm;

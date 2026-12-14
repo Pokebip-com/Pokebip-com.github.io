@@ -29,7 +29,7 @@ function setLodgeTopics(guestId) {
         topics[key] = {1: [], 2: [], 3: []};
     });
 
-    jData.proto.salonGuestTopic.filter(sgt => sgt.salonGuestId === guestId).forEach(sgt => {
+    filterBy(jData.proto.salonGuestTopic, "salonGuestId", guestId).forEach(sgt => {
         let topic = jData.proto.salonTopic.find(st => st.salonTopicId === parseInt(sgt.topicId));
         topics[topic.salonTopicCategoryId][sgt.appreciation].push(topic);
     });

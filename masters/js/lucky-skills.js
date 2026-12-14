@@ -35,7 +35,7 @@ function getProgressEventRewardCookies(cookiesList, lastVersionScheduleStarts) {
     let progressEventEQGIds = jData.proto.progressEvent.map(pe => pe.questGroupId);
     let lastVersionQuestGroups = jData.proto.storyQuest.filter(sq => lastVersionScheduleStarts.includes(sq.scheduleId) && progressEventEQGIds.includes(sq.questGroupId)).map(sq => sq.questGroupId);
 
-    return jData.proto.progressEventRewardGroup.filter(perg => lastVersionQuestGroups.includes(perg.progressEventId) && itemSetIds.includes(perg.itemSetId)).map(perg => jData.proto.itemSet.find(is => is.itemSetId === perg.itemSetId).item1);
+    return jData.proto.progressEventRewardGroup.filter(perg => lastVersionQuestGroups.includes(perg.progressEventId) && itemSetIds.includes(perg.itemSetId)).map(perg => findBy(jData.proto.itemSet, "itemSetId", perg.itemSetId).item1);
 }
 
 function getNewCookies() {
@@ -264,7 +264,7 @@ function printLotInfos(lot) {
     ul.classList.add("listh-bipcode");
     div.appendChild(ul);
 
-    let syncPairsList = jData.proto.potentialItem.filter(pi => pi.potentialLotId === lot.lotId).map(pi => { return { "trainerId": pi.trainerId, "name": getPairName(pi.trainerId)}; }).sort((a, b) => a.name.localeCompare(b.name));
+    let syncPairsList = filterBy(jData.proto.potentialItem, "potentialLotId", lot.lotId).map(pi => { return { "trainerId": pi.trainerId, "name": getPairName(pi.trainerId)}; }).sort((a, b) => a.name.localeCompare(b.name));
 
     for(let i = 0; i < syncPairsList.length; i++) {
         let li = document.createElement("li");
