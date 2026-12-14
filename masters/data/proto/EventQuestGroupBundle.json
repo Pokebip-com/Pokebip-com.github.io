@@ -1,0 +1,15 @@
+{"entries": [
+{ "eventQuestGroupBundleId": 608001, "u2": 608001, "bannerId": 1608004, "u4": 608040, "u5": 10, "scheduleId": "6080_1W_Event_Revival_AllPeriod" },
+{ "eventQuestGroupBundleId": 610001, "u2": 610001, "bannerId": 1610008, "u4": 610040, "u5": 10, "scheduleId": "6100_4W_Event_EV" },
+{ "eventQuestGroupBundleId": 611001, "u2": 611001, "bannerId": 1611009, "u4": 611110, "u5": 10, "scheduleId": "6110_4W_Event_get_AllPeriod" },
+{ "eventQuestGroupBundleId": 702001, "u2": 702001, "bannerId": 1702011, "u4": 702090, "u5": 10, "scheduleId": "7020_4W_Event_Academy_1" },
+{ "eventQuestGroupBundleId": 706001, "u2": 706001, "bannerId": 1706006, "u4": 706050, "u5": 10, "scheduleId": "7060_2W_Event_3" },
+{ "eventQuestGroupBundleId": 707001, "u2": 707001, "bannerId": 1707003, "u4": 707020, "u5": 10, "scheduleId": "7070_2W_Event_2_1" },
+{ "eventQuestGroupBundleId": 708001, "u2": 708001, "bannerId": 1708003, "u4": 708030, "u5": 10, "scheduleId": "7080_1W_Event_3_1" },
+{ "eventQuestGroupBundleId": 710001, "u2": 710001, "bannerId": 1610008, "u4": 710090, "u5": 10, "scheduleId": "7100_4W_Event_1" },
+{ "eventQuestGroupBundleId": 804001, "u2": 804001, "bannerId": 1804018, "u4": 804030, "u5": 10, "scheduleId": "8040_1W_Event_PA1" },
+{ "eventQuestGroupBundleId": 804002, "u2": 804002, "bannerId": 1804017, "u4": 811099, "u5": 10, "scheduleId": "8040_1W_Campaign_poke" },
+{ "eventQuestGroupBundleId": 808001, "u2": 808001, "bannerId": 1808006, "u4": 808084, "u5": 10, "scheduleId": "8080_1W_Event_4_bundle" },
+{ "eventQuestGroupBundleId": 808002, "u2": 808001, "bannerId": 1808007, "u4": 808086, "u5": 10, "scheduleId": "8080_1W_Event_4_ADD_1_bundle" },
+{ "eventQuestGroupBundleId": 808003, "u2": 808001, "bannerId": 1808008, "u4": 808089, "u5": 10, "scheduleId": "8080_1W_Event_4_ADD_2_bundle" }
+]}

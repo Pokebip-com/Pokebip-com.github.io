@@ -1,0 +1,18 @@
+{"entries": [
+{ "academySpotId": 1, "u2": 3, "u3": 1, "u4": 0, "texturePath": "Terrain/s510/Textures/s510_tex_01_0103.ktx" },
+{ "academySpotId": 2, "u2": 4, "u3": 1, "u4": 0, "texturePath": "Terrain/s510/Textures/s510_tex_01_0102.ktx" },
+{ "academySpotId": 3, "u2": 5, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0100.ktx" },
+{ "academySpotId": 4, "u2": 5, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0000.ktx" },
+{ "academySpotId": 5, "u2": 6, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0101.ktx" },
+{ "academySpotId": 6, "u2": 6, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0006.ktx" },
+{ "academySpotId": 7, "u2": 1, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0007.ktx" },
+{ "academySpotId": 8, "u2": 1, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0005.ktx" },
+{ "academySpotId": 9, "u2": 2, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0004.ktx" },
+{ "academySpotId": 10, "u2": 7, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0002.ktx" },
+{ "academySpotId": 11, "u2": 7, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0003.ktx" },
+{ "academySpotId": 12, "u2": 7, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0104.ktx" },
+{ "academySpotId": 13, "u2": 8, "u3": 0, "u4": 0, "texturePath": "Terrain/s510/Textures/s510_tex_01_0100.ktx" },
+{ "academySpotId": 14, "u2": 9, "u3": 0, "u4": 0, "texturePath": "Terrain/s510/Textures/s510_tex_01_0100.ktx" },
+{ "academySpotId": 15, "u2": 10, "u3": 0, "u4": 0, "texturePath": "" },
+{ "academySpotId": 16, "u2": 6, "u3": 0, "u4": 100, "texturePath": "Terrain/s510/Textures/s510_tex_01_0001.ktx" }
+]}

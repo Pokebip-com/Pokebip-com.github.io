@@ -1,0 +1,14 @@
+{"entries": [
+{ "photoMakerEffectId": 1, "u2": 1, "effectName": "photo_effect_001", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 2, "u2": 2, "effectName": "photo_effect_002", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 3, "u2": 3, "effectName": "photo_effect_003", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 4, "u2": 4, "effectName": "photo_effect_004", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 5, "u2": 5, "effectName": "photo_effect_005", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 6, "u2": 6, "effectName": "photo_effect_006", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 7, "u2": 7, "effectName": "photo_effect_007", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 8, "u2": 8, "effectName": "photo_effect_008", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 9, "u2": 9, "effectName": "photo_effect_009", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 10, "u2": 10, "effectName": "photo_effect_010", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 11, "u2": 11, "effectName": "photo_effect_011", "scheduleId": "FOREVER" },
+{ "photoMakerEffectId": 12, "u2": 12, "effectName": "photo_effect_012", "scheduleId": "FOREVER" }
+]}

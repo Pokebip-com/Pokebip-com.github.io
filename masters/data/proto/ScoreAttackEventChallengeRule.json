@@ -1,0 +1,23 @@
+{"entries": [
+{ "scoreAttackEventChallengeRuleId": 1, "u2": 1, "u3": 1000, "u4": [ 20030001, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 2, "u2": 2, "u3": 1000, "u4": [ 7, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 8, "u2": 2, "u3": 1000, "u4": [ 3, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 9, "u2": 7, "u3": 1000, "u4": [ 1, 20020005, 20020007 ] },
+{ "scoreAttackEventChallengeRuleId": 10, "u2": 2, "u3": 1000, "u4": [ 1, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 11, "u2": 7, "u3": 1000, "u4": [ 1, 20030001, 20030006 ] },
+{ "scoreAttackEventChallengeRuleId": 12, "u2": 5, "u3": 1000, "u4": [ 10 ] },
+{ "scoreAttackEventChallengeRuleId": 13, "u2": 7, "u3": 1000, "u4": [ 1, 20030001, 29990056 ] },
+{ "scoreAttackEventChallengeRuleId": 14, "u2": 3, "u3": 1000, "u4": [ 3, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 15, "u2": 2, "u3": 1000, "u4": [ 8, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 16, "u2": 7, "u3": 1000, "u4": [ 1, 20030004, 20040011 ] },
+{ "scoreAttackEventChallengeRuleId": 17, "u2": 7, "u3": 1000, "u4": [ 1, 20030010, 20030016 ] },
+{ "scoreAttackEventChallengeRuleId": 18, "u2": 7, "u3": 1000, "u4": [ 1, 20030001, 20030004 ] },
+{ "scoreAttackEventChallengeRuleId": 19, "u2": 2, "u3": 1000, "u4": [ 20, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 20, "u2": 7, "u3": 1000, "u4": [ 1, 20030010, 20020008 ] },
+{ "scoreAttackEventChallengeRuleId": 21, "u2": 7, "u3": 1000, "u4": [ 1, 20030006, 20040011 ] },
+{ "scoreAttackEventChallengeRuleId": 22, "u2": 3, "u3": 1000, "u4": [ 4, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 23, "u2": 7, "u3": 1000, "u4": [ 1, 20040001, 20020005 ] },
+{ "scoreAttackEventChallengeRuleId": 24, "u2": 7, "u3": 1000, "u4": [ 1, 29990064, 20040011 ] },
+{ "scoreAttackEventChallengeRuleId": 25, "u2": 3, "u3": 1000, "u4": [ 1, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 26, "u2": 7, "u3": 1000, "u4": [ 1, 20030006, 20030011 ] }
+]}

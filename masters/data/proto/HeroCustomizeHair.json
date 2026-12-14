@@ -1,0 +1,18 @@
+{"entries": [
+{ "heroCustomizePartsNameKey": 10001, "u2": 0, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10001 },
+{ "heroCustomizePartsNameKey": 10002, "u2": 0, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10002 },
+{ "heroCustomizePartsNameKey": 10101, "u2": 1, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10101 },
+{ "heroCustomizePartsNameKey": 10102, "u2": 1, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10202 },
+{ "heroCustomizePartsNameKey": 10201, "u2": 2, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10401 },
+{ "heroCustomizePartsNameKey": 10202, "u2": 2, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10102 },
+{ "heroCustomizePartsNameKey": 10301, "u2": 3, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10301 },
+{ "heroCustomizePartsNameKey": 10302, "u2": 3, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10302 },
+{ "heroCustomizePartsNameKey": 10401, "u2": 4, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10201 },
+{ "heroCustomizePartsNameKey": 10402, "u2": 4, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10502 },
+{ "heroCustomizePartsNameKey": 10501, "u2": 5, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10501 },
+{ "heroCustomizePartsNameKey": 10502, "u2": 5, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10402 },
+{ "heroCustomizePartsNameKey": 10601, "u2": 6, "u3": 1, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10601 },
+{ "heroCustomizePartsNameKey": 10602, "u2": 6, "u3": 2, "u4": [ 0, 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10602 },
+{ "heroCustomizePartsNameKey": 10701, "u2": 7, "u3": 1, "u4": [ 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10701 },
+{ "heroCustomizePartsNameKey": 10702, "u2": 7, "u3": 2, "u4": [ 1 ], "u5": [ 0, 1 ], "u6": 0, "scheduleId": "FOREVER", "u8": -10702 }
+]}

@@ -1,0 +1,5 @@
+{"entries": [
+{ "storyQuestOverrideRequiredStaminaId": 2110101, "battleId": "1030420700201010", "scheduleId": "event_2110_1W_1", "u4": 0 },
+{ "storyQuestOverrideRequiredStaminaId": 2110102, "battleId": "1030420700202011", "scheduleId": "event_2110_1W_1", "u4": 0 },
+{ "storyQuestOverrideRequiredStaminaId": 2110103, "battleId": "1030420700204012", "scheduleId": "event_2110_1W_1", "u4": 0 }
+]}

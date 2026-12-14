@@ -668,7 +668,7 @@ function printScouts(schedule, printDiv) {
             printDiv.innerHTML += ul;
         }
 
-        let scoutEps = jData.proto.scoutEp.filter(sep => sep.scoutId === schedScout.scoutId && sep.u8 === 1);
+        let scoutEps = jData.proto.scoutEp.filter(sep => sep.scoutId === schedScout.scoutId && sep.restriction === "Once");
 
         if (scoutEps.length > 0) {
             scoutEps.sort((a, b) => a.scoutEpId.localeCompare(b.scoutEpId));

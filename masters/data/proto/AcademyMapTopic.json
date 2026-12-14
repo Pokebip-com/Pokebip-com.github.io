@@ -1,0 +1,10 @@
+{"entries": [
+{ "academyMapTopicId": 1, "u2": 1, "u3": 1, "u4": 1, "iconName": "academy_guide_icon_01", "u6": "1", "u7": 1000 },
+{ "academyMapTopicId": 2, "u2": 1, "u3": 1, "u4": 5, "iconName": "academy_guide_icon_02", "u6": "2", "u7": 999 },
+{ "academyMapTopicId": 3, "u2": 1, "u3": 1, "u4": 6, "iconName": "academy_guide_icon_02", "u6": "3", "u7": 998 },
+{ "academyMapTopicId": 4, "u2": 1, "u3": 1, "u4": 7, "iconName": "academy_guide_icon_01", "u6": "4", "u7": 997 },
+{ "academyMapTopicId": 5, "u2": 1, "u3": 1, "u4": 11, "iconName": "academy_guide_icon_02", "u6": "5", "u7": 996 },
+{ "academyMapTopicId": 6, "u2": 1, "u3": 1, "u4": 12, "iconName": "academy_guide_icon_02", "u6": "6", "u7": 995 },
+{ "academyMapTopicId": 7, "u2": 1, "u3": 1, "u4": 13, "iconName": "academy_guide_icon_01", "u6": "7", "u7": 994 },
+{ "academyMapTopicId": 8, "u2": 1, "u3": 4, "u4": 0, "iconName": "academy_guide_icon_03", "u6": "8", "u7": 993 }
+]}

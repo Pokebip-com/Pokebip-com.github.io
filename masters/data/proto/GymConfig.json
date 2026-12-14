@@ -1,0 +1,12 @@
+{"entries": [
+{ "gymConfigId": "daily_stamp_lineup_count", "value": 3 },
+{ "gymConfigId": "first_gvg_battle_opened_at", "value": 1771567200 },
+{ "gymConfigId": "gym_auto_dismiss_to_transfer_switched_at", "value": 1769670000 },
+{ "gymConfigId": "gym_dismissal_grace_period_sec", "value": 1209600 },
+{ "gymConfigId": "gym_dismissed_join_penalty_sec", "value": 86400 },
+{ "gymConfigId": "gym_mission_acquireable_margin", "value": 259200 },
+{ "gymConfigId": "gym_resigned_join_penalty_sec", "value": 86400 },
+{ "gymConfigId": "gym_season_acquireable_margin", "value": 2592000 },
+{ "gymConfigId": "gym_transfer_grace_period_sec", "value": 1209600 },
+{ "gymConfigId": "gym_transfer_target_login_period_sec", "value": 2592000 }
+]}

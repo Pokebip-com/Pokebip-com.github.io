@@ -1,0 +1,4 @@
+{"entries": [
+{ "storyQuestGroupOverrideId": 1, "storyQuestGroupId": 100108, "scheduleId": "5040_3W_Story_ALOLA_BackgroundImage", "bossCutinName": "boss_series_cutin_08" },
+{ "storyQuestGroupOverrideId": 2, "storyQuestGroupId": 100109, "scheduleId": "5070_1W_Story_GALAR_BackgroundImage", "bossCutinName": "boss_series_cutin_10" }
+]}

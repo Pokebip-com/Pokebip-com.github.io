@@ -1,0 +1,5 @@
+{"entries": [
+{ "actorConfigEggSelectId": 20000100, "monsterActorId": "pm0001_00_fushigidane", "u3": 75, "u4": 0, "u5": 0, "u6": 0, "u7": 0, "u8": -20, "u9": 0, "u10": 100 },
+{ "actorConfigEggSelectId": 20000400, "monsterActorId": "pm0004_00_hitokage", "u3": 97, "u4": 0, "u5": 0, "u6": 0, "u7": 0, "u8": -20, "u9": 0, "u10": 100 },
+{ "actorConfigEggSelectId": 20000700, "monsterActorId": "pm0007_00_zenigame", "u3": 120, "u4": 0, "u5": 0, "u6": 0, "u7": 0, "u8": -20, "u9": 0, "u10": 100 }
+]}

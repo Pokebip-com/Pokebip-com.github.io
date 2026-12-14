@@ -1,0 +1,14 @@
+{"entries": [
+{ "salonStyleLevelId": 10005000, "u2": 5, "stageConfigId": "p060_200_Salon_5120_newyear.level", "u4": 0 },
+{ "salonStyleLevelId": 10005001, "u2": 5, "stageConfigId": "p061_200_Salon_5120_newyear_night.level", "u4": 1 },
+{ "salonStyleLevelId": 10006000, "u2": 6, "stageConfigId": "p070_200_Salon_6010_valentine.level", "u4": 0 },
+{ "salonStyleLevelId": 10006001, "u2": 6, "stageConfigId": "p071_200_Salon_6010_valentine_night.level", "u4": 1 },
+{ "salonStyleLevelId": 10007000, "u2": 7, "stageConfigId": "p080_200_Salon_6030_easter.level", "u4": 0 },
+{ "salonStyleLevelId": 10007001, "u2": 7, "stageConfigId": "p081_200_Salon_6030_easter_night.level", "u4": 1 },
+{ "salonStyleLevelId": 10008000, "u2": 8, "stageConfigId": "p050_200_Salon_6060_summer.level", "u4": 0 },
+{ "salonStyleLevelId": 10008001, "u2": 8, "stageConfigId": "p051_200_Salon_6060_summer_night.level", "u4": 1 },
+{ "salonStyleLevelId": 10010000, "u2": 10, "stageConfigId": "p090_200_Salon_6090_Halloween.level", "u4": 0 },
+{ "salonStyleLevelId": 10010001, "u2": 10, "stageConfigId": "p091_200_Salon_6090_Halloween_night.level", "u4": 1 },
+{ "salonStyleLevelId": 10011000, "u2": 11, "stageConfigId": "p100_200_Salon_6110_Christmas.level", "u4": 0 },
+{ "salonStyleLevelId": 10011001, "u2": 11, "stageConfigId": "p101_200_Salon_6110_Christmas_night.level", "u4": 1 }
+]}

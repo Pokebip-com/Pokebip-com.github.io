@@ -1,0 +1,9 @@
+{"entries": [
+{ "questionnaireQuestionId": 1000, "textKey": "title/assetdl_006", "u3": 0, "u4": 1003 },
+{ "questionnaireQuestionId": 1001, "textKey": "title/assetdl_008", "u3": 1, "u4": 1002 },
+{ "questionnaireQuestionId": 1002, "textKey": "title/assetdl_009", "u3": 0, "u4": 1003 },
+{ "questionnaireQuestionId": 1003, "textKey": "title/assetdl_010", "u3": 1, "u4": 0 },
+{ "questionnaireQuestionId": 2000, "textKey": "title/assetdl_038", "u3": 1, "u4": 2001 },
+{ "questionnaireQuestionId": 2001, "textKey": "title/assetdl_039", "u3": 0, "u4": 2002 },
+{ "questionnaireQuestionId": 2002, "textKey": "title/assetdl_040", "u3": 1, "u4": 0 }
+]}

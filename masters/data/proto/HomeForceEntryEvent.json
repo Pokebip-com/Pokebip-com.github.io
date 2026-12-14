@@ -1,0 +1,14 @@
+{"entries": [
+{ "homeForceEntryEventId": 1001, "scriptPath": "Scripts/Fields/include_story_00_02000.lua", "u3": 0, "u4": 0, "fieldLotConditionId": [ "main_story_100000" ] },
+{ "homeForceEntryEventId": 1008, "scriptPath": "Scripts/Fields/include_story_99_00090.lua", "u3": 1, "u4": 2, "fieldLotConditionId": [ "clear_story_10.5_04", "tutorial_new" ] },
+{ "homeForceEntryEventId": 2001, "scriptPath": "Scripts/Fields/include_story_99_00080.lua", "u3": 1, "u4": 1, "fieldLotConditionId": [ "first_clear_hard", "tutorial_new" ] },
+{ "homeForceEntryEventId": 2002, "scriptPath": "Scripts/Fields/include_story_99_00082.lua", "u3": 1, "u4": 0, "fieldLotConditionId": [ "clear_kotai_attack", "tutorial_new" ] },
+{ "homeForceEntryEventId": 2003, "scriptPath": "Scripts/Fields/include_legend_event_general_ch0140_00_sakaki_intro_2.lua", "u3": 1, "u4": 0, "fieldLotConditionId": [ "clear_sakaki_start" ] },
+{ "homeForceEntryEventId": 2004, "scriptPath": "Scripts/Fields/include_legend_event_general_pm0873_00_sun_intro_1.lua", "u3": 1, "u4": 1, "fieldLotConditionId": [ "clear_sun_start_01" ] },
+{ "homeForceEntryEventId": 2006, "scriptPath": "Scripts/Fields/include_story_99_00200.lua", "u3": 0, "u4": 1, "fieldLotConditionId": [ "clear_story_10.5_04", "unlock_Equipment_1120_End", "not_clear_Equipment" ] },
+{ "homeForceEntryEventId": 2008, "scriptPath": "Scripts/Fields/include_legend_event_general_pm0384_00_rayquaza_intro_1.lua", "u3": 1, "u4": 1, "fieldLotConditionId": [ "clear_higana_start", "event_2010_1W" ] },
+{ "homeForceEntryEventId": 2009, "scriptPath": "Scripts/Fields/include_story_99_00300.lua", "u3": 0, "u4": 0, "fieldLotConditionId": [ "clear_story_11_03", "is_not_Tutorial_BuddyStone" ] },
+{ "homeForceEntryEventId": 2017, "scriptPath": "Scripts/Fields/include_story_99_00501.lua", "u3": 0, "u4": 2, "fieldLotConditionId": [ "is_after_asset_dl", "is_not_Tutorial_Tamago_given" ] },
+{ "homeForceEntryEventId": 2018, "scriptPath": "Scripts/Fields/include_story_99_00502.lua", "u3": 0, "u4": 1, "fieldLotConditionId": [ "is_after_asset_dl", "is_not_Tutorial_Tamago_hatching", "is_Tutorial_EggProgress_Max" ] },
+{ "homeForceEntryEventId": 2019, "scriptPath": "Scripts/Fields/include_story_99_00503.lua", "u3": 0, "u4": 0, "fieldLotConditionId": [ "is_after_asset_dl", "is_not_Tutorial_Various_Locked" ] }
+]}

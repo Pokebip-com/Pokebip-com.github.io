@@ -1,0 +1,6 @@
+{"entries": [
+{ "researchCatalogueId": 1, "u2": "kenya_timespan_research_pass", "u3": 1, "u4": 2, "u5": 500, "u6": 1209600, "u7": 1, "u8": 1, "imageId": "i088_0001_01", "u10": "eggpass01", "scheduleId": "FOREVER" },
+{ "researchCatalogueId": 2, "u2": "kenya_stock_egg_pack", "u3": 2, "u4": 2, "u5": 120, "u6": 1, "u7": 2, "u8": 2, "imageId": "i088_0001_03", "u10": "eggbox01", "scheduleId": "FOREVER" },
+{ "researchCatalogueId": 3, "u2": "kenya_stock_hatch_machine", "u3": 3, "u4": 2, "u5": 300, "u6": 1, "u7": 3, "u8": 3, "imageId": "i088_0001_02", "u10": "hatchmachine01", "scheduleId": "FOREVER" },
+{ "researchCatalogueId": 4, "u2": "kenya_timespan_hatching_fast_pass", "u3": 4, "u4": 2, "u5": 500, "u6": 1209600, "u7": 4, "u8": 4, "imageId": "i088_0001_04", "u10": "eggpass02", "scheduleId": "FOREVER" }
+]}

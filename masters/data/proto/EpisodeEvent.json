@@ -1,0 +1,10 @@
+{"entries": [
+{ "questGroupId": 600007, "u2": 1, "itemId": "750000000024", "trainerBaseId": 10010610, "talkScript": "talk/episode_event_general_ch0106_10_kamitsure" },
+{ "questGroupId": 600008, "u2": 1, "itemId": "750000000028", "trainerBaseId": 10012500, "talkScript": "talk/episode_event_general_guzma_plumeria_01" },
+{ "questGroupId": 610052, "u2": 1, "itemId": "750000000049", "trainerBaseId": 10000240, "talkScript": "talk/episode_event_general_summer_2020" },
+{ "questGroupId": 610063, "u2": 0, "itemId": "750000000053", "trainerBaseId": 10011800, "talkScript": "talk/episode_event_general_lusamine_family" },
+{ "questGroupId": 610076, "u2": 0, "itemId": "750000000060", "trainerBaseId": 10021500, "talkScript": "talk/episode_event_general_ch0215_00_lutia" },
+{ "questGroupId": 610098, "u2": 0, "itemId": "750000000096", "trainerBaseId": 10024700, "talkScript": "talk/episode_event_general_ch0247_00_dande" },
+{ "questGroupId": 610103, "u2": 0, "itemId": "750000000118", "trainerBaseId": 10012300, "talkScript": "talk/episode_event_general_yo_mizuki" },
+{ "questGroupId": 610136, "u2": 1, "itemId": "750000000137", "trainerBaseId": 10000240, "talkScript": "talk/episode_event_general_summer_2020" }
+]}

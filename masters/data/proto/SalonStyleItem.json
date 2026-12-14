@@ -1,0 +1,14 @@
+{"entries": [
+{ "itemId": 150000001, "scheduleId": "FOREVER", "descriptionKey": 150001, "imageId": "i150_0001_00" },
+{ "itemId": 150000002, "scheduleId": "FOREVER", "descriptionKey": 150001, "imageId": "i150_0002_00" },
+{ "itemId": 150000003, "scheduleId": "5050_1W_Salon_uppdate", "descriptionKey": 150001, "imageId": "i150_0010_00" },
+{ "itemId": 150000004, "scheduleId": "5080_1W_Salon_uppdate", "descriptionKey": 150001, "imageId": "i150_0012_00" },
+{ "itemId": 150000005, "scheduleId": "5120_1W_Salon_uppdate", "descriptionKey": 150001, "imageId": "i150_0006_00" },
+{ "itemId": 150000006, "scheduleId": "6010_1W_Salon_uppdate_FOREVER", "descriptionKey": 150001, "imageId": "i150_0007_00" },
+{ "itemId": 150000007, "scheduleId": "6030_1W_Salon_uppdate_FOREVER", "descriptionKey": 150001, "imageId": "i150_0008_00" },
+{ "itemId": 150000008, "scheduleId": "6060_1W_Salon_uppdate_FOREVER", "descriptionKey": 150001, "imageId": "i150_0003_00" },
+{ "itemId": 150000009, "scheduleId": "6080_1W_Salon_style_FOREVER", "descriptionKey": 150001, "imageId": "i150_0009_00" },
+{ "itemId": 150000010, "scheduleId": "6090_1W_Salon_style_FOREVER", "descriptionKey": 150001, "imageId": "i150_0004_00" },
+{ "itemId": 150000011, "scheduleId": "6110_1W_Salon_style_FOREVER", "descriptionKey": 150001, "imageId": "i150_0005_00" },
+{ "itemId": 150000012, "scheduleId": "7020_1W_Salon_style_FOREVER", "descriptionKey": 150001, "imageId": "i150_0011_00" }
+]}

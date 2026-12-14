@@ -1,0 +1,7 @@
+{"entries": [
+{ "gymAppealPointCategoryId": 10010, "nameKey": "10010", "u3": 1, "scheduleId": "FOREVER" },
+{ "gymAppealPointCategoryId": 10020, "nameKey": "10020", "u3": 2, "scheduleId": "FOREVER" },
+{ "gymAppealPointCategoryId": 10030, "nameKey": "10030", "u3": 3, "scheduleId": "FOREVER" },
+{ "gymAppealPointCategoryId": 10040, "nameKey": "10040", "u3": 4, "scheduleId": "FOREVER" },
+{ "gymAppealPointCategoryId": 10050, "nameKey": "10050", "u3": 5, "scheduleId": "FOREVER" }
+]}

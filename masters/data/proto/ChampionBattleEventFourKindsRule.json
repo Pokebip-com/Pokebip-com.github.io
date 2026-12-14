@@ -1,0 +1,14 @@
+{"entries": [
+{ "championBattleEventQuestGroupOptionId": 150300001, "battleChampionThemeId": 20800001, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300002, "battleChampionThemeId": 20800002, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300003, "battleChampionThemeId": 20800003, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300004, "battleChampionThemeId": 20800004, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300005, "battleChampionThemeId": 20800005, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300006, "battleChampionThemeId": 20800006, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300007, "battleChampionThemeId": 20800007, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300008, "battleChampionThemeId": 20800008, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300009, "battleChampionThemeId": 20800010, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300010, "battleChampionThemeId": 20900001, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300011, "battleChampionThemeId": 20900002, "u3": 100, "scheduleId": "FOREVER" },
+{ "championBattleEventQuestGroupOptionId": 150300012, "battleChampionThemeId": 20900003, "u3": 100, "scheduleId": "FOREVER" }
+]}

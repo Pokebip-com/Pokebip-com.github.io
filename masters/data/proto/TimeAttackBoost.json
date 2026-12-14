@@ -1,0 +1,9 @@
+{"entries": [
+{ "timeAttackBoostId": 2100101, "u2": 21001, "u3": 1, "trainerId": "10100000000", "u5": 4, "u6": 100, "u7": 100 },
+{ "timeAttackBoostId": 2100102, "u2": 21001, "u3": 1, "trainerId": "10101100000", "u5": 3, "u6": 30, "u7": 70 },
+{ "timeAttackBoostId": 2100103, "u2": 21001, "u3": 1, "trainerId": "10021000000", "u5": 2, "u6": 20, "u7": 50 },
+{ "timeAttackBoostId": 2100104, "u2": 21001, "u3": 1, "trainerId": "10058000000", "u5": 1, "u6": 10, "u7": 20 },
+{ "timeAttackBoostId": 2100105, "u2": 21001, "u3": 1, "trainerId": "10016000000", "u5": 1, "u6": 10, "u7": 20 },
+{ "timeAttackBoostId": 2100106, "u2": 21001, "u3": 1, "trainerId": "10042000000", "u5": 1, "u6": 10, "u7": 20 },
+{ "timeAttackBoostId": 3040101, "u2": 30401, "u3": 1, "trainerId": "10257000000", "u5": 4, "u6": 100, "u7": 100 }
+]}

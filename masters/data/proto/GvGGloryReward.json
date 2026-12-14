@@ -1,0 +1,17 @@
+{"entries": [
+{ "rankingEventRankingRewardId": 8010001, "u2": 1, "u3": 1, "u4": 8, "u5": 1 },
+{ "rankingEventRankingRewardId": 8010001, "u2": 2, "u3": 9, "u4": 100, "u5": 2 },
+{ "rankingEventRankingRewardId": 8010001, "u2": 3, "u3": 101, "u4": 0, "u5": 3 },
+{ "rankingEventRankingRewardId": 8030001, "u2": 1, "u3": 1, "u4": 8, "u5": 1 },
+{ "rankingEventRankingRewardId": 8030001, "u2": 2, "u3": 9, "u4": 100, "u5": 2 },
+{ "rankingEventRankingRewardId": 8030001, "u2": 3, "u3": 101, "u4": 0, "u5": 3 },
+{ "rankingEventRankingRewardId": 8050001, "u2": 1, "u3": 1, "u4": 8, "u5": 1 },
+{ "rankingEventRankingRewardId": 8050001, "u2": 2, "u3": 9, "u4": 100, "u5": 2 },
+{ "rankingEventRankingRewardId": 8050001, "u2": 3, "u3": 101, "u4": 0, "u5": 3 },
+{ "rankingEventRankingRewardId": 8090001, "u2": 1, "u3": 1, "u4": 8, "u5": 1 },
+{ "rankingEventRankingRewardId": 8090001, "u2": 2, "u3": 9, "u4": 100, "u5": 2 },
+{ "rankingEventRankingRewardId": 8090001, "u2": 3, "u3": 101, "u4": 0, "u5": 3 },
+{ "rankingEventRankingRewardId": 8110001, "u2": 1, "u3": 1, "u4": 8, "u5": 1 },
+{ "rankingEventRankingRewardId": 8110001, "u2": 2, "u3": 9, "u4": 100, "u5": 2 },
+{ "rankingEventRankingRewardId": 8110001, "u2": 3, "u3": 101, "u4": 0, "u5": 3 }
+]}

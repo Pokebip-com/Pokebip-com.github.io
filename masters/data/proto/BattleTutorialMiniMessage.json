@@ -1,0 +1,21 @@
+{"entries": [
+{ "battleTutorialMiniMessageId": 1, "tutorialTouchGuardId": 10201004, "u3": 1, "u4": 2, "u5": -165, "u6": 15, "textKey": "tutorial/tutorial_waza_112" },
+{ "battleTutorialMiniMessageId": 2, "tutorialTouchGuardId": 10410003, "u3": 23, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_201" },
+{ "battleTutorialMiniMessageId": 3, "tutorialTouchGuardId": 10410004, "u3": 69, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_201" },
+{ "battleTutorialMiniMessageId": 4, "tutorialTouchGuardId": 10410005, "u3": 70, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_201" },
+{ "battleTutorialMiniMessageId": 5, "tutorialTouchGuardId": 10410006, "u3": 23, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_201" },
+{ "battleTutorialMiniMessageId": 6, "tutorialTouchGuardId": 10410007, "u3": 69, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_201" },
+{ "battleTutorialMiniMessageId": 7, "tutorialTouchGuardId": 10410008, "u3": 70, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_201" },
+{ "battleTutorialMiniMessageId": 8, "tutorialTouchGuardId": 10410010, "u3": 23, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_211" },
+{ "battleTutorialMiniMessageId": 9, "tutorialTouchGuardId": 10410011, "u3": 69, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_211" },
+{ "battleTutorialMiniMessageId": 10, "tutorialTouchGuardId": 10410012, "u3": 70, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_buddies_211" },
+{ "battleTutorialMiniMessageId": 11, "tutorialTouchGuardId": 90990905, "u3": 6, "u4": 1, "u5": 0, "u6": 150, "textKey": "tutorial/tutorial_change_201" },
+{ "battleTutorialMiniMessageId": 12, "tutorialTouchGuardId": 90990906, "u3": 47, "u4": 2, "u5": 0, "u6": 60, "textKey": "tutorial/tutorial_change_211" },
+{ "battleTutorialMiniMessageId": 13, "tutorialTouchGuardId": 90990907, "u3": 60, "u4": 8, "u5": 0, "u6": 60, "textKey": "tutorial/tutorial_change_221" },
+{ "battleTutorialMiniMessageId": 14, "tutorialTouchGuardId": 90991007, "u3": 28, "u4": 4, "u5": 10, "u6": 0, "textKey": "tutorial/tutorial_issei_153" },
+{ "battleTutorialMiniMessageId": 15, "tutorialTouchGuardId": 90991007, "u3": 26, "u4": 5, "u5": 0, "u6": -30, "textKey": "tutorial/tutorial_issei_155" },
+{ "battleTutorialMiniMessageId": 16, "tutorialTouchGuardId": 90991012, "u3": 39, "u4": 4, "u5": -150, "u6": -15, "textKey": "tutorial/tutorial_issei_186" },
+{ "battleTutorialMiniMessageId": 17, "tutorialTouchGuardId": 88813111, "u3": 2, "u4": 2, "u5": 0, "u6": 50, "textKey": "tutorial/B_literacy03_112" },
+{ "battleTutorialMiniMessageId": 18, "tutorialTouchGuardId": 88813121, "u3": 3, "u4": 8, "u5": 0, "u6": 50, "textKey": "tutorial/B_literacy03_122" },
+{ "battleTutorialMiniMessageId": 19, "tutorialTouchGuardId": 88814111, "u3": 92, "u4": 1, "u5": 0, "u6": 0, "textKey": "tutorial/B_literacy04_112" }
+]}

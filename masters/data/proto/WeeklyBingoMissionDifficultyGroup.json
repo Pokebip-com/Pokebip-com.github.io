@@ -1,0 +1,5 @@
+{"entries": [
+{ "weeklyBingoMissionDifficultyGroupId": 100, "scheduleId": "FOREVER", "u3": 100, "titleKey": 10001, "u5": "0", "permissionKey": 0 },
+{ "weeklyBingoMissionDifficultyGroupId": 200, "scheduleId": "FOREVER", "u3": 200, "titleKey": 10002, "u5": "1030100000040900", "permissionKey": 10001 },
+{ "weeklyBingoMissionDifficultyGroupId": 300, "scheduleId": "FOREVER", "u3": 300, "titleKey": 10003, "u5": "1030100000091200", "permissionKey": 10002 }
+]}

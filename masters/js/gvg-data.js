@@ -19,6 +19,9 @@ async function getData() {
     jsonCache.preloadProto("StoryQuestDetail");
     jsonCache.preloadProto("TrainerBase");
 
+    jsonCache.preloadProto("PassiveTypeRank");
+    jsonCache.preloadProto("PassiveDefaultLevel");
+
     // LSD
     jsonCache.preloadLsd("abnormal_state");
     jsonCache.preloadLsd("banner_text");
@@ -33,6 +36,46 @@ async function getData() {
     preloadMovePassiveSkills();
 
     await jsonCache.runPreload();
+
+    let dataArray = [];
+
+    jData.proto.passiveTypeRank.map((type) => {
+        type.passives = [];
+
+        for(let i = 1; i <= 4; i++) {
+            if(type[`passive${i}Id`] === 0) {
+                type.passives.push("-");
+            } else {
+                type.passives.push(getPassiveSkillName(type[`passive${i}Id`]));
+            }
+        }
+
+        return type;
+    }).forEach((type) => {
+        dataArray.push(type.passives);
+    });
+    console.table(dataArray);
+
+    dataArray = [];
+
+    jData.proto.passiveDefaultLevel.map((type) => {
+        type.passives = [];
+
+        type.passives.push(type.level);
+
+        for(let i = 1; i <= 12; i++) {
+            if(type[`passive${i}Id`] === 0) {
+                type.passives.push("-");
+            } else {
+                type.passives.push(getPassiveSkillName(type[`passive${i}Id`]));
+            }
+        }
+
+        return type;
+    }).forEach((type) => {
+        dataArray.push(type.passives);
+    });
+    console.table(dataArray);
 }
 
 function getGvGName(gvg) {
@@ -173,6 +216,8 @@ function fetchGvGData() {
     state.bossNum = state.bossNum === -1 ? 0 : state.bossNum;
     state.bossId = gvgData.boss[state.bossNum].gvgBossId.toString();
     fetchBossRound();
+
+    console.log(gvgData);
 }
 
 function renderSelects() {
