@@ -1,0 +1,13 @@
+{"entries": [
+{ "gymLoginBonusRewardId": 1, "u2": 1, "u3": 1, "u4": "7010903", "requiredMemberCount": 0, "scheduleId": "7050_Gym_LoginBonus_Finish" },
+{ "gymLoginBonusRewardId": 2, "u2": 1, "u3": 2, "u4": "7010904", "requiredMemberCount": 3, "scheduleId": "7050_Gym_LoginBonus_Finish" },
+{ "gymLoginBonusRewardId": 3, "u2": 1, "u3": 2, "u4": "7010904", "requiredMemberCount": 5, "scheduleId": "7050_Gym_LoginBonus_Finish" },
+{ "gymLoginBonusRewardId": 4, "u2": 1, "u3": 2, "u4": "7010904", "requiredMemberCount": 7, "scheduleId": "7050_Gym_LoginBonus_Finish" },
+{ "gymLoginBonusRewardId": 5, "u2": 1, "u3": 2, "u4": "1", "requiredMemberCount": 10, "scheduleId": "7050_Gym_LoginBonus_Finish" },
+{ "gymLoginBonusRewardId": 6, "u2": 1, "u3": 2, "u4": "1", "requiredMemberCount": 15, "scheduleId": "7050_Gym_LoginBonus_Finish" },
+{ "gymLoginBonusRewardId": 100, "u2": 1, "u3": 2, "u4": "7050999002", "requiredMemberCount": 3, "scheduleId": "7050_Gym_LoginBonus_Restart" },
+{ "gymLoginBonusRewardId": 200, "u2": 1, "u3": 2, "u4": "7050999002", "requiredMemberCount": 5, "scheduleId": "7050_Gym_LoginBonus_Restart" },
+{ "gymLoginBonusRewardId": 300, "u2": 1, "u3": 2, "u4": "7050999001", "requiredMemberCount": 7, "scheduleId": "7050_Gym_LoginBonus_Restart" },
+{ "gymLoginBonusRewardId": 400, "u2": 1, "u3": 2, "u4": "7050999002", "requiredMemberCount": 10, "scheduleId": "7050_Gym_LoginBonus_Restart" },
+{ "gymLoginBonusRewardId": 500, "u2": 1, "u3": 2, "u4": "7050999002", "requiredMemberCount": 15, "scheduleId": "7050_Gym_LoginBonus_Restart" }
+]}

@@ -1,0 +1,13 @@
+{"entries": [
+{ "salonInteractEffectId": 101, "u2": 101, "u3": 150, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 102, "u2": 102, "u3": 30, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 103, "u2": 101, "u3": 130, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 104, "u2": 102, "u3": 20, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 105, "u2": 101, "u3": 110, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 106, "u2": 102, "u3": 10, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 107, "u2": 103, "u3": 0, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 201, "u2": 201, "u3": 1000, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 202, "u2": 202, "u3": 0, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 203, "u2": 203, "u3": 2, "u4": 0, "u5": 0 },
+{ "salonInteractEffectId": 204, "u2": 204, "u3": 200, "u4": 0, "u5": 0 }
+]}

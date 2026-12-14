@@ -73,7 +73,7 @@ function appendSyncGridUps(txtArea, isLink = false) {
     let updatedGridTrainer = [...new Set(jData.proto.abilityPanel.filter(ap => jData.proto.schedule.map(s => s.scheduleId).includes(ap.scheduleId)).map(ap => ap.trainerId))]
 
     updatedGridTrainer = updatedGridTrainer.map(tid => {
-        let trainerPanels = jData.proto.abilityPanel.filter(ap => ap.trainerId === tid);
+        let trainerPanels = filterBy(jData.proto.abilityPanel, "trainerId", tid);
         return {
             "trainerId": tid,
             "new": trainerPanels.length,

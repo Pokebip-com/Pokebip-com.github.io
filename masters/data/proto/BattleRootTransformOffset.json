@@ -1,0 +1,17 @@
+{"entries": [
+{ "monsterActorId": "pm0078_00_gallop", "u2": "JoinRunning", "u3": 1, "u4": 0, "u5": 0, "u6": 0, "u7": -300 },
+{ "monsterActorId": "pm0078_00_gallop", "u2": "JoinRunning", "u3": 2, "u4": 0, "u5": 0, "u6": 0, "u7": -300 },
+{ "monsterActorId": "pm0078_00_gallop", "u2": "JoinRunning", "u3": 1, "u4": 1, "u5": 0, "u6": 0, "u7": -300 },
+{ "monsterActorId": "pm0078_00_gallop", "u2": "JoinRunning", "u3": 2, "u4": 1, "u5": 0, "u6": 0, "u7": -300 },
+{ "monsterActorId": "pm0078_00_gallop", "u2": "JoinRunning", "u3": 1, "u4": 2, "u5": 0, "u6": 0, "u7": -300 },
+{ "monsterActorId": "pm0078_00_gallop", "u2": "JoinRunning", "u3": 2, "u4": 2, "u5": 0, "u6": 0, "u7": -300 },
+{ "monsterActorId": "pm0230_00_kingdra", "u2": "JoinRunning", "u3": 2, "u4": 1, "u5": 0, "u6": 0, "u7": 300 },
+{ "monsterActorId": "pm0230_00_kingdra", "u2": "JoinRunning", "u3": 1, "u4": 2, "u5": 0, "u6": 0, "u7": 300 },
+{ "monsterActorId": "pm0725_00_frog3", "u2": "JoinRunning", "u3": 2, "u4": 1, "u5": 0, "u6": 0, "u7": 150 },
+{ "monsterActorId": "pm0725_00_frog3", "u2": "JoinRunning", "u3": 1, "u4": 2, "u5": 0, "u6": 0, "u7": 150 },
+{ "monsterActorId": "pm0865_00_31_negigaknight", "u2": "JoinRunning", "u3": 1, "u4": 0, "u5": 0, "u6": 0, "u7": 50 },
+{ "monsterActorId": "pm0865_00_31_negigaknight", "u2": "JoinRunning", "u3": 2, "u4": 1, "u5": 0, "u6": 0, "u7": 200 },
+{ "monsterActorId": "pm0865_00_31_negigaknight", "u2": "JoinRunning", "u3": 1, "u4": 2, "u5": 0, "u6": 0, "u7": 100 },
+{ "monsterActorId": "pm0887_00_beastdoku2", "u2": "JoinRunning", "u3": 2, "u4": 1, "u5": 0, "u6": 0, "u7": 300 },
+{ "monsterActorId": "pm0887_00_beastdoku2", "u2": "JoinRunning", "u3": 1, "u4": 2, "u5": 0, "u6": 0, "u7": 300 }
+]}

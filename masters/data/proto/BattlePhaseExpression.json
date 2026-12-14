@@ -1,0 +1,14 @@
+{"entries": [
+{ "battlePhaseExpressionId": "s080_200_Forest_BTL.level", "u2": [ "s080_200_Forest_BTL.level", "s080_200_Forest_le_BTL.level", "s081_200_Forest_night_le_BTL.level" ], "u3": [ 14000002, 14000102 ] },
+{ "battlePhaseExpressionId": "s080_200_Forest_BTL_low.level", "u2": [ "s080_200_Forest_BTL_low.level", "s080_200_Forest_BTL_low.level", "s081_200_Forest_night_BTL_low.level" ], "u3": [ 14000002, 14000102 ] },
+{ "battlePhaseExpressionId": "s100_200_Canyon_BTL.level", "u2": [ "s100_200_Canyon_BTL.level", "s100_200_Canyon_le_BTL.level", "s102_200_Canyon_evening_le_BTL.level" ], "u3": [ 14000003, 14000103 ] },
+{ "battlePhaseExpressionId": "s100_200_Canyon_BTL_low.level", "u2": [ "s100_200_Canyon_BTL_low.level", "s100_200_Canyon_BTL_low.level", "s102_200_Canyon_evening_BTL_low.level" ], "u3": [ 14000003, 14000103 ] },
+{ "battlePhaseExpressionId": "s110_200_Cave_BTL.level", "u2": [ "s110_200_Cave_BTL.level", "s110_200_Cave_le_BTL.level", "s111_200_Cave_night_le_BTL.level" ], "u3": [ 14000001, 14000101 ] },
+{ "battlePhaseExpressionId": "s110_200_Cave_BTL_low.level", "u2": [ "s110_200_Cave_BTL_low.level", "s110_200_Cave_BTL_low.level", "s111_200_Cave_night_BTL_low.level" ], "u3": [ 14000001, 14000101 ] },
+{ "battlePhaseExpressionId": "s130_200_Coast_BTL.level", "u2": [ "s130_200_Coast_BTL.level", "s130_200_Coast_le_BTL.level", "s131_200_Coast_night_le_BTL.level" ], "u3": [ 14000005, 14000105 ] },
+{ "battlePhaseExpressionId": "s130_200_Coast_BTL_low.level", "u2": [ "s130_200_Coast_BTL_low.level", "s130_200_Coast_BTL_low.level", "s131_200_Coast_night_BTL_low.level" ], "u3": [ 14000005, 14000105 ] },
+{ "battlePhaseExpressionId": "s210_080_Volcano_BTL_02.level", "u2": [ "s210_080_Volcano_BTL_02.level", "s210_080_Volcano_le_BTL_02.level", "s210_080_Volcano_le_BTL_02a.level" ], "u3": [ 14000004, 14000104 ] },
+{ "battlePhaseExpressionId": "s210_080_Volcano_BTL_02_low.level", "u2": [ "s210_080_Volcano_BTL_02_low.level", "s210_080_Volcano_BTL_02_low.level", "s210_080_Volcano_BTL_02_low.level" ], "u3": [ 14000004, 14000104 ] },
+{ "battlePhaseExpressionId": "s210_240_Volcano_BTL.level", "u2": [ "s210_240_Volcano_BTL.level", "s210_240_Volcano_le_BTL.level", "s215_240_Volcano_dawn_le_BTL.level" ], "u3": [ 14000000, 14000100 ] },
+{ "battlePhaseExpressionId": "s210_240_Volcano_BTL_low.level", "u2": [ "s210_240_Volcano_BTL_low.level", "s210_240_Volcano_BTL_low.level", "s215_240_Volcano_dawn_BTL_low.level" ], "u3": [ 14000000, 14000100 ] }
+]}

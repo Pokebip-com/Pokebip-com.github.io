@@ -1,0 +1,8 @@
+{"entries": [
+{ "heroCustomizePartsNameKey": 20000, "u2": 0, "u3": 0, "u4": 0, "scheduleId": "FOREVER", "u6": -20000 },
+{ "heroCustomizePartsNameKey": 20100, "u2": 0, "u3": 1, "u4": 1, "scheduleId": "chara_5040_0428_FOREVER", "u6": -20100 },
+{ "heroCustomizePartsNameKey": 20200, "u2": 0, "u3": 2, "u4": 1, "scheduleId": "chara_5080_0925_FOREVER", "u6": -20200 },
+{ "heroCustomizePartsNameKey": 20300, "u2": 0, "u3": 3, "u4": 1, "scheduleId": "chara_5090_1025_FOREVER", "u6": -20300 },
+{ "heroCustomizePartsNameKey": 20400, "u2": 0, "u3": 4, "u4": 1, "scheduleId": "chara_5100_1125_FOREVER", "u6": -20400 },
+{ "heroCustomizePartsNameKey": 20500, "u2": 0, "u3": 5, "u4": 1, "scheduleId": "chara_5110_1225_FOREVER", "u6": -20500 }
+]}

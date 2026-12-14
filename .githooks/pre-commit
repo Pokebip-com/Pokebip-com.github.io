@@ -1,0 +1,19 @@
+#!/bin/sh
+# Regenerates masters/data-slim/ when its source files are part of the commit, and adds
+# the result to the same commit: the data and their light copies are published together.
+# Enabled with: git config core.hooksPath .githooks
+
+# Proto files, the generator, and the page scripts whose field names are read by the generator
+SOURCES='^masters/(data/proto/[^/]+\.json|tools/build-slim-data\.js|js/(header|utils|schedule|gems-count)\.js)$'
+
+if git diff --cached --name-only | grep -qE "$SOURCES"; then
+    if command -v node >/dev/null 2>&1; then
+        node masters/tools/build-slim-data.js || {
+            echo "pre-commit : échec de la génération de masters/data-slim, commit annulé." >&2
+            exit 1
+        }
+        git add -A masters/data-slim
+    else
+        echo "pre-commit : Node.js introuvable, masters/data-slim sera régénéré par l'action GitHub." >&2
+    fi
+fi

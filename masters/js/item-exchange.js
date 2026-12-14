@@ -22,7 +22,7 @@ async function getData() {
     await jsonCache.runPreload();
 
     jData.proto.itemExchangeGroup = jData.proto.itemExchangeGroup.reverse().map(ieg => {
-        ieg.banner = jData.proto.banner.find(b => b.bannerId === ieg.bannerId);
+        ieg.banner = findBy(jData.proto.banner, "bannerId", ieg.bannerId);
 
         if (!ieg.banner)
             return ieg;

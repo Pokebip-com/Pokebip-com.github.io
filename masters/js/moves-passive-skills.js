@@ -1,7 +1,7 @@
 function preloadMovePassiveSkills() {
     // PROTO
     jsonCache.preloadProto("Move");
-    jsonCache.preloadProto("MoveAndPassiveSkillDigit");
+    jsonCache.preloadSlim("move-and-passive-skill-digit");
     jsonCache.preloadProto("PassiveSkillChild");
     jsonCache.preloadProto("PassiveSkillExtra");
 
@@ -179,24 +179,20 @@ function setParams(id, descr) {
     return descr;
 }
 
+// data-slim/move-and-passive-skill-digit.json holds, for each id, the values this function
+// used to compute from MoveAndPassiveSkillDigit (param2, param4... when param1, param3... >= 0),
+// without the trailing nulls.
 function getParamArray(id) {
-    let values = jData.proto.moveAndPassiveSkillDigit.find(mapsd => mapsd.id === id.toString());
-    let paramArray = [];
+    const digits = jData.slim.moveAndPassiveSkillDigit;
+    id = id.toString();
 
-    if(!values) {
-        return paramArray;
+    if(!Object.prototype.hasOwnProperty.call(digits, id)) {
+        return [];
     }
 
-    for(let i = 1; i < 50; i += 2) {
-        let type = parseInt(values[`param${i}`]);
-
-        if(type >= 0) {
-            let value = values[`param${i+1}`];
-            paramArray.push(value);
-        }
-        else
-            paramArray.push(null);
-    }
+    let paramArray = digits[id].slice();
+    while(paramArray.length < 25)
+        paramArray.push(null);
 
     return paramArray;
 }

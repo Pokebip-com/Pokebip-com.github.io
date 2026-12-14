@@ -1,0 +1,23 @@
+{"entries": [
+{ "u1": 1, "stageConfigId": "s501_200_PasioAcademy_Summer.level", "stageConfigId2": "s500_200_PasioAcademy.level" },
+{ "u1": 1, "stageConfigId": "s501_200_PasioAcademy_Summer_BTL.level", "stageConfigId2": "s500_200_PasioAcademy_BTL.level" },
+{ "u1": 1, "stageConfigId": "s501_200_PasioAcademy_Summer_BTL_low.level", "stageConfigId2": "s500_200_PasioAcademy_BTL_low.level" },
+{ "u1": 1, "stageConfigId": "s510_010_PasioAcademy_Summer.level", "stageConfigId2": "s510_010_PasioAcademy.level" },
+{ "u1": 1, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer.level", "stageConfigId2": "s800_200_PasioAcademy_Courtyard.level" },
+{ "u1": 1, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer_BTL.level", "stageConfigId2": "s800_200_PasioAcademy_Courtyard_BTL.level" },
+{ "u1": 1, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer_BTL_low.level", "stageConfigId2": "s800_200_PasioAcademy_Courtyard_BTL_low.level" },
+{ "u1": 2, "stageConfigId": "s501_200_PasioAcademy_Summer.level", "stageConfigId2": "s502_200_PasioAcademy_Autumn.level" },
+{ "u1": 2, "stageConfigId": "s501_200_PasioAcademy_Summer_BTL.level", "stageConfigId2": "s502_200_PasioAcademy_Autumn_BTL.level" },
+{ "u1": 2, "stageConfigId": "s501_200_PasioAcademy_Summer_BTL_low.level", "stageConfigId2": "s502_200_PasioAcademy_Autumn_BTL_low.level" },
+{ "u1": 2, "stageConfigId": "s510_010_PasioAcademy_Summer.level", "stageConfigId2": "s510_010_PasioAcademy_Autumn.level" },
+{ "u1": 2, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer.level", "stageConfigId2": "s802_200_PasioAcademy_Courtyard_Autumn.level" },
+{ "u1": 2, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer_BTL.level", "stageConfigId2": "s802_200_PasioAcademy_Courtyard_Autumn_BTL.level" },
+{ "u1": 2, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer_BTL_low.level", "stageConfigId2": "s802_200_PasioAcademy_Courtyard_Autumn_BTL_low.level" },
+{ "u1": 3, "stageConfigId": "s501_200_PasioAcademy_Summer.level", "stageConfigId2": "s503_200_PasioAcademy_Winter.level" },
+{ "u1": 3, "stageConfigId": "s501_200_PasioAcademy_Summer_BTL.level", "stageConfigId2": "s503_200_PasioAcademy_Winter_BTL.level" },
+{ "u1": 3, "stageConfigId": "s501_200_PasioAcademy_Summer_BTL_low.level", "stageConfigId2": "s503_200_PasioAcademy_Winter_BTL_low.level" },
+{ "u1": 3, "stageConfigId": "s510_010_PasioAcademy_Summer.level", "stageConfigId2": "s510_010_PasioAcademy_Winter.level" },
+{ "u1": 3, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer.level", "stageConfigId2": "s803_200_PasioAcademy_Courtyard_Winter.level" },
+{ "u1": 3, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer_BTL.level", "stageConfigId2": "s803_200_PasioAcademy_Courtyard_Winter_BTL.level" },
+{ "u1": 3, "stageConfigId": "s801_200_PasioAcademy_Courtyard_Summer_BTL_low.level", "stageConfigId2": "s803_200_PasioAcademy_Courtyard_Winter_BTL_low.level" }
+]}

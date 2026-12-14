@@ -1,0 +1,15 @@
+{"entries": [
+{ "specialClearRewardId": 40200101, "u2": 1, "u3": 1, "u4": 100001, "u5": 300, "u6": 1000, "u7": "cheque_main_story_1", "u8": "list_normal_001", "u9": 100 },
+{ "specialClearRewardId": 40200102, "u2": 1, "u3": 1, "u4": 100002, "u5": 300, "u6": 1000, "u7": "cheque_main_story_2", "u8": "list_normal_002", "u9": 200 },
+{ "specialClearRewardId": 40200103, "u2": 1, "u3": 1, "u4": 100003, "u5": 300, "u6": 1000, "u7": "cheque_main_story_3", "u8": "list_normal_003", "u9": 300 },
+{ "specialClearRewardId": 40200104, "u2": 1, "u3": 1, "u4": 100004, "u5": 300, "u6": 1000, "u7": "cheque_main_story_4", "u8": "list_normal_004", "u9": 400 },
+{ "specialClearRewardId": 40200105, "u2": 1, "u3": 1, "u4": 100005, "u5": 300, "u6": 1000, "u7": "cheque_main_story_5", "u8": "list_normal_005", "u9": 500 },
+{ "specialClearRewardId": 40200106, "u2": 1, "u3": 1, "u4": 100006, "u5": 300, "u6": 1000, "u7": "cheque_main_story_6", "u8": "list_normal_006", "u9": 600 },
+{ "specialClearRewardId": 40200107, "u2": 1, "u3": 1, "u4": 100007, "u5": 300, "u6": 1000, "u7": "cheque_main_story_7", "u8": "list_normal_007", "u9": 700 },
+{ "specialClearRewardId": 40200108, "u2": 1, "u3": 1, "u4": 100008, "u5": 300, "u6": 1000, "u7": "cheque_main_story_8", "u8": "list_normal_008", "u9": 800 },
+{ "specialClearRewardId": 40200109, "u2": 1, "u3": 1, "u4": 100009, "u5": 300, "u6": 1000, "u7": "cheque_main_story_9", "u8": "list_normal_009", "u9": 900 },
+{ "specialClearRewardId": 40200110, "u2": 1, "u3": 1, "u4": 100010, "u5": 300, "u6": 1000, "u7": "cheque_main_story_10", "u8": "list_normal_010", "u9": 1000 },
+{ "specialClearRewardId": 40200201, "u2": 2, "u3": 2, "u4": 0, "u5": 500, "u6": 4000, "u7": "cheque_champion_battle_normal", "u8": "list_champ_normal", "u9": 100 },
+{ "specialClearRewardId": 40200202, "u2": 2, "u3": 3, "u4": 0, "u5": 1000, "u6": 5000, "u7": "cheque_champion_battle_hard", "u8": "list_champ_hard", "u9": 200 },
+{ "specialClearRewardId": 40200203, "u2": 2, "u3": 4, "u4": 0, "u5": 1500, "u6": 6000, "u7": "cheque_champion_battle_unlock_elite_mode", "u8": "list_champ_elite", "u9": 300 }
+]}

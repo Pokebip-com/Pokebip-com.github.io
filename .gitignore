@@ -7,3 +7,4 @@ images/sprite_big/
 masters/js/sync-grids-test.js
 masters/data/archives/
 **.psd
+.claude/

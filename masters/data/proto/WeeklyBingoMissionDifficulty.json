@@ -1,0 +1,11 @@
+{"entries": [
+{ "weeklyBingoMissionDifficultyId": 100, "scheduleId": "FOREVER", "u3": 100, "u4": 100, "u5": 1100, "u6": 10, "bannerId": 7112003 },
+{ "weeklyBingoMissionDifficultyId": 200, "scheduleId": "FOREVER", "u3": 100, "u4": 200, "u5": 1100, "u6": 20, "bannerId": 7112004 },
+{ "weeklyBingoMissionDifficultyId": 300, "scheduleId": "FOREVER", "u3": 100, "u4": 300, "u5": 1100, "u6": 30, "bannerId": 7112005 },
+{ "weeklyBingoMissionDifficultyId": 400, "scheduleId": "FOREVER", "u3": 200, "u4": 1000, "u5": 1200, "u6": 10, "bannerId": 7112006 },
+{ "weeklyBingoMissionDifficultyId": 500, "scheduleId": "FOREVER", "u3": 200, "u4": 2000, "u5": 1200, "u6": 20, "bannerId": 7112007 },
+{ "weeklyBingoMissionDifficultyId": 600, "scheduleId": "FOREVER", "u3": 200, "u4": 3000, "u5": 1200, "u6": 30, "bannerId": 7112008 },
+{ "weeklyBingoMissionDifficultyId": 700, "scheduleId": "FOREVER", "u3": 300, "u4": 10000, "u5": 1300, "u6": 10, "bannerId": 7112009 },
+{ "weeklyBingoMissionDifficultyId": 800, "scheduleId": "FOREVER", "u3": 300, "u4": 20000, "u5": 1300, "u6": 20, "bannerId": 7112010 },
+{ "weeklyBingoMissionDifficultyId": 900, "scheduleId": "FOREVER", "u3": 300, "u4": 30000, "u5": 1300, "u6": 30, "bannerId": 7112011 }
+]}

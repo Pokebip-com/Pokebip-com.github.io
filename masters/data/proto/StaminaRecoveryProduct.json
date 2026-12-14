@@ -1,0 +1,7 @@
+{"entries": [
+{ "staminaRecoveryProductId": "700000000021", "staminaRecoveryId": "70000000002", "gemCost": 40, "minPurchaseCount": 1, "maxPurchaseCount": 1, "productId": "stamina_recovery_700000000021", "scheduleId": "update_2090_1W_stamina_recovery_END" },
+{ "staminaRecoveryProductId": "700000000022", "staminaRecoveryId": "70000000002", "gemCost": 80, "minPurchaseCount": 2, "maxPurchaseCount": 4, "productId": "stamina_recovery_700000000022", "scheduleId": "update_2090_1W_stamina_recovery_END" },
+{ "staminaRecoveryProductId": "700000000023", "staminaRecoveryId": "70000000002", "gemCost": 160, "minPurchaseCount": 5, "maxPurchaseCount": 7, "productId": "stamina_recovery_700000000023", "scheduleId": "update_2090_1W_stamina_recovery_END" },
+{ "staminaRecoveryProductId": "700000000024", "staminaRecoveryId": "70000000002", "gemCost": 320, "minPurchaseCount": 8, "maxPurchaseCount": 10, "productId": "stamina_recovery_700000000024", "scheduleId": "update_2090_1W_stamina_recovery_END" },
+{ "staminaRecoveryProductId": "700000000025", "staminaRecoveryId": "70000000002", "gemCost": 40, "minPurchaseCount": 1, "maxPurchaseCount": 10, "productId": "stamina_recovery_700000000025", "scheduleId": "update_2090_1W_FOREVER" }
+]}

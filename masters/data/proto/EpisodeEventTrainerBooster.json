@@ -1,0 +1,22 @@
+{"entries": [
+{ "questGroupId": 600007, "trainerId": "10016000000", "u3": 20 },
+{ "questGroupId": 600007, "trainerId": "10106000000", "u3": 50 },
+{ "questGroupId": 600007, "trainerId": "10106100000", "u3": 100 },
+{ "questGroupId": 600008, "trainerId": "10030000000", "u3": 20 },
+{ "questGroupId": 600008, "trainerId": "10121000000", "u3": 100 },
+{ "questGroupId": 600008, "trainerId": "10125000000", "u3": 100 },
+{ "questGroupId": 610052, "trainerId": "10002000000", "u3": 40 },
+{ "questGroupId": 610052, "trainerId": "10002400000", "u3": 60 },
+{ "questGroupId": 610052, "trainerId": "10090000000", "u3": 40 },
+{ "questGroupId": 610052, "trainerId": "10090400000", "u3": 60 },
+{ "questGroupId": 610052, "trainerId": "18000000000", "u3": 20 },
+{ "questGroupId": 610052, "trainerId": "18000020000", "u3": 20 },
+{ "questGroupId": 610063, "trainerId": "10009000000", "u3": 20 },
+{ "questGroupId": 610063, "trainerId": "10019000000", "u3": 40 },
+{ "questGroupId": 610063, "trainerId": "10054000000", "u3": 20 },
+{ "questGroupId": 610063, "trainerId": "10060000000", "u3": 20 },
+{ "questGroupId": 610063, "trainerId": "10118000000", "u3": 60 },
+{ "questGroupId": 610063, "trainerId": "10119000000", "u3": 60 },
+{ "questGroupId": 610063, "trainerId": "10120000000", "u3": 60 },
+{ "questGroupId": 610063, "trainerId": "10128000000", "u3": 40 }
+]}

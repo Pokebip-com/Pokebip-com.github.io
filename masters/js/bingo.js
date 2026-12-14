@@ -25,7 +25,7 @@ async function getData() {
 
     jData.proto.bingoMissionGroup = jData.proto.bingoMissionGroup
         .map(mg => {
-            mg.banner = jData.proto.banner.find(b => b.bannerId === mg.bannerId);
+            mg.banner = findBy(jData.proto.banner, "bannerId", mg.bannerId);
 
             if(!mg.banner)
                 return mg;

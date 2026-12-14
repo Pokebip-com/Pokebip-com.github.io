@@ -19,6 +19,9 @@ async function getData() {
     jsonCache.preloadProto("StoryQuestDetail");
     jsonCache.preloadProto("TrainerBase");
 
+    jsonCache.preloadProto("PassiveTypeRank");
+    jsonCache.preloadProto("PassiveDefaultLevel");
+
     // LSD
     jsonCache.preloadLsd("abnormal_state");
     jsonCache.preloadLsd("banner_text");
@@ -33,11 +36,51 @@ async function getData() {
     preloadMovePassiveSkills();
 
     await jsonCache.runPreload();
+
+    let dataArray = [];
+
+    jData.proto.passiveTypeRank.map((type) => {
+        type.passives = [];
+
+        for(let i = 1; i <= 4; i++) {
+            if(type[`passive${i}Id`] === 0) {
+                type.passives.push("-");
+            } else {
+                type.passives.push(getPassiveSkillName(type[`passive${i}Id`]));
+            }
+        }
+
+        return type;
+    }).forEach((type) => {
+        dataArray.push(type.passives);
+    });
+    console.table(dataArray);
+
+    dataArray = [];
+
+    jData.proto.passiveDefaultLevel.map((type) => {
+        type.passives = [];
+
+        type.passives.push(type.level);
+
+        for(let i = 1; i <= 12; i++) {
+            if(type[`passive${i}Id`] === 0) {
+                type.passives.push("-");
+            } else {
+                type.passives.push(getPassiveSkillName(type[`passive${i}Id`]));
+            }
+        }
+
+        return type;
+    }).forEach((type) => {
+        dataArray.push(type.passives);
+    });
+    console.table(dataArray);
 }
 
 function getGvGName(gvg) {
-    const eqg = jData.proto.eventQuestGroup.find(eqg => eqg.questGroupId === gvg.eventQuestGroupId.toString());
-    const banner = jData.proto.banner.find(b => b.bannerId === eqg.bannerId);
+    const eqg = findBy(jData.proto.eventQuestGroup, "questGroupId", gvg.eventQuestGroupId.toString());
+    const banner = findBy(jData.proto.banner, "bannerId", eqg.bannerId);
     return `${gvg.gvgNum}. ${jData.lsd.bannerText[banner.text2Id].replace("\n", " ")}`;
 }
 
@@ -113,11 +156,11 @@ function fetchNPCs() {
 
     const battle = jData.proto.battle.find(b => b.battleId === storyQuestDetail.battleIds[0]);
 
-    const battleParams = jData.proto.battleParameter.find(bp => bp.battleParameterId === battle.battleParameterId);
+    const battleParams = findBy(jData.proto.battleParameter, "battleParameterId", battle.battleParameterId);
 
-    gvgData.npc.center = jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId1);
-    gvgData.npc.left = jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId2);
-    gvgData.npc.right = jData.proto.battleNpcUnit.find(npc => npc.npcUnitId === battleParams.npcUnitId3);
+    gvgData.npc.center = findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId1);
+    gvgData.npc.left = findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId2);
+    gvgData.npc.right = findBy(jData.proto.battleNpcUnit, "npcUnitId", battleParams.npcUnitId3);
 
     gvgData.npc.center.enemyOverwrite = jData.proto.gvGEnemyOverwrite.find(eo => eo.gvgEnemyOverwriteId.toString() === gvgData.bossRound.gvgEnemyOverwriteIds[0].toString());
     gvgData.npc.center.enemyOverwriteParams = jData.proto.enemyOverwriteParameter.find(eop => eop.enemyOverwriteParameterId.toString() === gvgData.npc.center.enemyOverwrite.enemyOverwriteParameterId.toString());
@@ -154,7 +197,7 @@ function fetchBossRound(round = state.roundNum) {
     state.cycleId = roundId;
     state.roundNum = round;
 
-    gvgData.bossRound = jData.proto.gvGBossRound.find(bossRound => bossRound.gvgBossRoundId === roundId);
+    gvgData.bossRound = findBy(jData.proto.gvGBossRound, "gvgBossRoundId", roundId);
 
     state.bossRoundId = gvgData.bossRound.gvgBossRoundId;
 
@@ -173,6 +216,8 @@ function fetchGvGData() {
     state.bossNum = state.bossNum === -1 ? 0 : state.bossNum;
     state.bossId = gvgData.boss[state.bossNum].gvgBossId.toString();
     fetchBossRound();
+
+    console.log(gvgData);
 }
 
 function renderSelects() {
@@ -263,7 +308,7 @@ function renderPokemonTabs() {
 
     $('#pokemonTabs').innerHTML = ['left', 'center', 'right'].map(slot => {
         const npc = gvgData.npc[slot];
-        const monster = jData.proto.monsterBase.find(mb => mb.actorId === npc.monsterActorId);
+        const monster = findBy(jData.proto.monsterBase, "actorId", npc.monsterActorId);
         const monsterName = jData.lsd.monsterName[monster.monsterNameId];
         return `
             <button class="pokemon-tab ${slot === state.npc ? 'is-active' : ''} ${slot === 'left' ? 'slot-left' : slot === 'center' ? 'slot-center' : 'slot-right'}" type="button" data-slot="${slot}">
@@ -309,7 +354,7 @@ function renderPokemonPanel() {
         return;
     }
 
-    const monster = jData.proto.monsterBase.find(mb => mb.actorId === npc.monsterActorId);
+    const monster = findBy(jData.proto.monsterBase, "actorId", npc.monsterActorId);
     const monsterName = jData.lsd.monsterName[monster.monsterNameId];
 
     const primaryPassiveIds = ["1", "2", "3"].map(i => npc.enemyOverwrite[`passive${i}Id`]).filter(p => p !== "0");

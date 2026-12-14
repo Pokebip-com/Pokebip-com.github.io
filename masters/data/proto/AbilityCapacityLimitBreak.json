@@ -1,0 +1,7 @@
+{"entries": [
+{ "abilityCapacityLimitBreakId": 1, "u2": 1, "u3": 20000, "u4": 2 },
+{ "abilityCapacityLimitBreakId": 2, "u2": 2, "u3": 20000, "u4": 4 },
+{ "abilityCapacityLimitBreakId": 3, "u2": 3, "u3": 20000, "u4": 6 },
+{ "abilityCapacityLimitBreakId": 4, "u2": 4, "u3": 20000, "u4": 8 },
+{ "abilityCapacityLimitBreakId": 5, "u2": 5, "u3": 20000, "u4": 10 }
+]}

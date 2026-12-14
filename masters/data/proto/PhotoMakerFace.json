@@ -1,0 +1,12 @@
+{"entries": [
+{ "photoMakerFaceId": 1, "u2": 1, "u3": 1, "actionFacialLipId": 21001, "actionId": 22001, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 2, "u2": 2, "u3": 2, "actionFacialLipId": 21002, "actionId": 22002, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 3, "u2": 3, "u3": 3, "actionFacialLipId": 21003, "actionId": 22003, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 4, "u2": 4, "u3": 4, "actionFacialLipId": 21004, "actionId": 22004, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 5, "u2": 5, "u3": 5, "actionFacialLipId": 21005, "actionId": 22005, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 6, "u2": 6, "u3": 6, "actionFacialLipId": 21006, "actionId": 22006, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 7, "u2": 7, "u3": 7, "actionFacialLipId": 21007, "actionId": 22007, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 8, "u2": 8, "u3": 8, "actionFacialLipId": 21008, "actionId": 22008, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 9, "u2": 9, "u3": 9, "actionFacialLipId": 21009, "actionId": 22009, "scheduleId": "FOREVER" },
+{ "photoMakerFaceId": 10, "u2": 10, "u3": 10, "actionFacialLipId": 21010, "actionId": 22010, "scheduleId": "FOREVER" }
+]}

@@ -1,0 +1,5 @@
+{"entries": [
+{ "gvgChallengePointEffectId": 1010, "u2": 1, "u3": 1000, "u4": 1, "timeLimitSeconds": 90, "initialSyncBuffLevel": 0 },
+{ "gvgChallengePointEffectId": 1010, "u2": 2, "u3": 2000, "u4": 2, "timeLimitSeconds": 180, "initialSyncBuffLevel": 2 },
+{ "gvgChallengePointEffectId": 1010, "u2": 3, "u3": 3000, "u4": 3, "timeLimitSeconds": 270, "initialSyncBuffLevel": 5 }
+]}

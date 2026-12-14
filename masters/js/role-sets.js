@@ -134,7 +134,7 @@ function setMainUL() {
     for(let set = 1;;set++) {
         let isSetVisible = true;
 
-        let setData = jData.proto.battleRallyRoleBonusSet.filter(brrbs => brrbs.setId === set);
+        let setData = filterBy(jData.proto.battleRallyRoleBonusSet, "setId", set);
 
         if(setData.length === 0) {
             break;

@@ -1,0 +1,7 @@
+{"entries": [
+{ "itemId": "230000000001", "u2": "230000000001", "u3": 23001, "imageId": "i220_0000_00", "scheduleId": "7100_3W_Event_1", "staminaAmount": 100 },
+{ "itemId": "230712000001", "u2": "230000000001", "u3": 23001, "imageId": "i220_0000_00", "scheduleId": "7120_3W_Event_1", "staminaAmount": 100 },
+{ "itemId": "230803000001", "u2": "230000000001", "u3": 23001, "imageId": "i220_0000_00", "scheduleId": "8030_3W_Event_1", "staminaAmount": 100 },
+{ "itemId": "230807000001", "u2": "230000000001", "u3": 23001, "imageId": "i220_0000_00", "scheduleId": "8070_1W_Event_1", "staminaAmount": 100 },
+{ "itemId": "230810000001", "u2": "230000000001", "u3": 23001, "imageId": "i220_0000_00", "scheduleId": "8100_3W_Event_2", "staminaAmount": 100 }
+]}

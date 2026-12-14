@@ -48,10 +48,91 @@ const typeToFieldTextTag = {
 const TOAST_SHOW_MS = 2500;
 const TOAST_FADE_MS = 240;
 
+// Export libraries are only needed when the user clicks an export/download button:
+// they are loaded on demand instead of blocking the page render.
+const UTILS_SCRIPT_BASE = new URL(".", document.currentScript.src);
+const LAZY_LIBS = {
+    jszip: { src: new URL("dist/jszip.min.js", UTILS_SCRIPT_BASE).href },
+    fileSaver: { src: new URL("dist/FileSaver.min.js", UTILS_SCRIPT_BASE).href },
+    htmlToImage: {
+        src: "https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.js",
+        integrity: "sha512-4W7+nCTcMQMFBnTRwvixN7il649NCqZiBfJ7WvzU7gxF12zOnaKwVYTSIzwrjy/cy+CPQxn2lAIVZIes+rPp2Q=="
+    },
+    domToImage: {
+        src: "https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js",
+        integrity: "sha512-01CJ9/g7e8cUmY0DFTMcUw/ikS799FHiOA0eyHsUWfOetgbx/t6oV4otQ5zXKQyIrQGTHSmRVPIgrgLcZi/WMA=="
+    },
+};
+const lazyLibPromises = new Map();
+
+// Indexed lookups on the loaded data arrays. findBy(arr, key, value) returns the same
+// element as arr.find(x => x[key] === value) and filterBy the same elements as
+// arr.filter(x => x[key] === value), without scanning the whole array on every call.
+// Each index is built once per array and key, and rebuilt if the array length changes.
+const lookupIndexes = new WeakMap();
+
+function getLookupIndex(arr, key) {
+    let indexesByKey = lookupIndexes.get(arr);
+    if (!indexesByKey) {
+        indexesByKey = new Map();
+        lookupIndexes.set(arr, indexesByKey);
+    }
+
+    let index = indexesByKey.get(key);
+    if (!index || index.length !== arr.length) {
+        const groups = new Map();
+        for (const item of arr) {
+            const group = groups.get(item[key]);
+            if (group) group.push(item);
+            else groups.set(item[key], [item]);
+        }
+        index = { length: arr.length, groups };
+        indexesByKey.set(key, index);
+    }
+
+    return index.groups;
+}
+
+function findBy(arr, key, value) {
+    if (value !== value) return undefined; // NaN never matches with ===
+    const group = getLookupIndex(arr, key).get(value);
+    return group ? group[0] : undefined;
+}
+
+function filterBy(arr, key, value) {
+    if (value !== value) return [];
+    const group = getLookupIndex(arr, key).get(value);
+    return group ? group.slice() : [];
+}
+
+function loadLibs(...names) {
+    return Promise.all(names.map(name => {
+        if (!lazyLibPromises.has(name)) {
+            const lib = LAZY_LIBS[name];
+            lazyLibPromises.set(name, new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = lib.src;
+                if (lib.integrity) {
+                    script.integrity = lib.integrity;
+                    script.crossOrigin = "anonymous";
+                    script.referrerPolicy = "no-referrer";
+                }
+                script.onload = resolve;
+                script.onerror = () => {
+                    lazyLibPromises.delete(name);
+                    script.remove();
+                    reject(new Error(`Unable to load ${lib.src}`));
+                };
+                document.head.appendChild(script);
+            }));
+        }
+        return lazyLibPromises.get(name);
+    }));
+}
+
 function preloadUtils(preloadItems = false) {
 
     // Proto
-    jsonCache.preloadProto(`AbilityPanel`);
     jsonCache.preloadProto(`ActorDress`);
     jsonCache.preloadProto(`Monster`);
     jsonCache.preloadProto(`MonsterBase`);
@@ -141,7 +222,7 @@ function getAbilityType(ability) {
         case 9:
         case 10:
             //move power/accuracy boost
-            if(jData.proto.move.find(m => m.moveId === ability.moveId).group === "Sync") {
+            if(findBy(jData.proto.move, "moveId", ability.moveId).group === "Sync") {
                 return abilityType[5];
             }
 
@@ -175,7 +256,7 @@ function getTrainerUID(t) {
 }
 
 function getMonsterUID(t, m, variation) {
-    const mon = jData.proto.monster.find(mon => mon.monsterId === m);
+    const mon = findBy(jData.proto.monster, "monsterId", m);
     const mbid = variation === null ? mon.monsterBaseId : getMonsterBaseIdFromActorId(variation.actorId);
     const mb = jData.proto.monsterBase.find(mb => mb.monsterBaseId.toString() === mbid.toString());
 
@@ -204,14 +285,14 @@ function getTrainerName(id) {
     if (jData.lsd.trainerVerboseName[id])
         return jData.lsd.trainerVerboseName[id].replace("\n", " ");
 
-    let tr = jData.proto.trainer.find(t => t.trainerId === id) || {};
-    let tb = jData.proto.trainerBase.find(tba => tba.id === tr.trainerBaseId?.toString()) || {};
+    let tr = findBy(jData.proto.trainer, "trainerId", id) || {};
+    let tb = findBy(jData.proto.trainerBase, "id", tr.trainerBaseId?.toString()) || {};
 
     return getTrainerNameByTrainerBase(tb);
 }
 
 function getTrainerNameByActorId(actorId) {
-    let tb = jData.proto.trainerBase.find(tb => tb.actorId === actorId) || {};
+    let tb = findBy(jData.proto.trainerBase, "actorId", actorId) || {};
     return getTrainerNameByTrainerBase(tb);
 }
 
@@ -220,9 +301,9 @@ function getTrainerNameByTrainerBase(tb) {
 }
 
 function getMonsterNameByTrainerId(id) {
-    let tr = jData.proto.trainer.find(t => t.trainerId === id) || {};
+    let tr = findBy(jData.proto.trainer, "trainerId", id) || {};
     let mon = jData.proto.monster.find(m => m.monsterId.toString() === tr.monsterId?.toString()) || {};
-    let mb = jData.proto.monsterBase.find(mb => mb.monsterBaseId === mon.monsterBaseId) || {};
+    let mb = findBy(jData.proto.monsterBase, "monsterBaseId", mon.monsterBaseId) || {};
     return jData.lsd.monsterName[mb.monsterNameId] || "";
 }
 
@@ -232,7 +313,7 @@ function getMonsterNameByMonsterId(id) {
 }
 
 function getNameByMonsterBaseId(id, formId = 0) {
-    let mb = jData.proto.monsterBase.find(mb => mb.monsterBaseId === id) || {};
+    let mb = findBy(jData.proto.monsterBase, "monsterBaseId", id) || {};
     let name = jData.lsd.monsterName[mb.monsterNameId] || "";
 
     if(formId > 0 && jData.lsd.monsterForm[formId]) {
@@ -247,15 +328,15 @@ function getNameByMonsterBaseId(id, formId = 0) {
 }
 
 function getTrainerActorId(trainerId) {
-    let trainerBaseId = jData.proto.trainer.find(t => t.trainerId === trainerId).trainerBaseId;
-    let actorId = jData.proto.trainerBase.find(tb => tb.id === trainerBaseId.toString()).actorId;
+    let trainerBaseId = findBy(jData.proto.trainer, "trainerId", trainerId).trainerBaseId;
+    let actorId = findBy(jData.proto.trainerBase, "id", trainerBaseId.toString()).actorId;
 
 
     if(actorId) {
-        let rak = jData.proto.replaceActorKeyword.find(rak => rak.replacedActorId === actorId);
+        let rak = findBy(jData.proto.replaceActorKeyword, "replacedActorId", actorId);
 
         if(rak) {
-            let replacingActorTrainer = jData.proto.trainerBase.find(tb => tb.actorId ===  rak.replacingActorId);
+            let replacingActorTrainer = findBy(jData.proto.trainerBase, "actorId", rak.replacingActorId);
 
             if(replacingActorTrainer && (!replacingActorTrainer.isGeneric || rak.useGenericIfAvailable))
                 actorId = rak.replacingActorId;
@@ -275,37 +356,37 @@ function getActorDressFromTrainerId(trainerId) {
 }
 
 function getMonsterBaseIdFromMonsterId(monsterId) {
-    return jData.proto.monster.find(m => m.monsterId === monsterId).monsterBaseId;
+    return findBy(jData.proto.monster, "monsterId", monsterId).monsterBaseId;
 }
 
 function getMonsterBaseIdFromTrainerId(trainerId) {
-    return getMonsterBaseIdFromMonsterId(jData.proto.trainer.find(tr => tr.trainerId === trainerId).monsterId);
+    return getMonsterBaseIdFromMonsterId(findBy(jData.proto.trainer, "trainerId", trainerId).monsterId);
 }
 
 function getMonsterBaseIdFromActorId(actorId) {
-    return jData.proto.monsterBase.find(mb => mb.actorId === actorId).monsterBaseId || -1;
+    return findBy(jData.proto.monsterBase, "actorId", actorId).monsterBaseId || -1;
 }
 
 function getPokemonNumberFromMonsterBaseId(monsterBaseId) {
-    return jData.proto.monsterBase.find(mb => mb.monsterBaseId === monsterBaseId).actorNumber;
+    return findBy(jData.proto.monsterBase, "monsterBaseId", monsterBaseId).actorNumber;
 }
 
 function getMonsterActorIdFromBaseId(baseId) {
-    return jData.proto.monsterBase.find(mb => mb.monsterBaseId === baseId).actorId;
+    return findBy(jData.proto.monsterBase, "monsterBaseId", baseId).actorId;
 }
 
 function getMonsterById(monsterId) {
-    return jData.proto.monster.find(m => m.monsterId === monsterId);
+    return findBy(jData.proto.monster, "monsterId", monsterId);
 }
 
 function getRoleByTrainerId(id, standard = false) {
-    const role = jData.proto.trainer.find(t => t.trainerId === id).role;
+    const role = findBy(jData.proto.trainer, "trainerId", id).role;
 
     return standard ? jData.locale.common.role_name_standard[role] : jData.locale.common.role_names[role];
 }
 
 function getRoleUrlByTrainerId(id, specification = true) {
-    const role = jData.proto.trainer.find(t => t.trainerId === id).role;
+    const role = findBy(jData.proto.trainer, "trainerId", id).role;
 
     switch(role) {
         case 0:
@@ -339,19 +420,19 @@ function getExRoleUrlByTrainerId(id, specification = true) {
 }
 
 function getTrainerTypeName(id) {
-    return jData.lsd.motifTypeName[jData.proto.trainer.find(t => t.trainerId === id).type];
+    return jData.lsd.motifTypeName[findBy(jData.proto.trainer, "trainerId", id).type];
 }
 
 function getTrainerWeaknessName(id) {
-    return jData.lsd.motifTypeName[jData.proto.trainer.find(t => t.trainerId === id).weakness];
+    return jData.lsd.motifTypeName[findBy(jData.proto.trainer, "trainerId", id).weakness];
 }
 
 function getTrainerRarity(id) {
-    return jData.proto.trainer.find(t => t.trainerId === id).rarity;
+    return findBy(jData.proto.trainer, "trainerId", id).rarity;
 }
 
 function hasExUnlocked(id) {
-    return jData.proto.trainer.find(t => t.trainerId === id).exScheduleId !== "NEVER";
+    return findBy(jData.proto.trainer, "trainerId", id).exScheduleId !== "NEVER";
 }
 
 function hasExRoleUnlocked(id) {
@@ -395,7 +476,7 @@ function getExRoleId(id) {
 }
 
 function getTrainerNumber(id) {
-    const t = jData.proto.trainer.find(t => t.trainerId === id);
+    const t = findBy(jData.proto.trainer, "trainerId", id);
 
     return t ? Math.trunc(t.number / 100) : -1;
 }
@@ -484,7 +565,7 @@ function getItemImage(imageId, rarity = null, dataUrl = "./data") {
 }
 
 function getItemSubCategory(itemId) {
-    return jData.proto.item.find(i => i.itemId === itemId).subCategory || -1;
+    return findBy(jData.proto.item, "itemId", itemId).subCategory || -1;
 }
 
 function getItemImageId(itemId) {
@@ -512,19 +593,19 @@ function getItemImageId(itemId) {
         case 112:
         case 134:
         case 221:
-            return jData.proto.otherItem.find(oi => oi.otherItemId === itemId).imageId || "null";
+            return findBy(jData.proto.otherItem, "otherItemId", itemId).imageId || "null";
 
         case 51:
-            return jData.proto.breakThroughItem.find(bti => bti.itemId === breakthroughItemNameId).imageId || "null";
+            return findBy(jData.proto.breakThroughItem, "itemId", breakthroughItemNameId).imageId || "null";
 
         case 52:
-            return jData.proto.trainingItem.find(ti => ti.itemId === trainingItemNameId).imageId || "null";
+            return findBy(jData.proto.trainingItem, "itemId", trainingItemNameId).imageId || "null";
 
         case 57:
-            return jData.proto.moveLevelUpItem.find(mli => mli.itemId === itemId).imageId || "null";
+            return findBy(jData.proto.moveLevelUpItem, "itemId", itemId).imageId || "null";
 
         case 59:
-            return jData.proto.exRoleReleaseItem.find(erri => erri.itemId === itemId).imageName || "null";
+            return findBy(jData.proto.exRoleReleaseItem, "itemId", itemId).imageName || "null";
 
     }
 }
@@ -542,7 +623,7 @@ function getItemName(itemId, log = false) {
         // StoryQuest.pb
         // story_quest_name_xx.lsd => quest_title_{id}
         case 3:
-            fieldName = jData.proto.storyQuest.find(sq => sq.storyQuestId === itemId).questNameId || "";
+            fieldName = findBy(jData.proto.storyQuest, "storyQuestId", itemId).questNameId || "";
             lsdName = `story_quest_name`;
             break;
 
@@ -591,7 +672,7 @@ function getItemName(itemId, log = false) {
 
         // potential_item_name_xx.lsd
         case 54:
-            const potentialItem = jData.proto.potentialItem.find(pi => pi.itemId === itemId);
+            const potentialItem = findBy(jData.proto.potentialItem, "itemId", itemId);
 
             if(potentialItem.potentialItemName === "") {
                 lsdName = `potential_item_name`;
@@ -605,12 +686,12 @@ function getItemName(itemId, log = false) {
 
         // TrainerBuildupItem.pb
         case 55:
-            const tbi = jData.proto.trainerBuildupItem.find(tbi => tbi.itemId === itemId);
+            const tbi = findBy(jData.proto.trainerBuildupItem, "itemId", itemId);
             return jData.lsd.trainerBuildupItemName[tbi.trainerBuildupConfigId] + (tbi.trainerId.toString() === "-1" ? "" : ` (${getPairName(tbi.trainerId)})`);
 
         // AbilityItem.pb
         case 56:
-            const trainerId = jData.proto.abilityItem.find(ai => ai.itemId === itemId)["trainerId"] || -1;
+            const trainerId = findBy(jData.proto.abilityItem, "itemId", itemId)["trainerId"] || -1;
             return jData.lsd.abilityItemName[trainerId === "0" ? "1" : "2"] + (trainerId === "0" ? "" : " (" + getPairName(trainerId) + ")");
 
         // MoveLevelUpItem.pb
@@ -619,7 +700,7 @@ function getItemName(itemId, log = false) {
             if(valId <= 12)
                 valId++;
 
-            const moveLevelUpItem = jData.proto.moveLevelUpItem.find(mlui => mlui.itemId === itemId);
+            const moveLevelUpItem = findBy(jData.proto.moveLevelUpItem, "itemId", itemId);
             switch (moveLevelUpItem.paramType) {
                 case 1:
                 case 2:
@@ -633,7 +714,7 @@ function getItemName(itemId, log = false) {
 
         // exrole_release_item_name_xx.lsd
         case 59:
-            let tid = jData.proto.exRoleReleaseItem.find(erri => erri.exRoleItemId === itemId).trainerId;
+            let tid = findBy(jData.proto.exRoleReleaseItem, "exRoleItemId", itemId).trainerId;
             return jData.lsd.exroleReleaseItemName[itemId.toString()] + (tid === "-1" ? "" : ` (${getPairName(tid)})`);
 
         // MonsterEvolution.pb
@@ -661,7 +742,7 @@ function getItemName(itemId, log = false) {
         case 75:
             lsdName = `event_item_name`;
 
-            let eventExchangeItem = jData.proto.eventExchangeItem.find(ei => ei.itemId === itemId);
+            let eventExchangeItem = findBy(jData.proto.eventExchangeItem, "itemId", itemId);
             if(eventExchangeItem && eventExchangeItem.itemNameOverride !== "-1") {
                 fieldName = eventExchangeItem.itemNameOverride;
             }
@@ -714,7 +795,7 @@ function getItemName(itemId, log = false) {
 
         // MonsterEnhancement.pb
         case 92:
-            let enhancement = jData.proto.monsterEnhancement.find(me => me.monsterEnhancementId === itemId);
+            let enhancement = findBy(jData.proto.monsterEnhancement, "monsterEnhancementId", itemId);
             if(enhancement) {
                 return `${getPairName(enhancement.trainerId)} ${jData.locale.common.enhancement}`;
             }
@@ -813,7 +894,7 @@ function getItemName(itemId, log = false) {
 
         // SpecialAwakingLevelUpItem.pb
         case 180:
-            let saLevelUpItem = jData.proto.specialAwakingLevelUpItem.find(salui => salui.itemId === itemId);
+            let saLevelUpItem = findBy(jData.proto.specialAwakingLevelUpItem, "itemId", itemId);
             if(saLevelUpItem && saLevelUpItem.type === 2) {
                 return jData.lsd.otherItemName[parseInt(saLevelUpItem.itemId) - parseInt(saLevelUpItem.trainerId) + 1]
                     + (saLevelUpItem.trainerId === "0" ? "" : " (" + getPairName(saLevelUpItem.trainerId) + ")");
@@ -824,8 +905,8 @@ function getItemName(itemId, log = false) {
 
         case 200:
             lsdName = `academy_item_name`;
-            let itemType = jData.proto.academyItem.find(ai => ai.academyItemNameId === itemId).itemName;
-            fieldName = jData.proto.academyItem.find(ai => ai.itemName === itemType).academyItemNameId;
+            let itemType = findBy(jData.proto.academyItem, "academyItemNameId", itemId).itemName;
+            fieldName = findBy(jData.proto.academyItem, "itemName", itemType).academyItemNameId;
             break;
 
         case 220:

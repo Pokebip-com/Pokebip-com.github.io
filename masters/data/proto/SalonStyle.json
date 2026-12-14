@@ -1,0 +1,14 @@
+{"entries": [
+{ "salonStyleId": 1, "itemId": 150000001, "scheduleId": "FOREVER", "u4": 200 },
+{ "salonStyleId": 2, "itemId": 150000002, "scheduleId": "FOREVER", "u4": 300 },
+{ "salonStyleId": 3, "itemId": 150000003, "scheduleId": "5050_1W_Salon_uppdate", "u4": 400 },
+{ "salonStyleId": 4, "itemId": 150000004, "scheduleId": "5080_1W_Salon_uppdate", "u4": 500 },
+{ "salonStyleId": 5, "itemId": 150000005, "scheduleId": "5120_1W_Salon_uppdate", "u4": 600 },
+{ "salonStyleId": 6, "itemId": 150000006, "scheduleId": "6010_1W_Salon_uppdate_FOREVER", "u4": 700 },
+{ "salonStyleId": 7, "itemId": 150000007, "scheduleId": "6030_1W_Salon_style_FOREVER", "u4": 800 },
+{ "salonStyleId": 8, "itemId": 150000008, "scheduleId": "6060_1W_Salon_uppdate_FOREVER", "u4": 900 },
+{ "salonStyleId": 9, "itemId": 150000009, "scheduleId": "6080_1W_Salon_style_FOREVER", "u4": 1000 },
+{ "salonStyleId": 10, "itemId": 150000010, "scheduleId": "6090_1W_Salon_style_FOREVER", "u4": 1100 },
+{ "salonStyleId": 11, "itemId": 150000011, "scheduleId": "6110_1W_Salon_style_FOREVER", "u4": 1200 },
+{ "salonStyleId": 12, "itemId": 150000012, "scheduleId": "7020_1W_Salon_style_FOREVER", "u4": 1300 }
+]}

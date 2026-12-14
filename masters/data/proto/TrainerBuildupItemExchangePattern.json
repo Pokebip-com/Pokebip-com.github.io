@@ -1,0 +1,22 @@
+{"entries": [
+{ "trainerBuildupItemExchangePatternId": 1, "u2": 20, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 2, "u2": 20, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 3, "u2": 20, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 4, "u2": 20, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 5, "u2": 20, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 6, "u2": 25, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 7, "u2": 25, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 8, "u2": 25, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 9, "u2": 25, "u3": 10, "u4": 5, "u5": 5, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 10, "u2": 25, "u3": 14, "u4": 7, "u5": 7, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 11, "u2": 30, "u3": 14, "u4": 7, "u5": 7, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 12, "u2": 30, "u3": 14, "u4": 7, "u5": 7, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 13, "u2": 30, "u3": 20, "u4": 10, "u5": 10, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 14, "u2": 35, "u3": 20, "u4": 10, "u5": 10, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 15, "u2": 35, "u3": 20, "u4": 10, "u5": 10, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 16, "u2": 35, "u3": 24, "u4": 12, "u5": 12, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 17, "u2": 40, "u3": 24, "u4": 16, "u5": 16, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 18, "u2": 40, "u3": 40, "u4": 20, "u5": 20, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 19, "u2": 50, "u3": 48, "u4": 24, "u5": 24, "u6": 2 },
+{ "trainerBuildupItemExchangePatternId": 20, "u2": 50, "u3": 56, "u4": 28, "u5": 28, "u6": 2 }
+]}

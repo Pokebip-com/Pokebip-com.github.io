@@ -8,7 +8,8 @@ let jData = {
     "proto": {},
     "lsd": {},
     "locale": {},
-    "custom": {}
+    "custom": {},
+    "slim": {}
 };
 
 switch (urlLang) {
@@ -59,6 +60,8 @@ switch (urlLang) {
 
 class JsonCache {
     baseDir = ".";
+    // Folder of the proto files: a page can use its lighter copies from data-slim/<page>
+    protoDir = "data/proto";
 
     constructor() {
         this.preloadPromises = [];
@@ -68,6 +71,9 @@ class JsonCache {
     async fetchData(url, hasEntries = false, dataType = null, variableName = null) {
         const requestPromise = fetch(url)
             .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} while loading ${url}`);
+                }
                 const data = hasEntries ? (await response.json()).entries : await response.json();
                 if (dataType && variableName) {
                     jData[dataType][variableName] = data;
@@ -81,19 +87,23 @@ class JsonCache {
         return requestPromise;
     }
 
-    preloadPromise(url, dataType, variableName, hasEntries = true) {
+    preloadPromise(url, dataType, variableName, hasEntries = true, fallbackUrl = null) {
         if (this.preloadScopes.includes(`${dataType}.${variableName}`) || Object.keys(jData[dataType]).includes(variableName)) {
             return;
         }
 
-        const promise = this.fetchData(url, hasEntries, dataType, variableName);
+        let promise = this.fetchData(url, hasEntries, dataType, variableName);
+        if (fallbackUrl) {
+            promise = promise.catch(() => this.fetchData(fallbackUrl, hasEntries, dataType, variableName));
+        }
         this.preloadScopes.push(`${dataType}.${variableName}`);
         this.preloadPromises.push(promise);
     }
 
     preloadProto(protoName, variableName = null, hasEntries = true) {
         variableName = variableName ? variableName : this.standardizeName(protoName);
-        this.preloadPromise(`${this.baseDir}/data/proto/${protoName}.json`, "proto", variableName, hasEntries);
+        const fallbackUrl = this.protoDir !== "data/proto" ? `${this.baseDir}/data/proto/${protoName}.json` : null;
+        this.preloadPromise(`${this.baseDir}/${this.protoDir}/${protoName}.json`, "proto", variableName, hasEntries, fallbackUrl);
     }
 
     preloadLsd(lsdName, variableName = null, hasEntries = false) {
@@ -111,6 +121,12 @@ class JsonCache {
         this.preloadPromise(`${this.baseDir}/data/custom/${customName}.json`, "custom", variableName, hasEntries);
     }
 
+    // Lighter files derived from /data by masters/tools/build-slim-data.js
+    preloadSlim(slimName, variableName = null, hasEntries = false) {
+        variableName = variableName ? variableName : this.standardizeName(slimName);
+        this.preloadPromise(`${this.baseDir}/data-slim/${slimName}.json`, "slim", variableName, hasEntries);
+    }
+
     standardizeName(name) {
         name = name.charAt(0).toLowerCase() + name.substring(1);
         let splitName = name.split(/[-_]+/);
@@ -123,11 +139,90 @@ class JsonCache {
     }
 
     async runPreload() {
-        await Promise.all(this.preloadPromises);
+        loadingIndicator.start();
+        try {
+            await Promise.all(this.preloadPromises);
+        } catch (error) {
+            loadingIndicator.showError();
+            throw error;
+        } finally {
+            loadingIndicator.stop();
+        }
         this.preloadScopes = [];
         this.preloadPromises = [];
     }
 }
+
+// Small status box shown while data files are loading (only if it takes more than
+// a moment) and when a data file cannot be loaded. Fixed position: no layout shift.
+const loadingIndicator = {
+    pending: 0,
+    timer: null,
+    element: null,
+
+    texts() {
+        return lng === "fr"
+            ? { loading: "Chargement des données…", error: "Impossible de charger les données. Vérifiez votre connexion.", retry: "Réessayer" }
+            : { loading: "Loading data…", error: "Unable to load the data. Please check your connection.", retry: "Retry" };
+    },
+
+    getElement() {
+        if (!this.element) {
+            const el = document.createElement("div");
+            el.id = "loadingIndicator";
+            el.setAttribute("role", "status");
+            el.setAttribute("aria-live", "polite");
+            el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;"
+                + "padding:10px 18px;border-radius:6px;background:#4879ab;color:#fff;font-size:15px;"
+                + "box-shadow:0 2px 8px rgba(0,0,0,.3);max-width:90vw;text-align:center;";
+            el.hidden = true;
+            document.body.appendChild(el);
+            this.element = el;
+        }
+        return this.element;
+    },
+
+    start() {
+        this.pending++;
+        if (this.pending === 1 && !this.timer) {
+            this.timer = setTimeout(() => {
+                this.timer = null;
+                const el = this.getElement();
+                if (this.pending > 0 && !el.dataset.error) {
+                    el.textContent = this.texts().loading;
+                    el.hidden = false;
+                }
+            }, 400);
+        }
+    },
+
+    stop() {
+        this.pending = Math.max(0, this.pending - 1);
+        if (this.pending === 0) {
+            clearTimeout(this.timer);
+            this.timer = null;
+            if (this.element && !this.element.dataset.error) {
+                this.element.hidden = true;
+            }
+        }
+    },
+
+    showError() {
+        const el = this.getElement();
+        const texts = this.texts();
+        el.dataset.error = "true";
+        el.setAttribute("role", "alert");
+        el.style.background = "#b3261e";
+        el.textContent = texts.error + " ";
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.textContent = texts.retry;
+        retryBtn.style.cssText = "margin-left:8px;cursor:pointer;";
+        retryBtn.addEventListener("click", () => window.location.reload());
+        el.appendChild(retryBtn);
+        el.hidden = false;
+    }
+};
 
 const jsonCache = new JsonCache();
 

@@ -161,7 +161,7 @@ function getProgressEventRewardFeathers(featherList, lastVersionScheduleStarts) 
     let progressEventEQGIds = jData.proto.progressEvent.map(pe => pe.questGroupId);
     let lastVersionQuestGroups = jData.proto.storyQuest.filter(sq => lastVersionScheduleStarts.includes(sq.scheduleId) && progressEventEQGIds.includes(sq.questGroupId)).map(sq => sq.questGroupId);
 
-    return jData.proto.progressEventRewardGroup.filter(perg => lastVersionQuestGroups.includes(perg.progressEventId) && itemSetIds.includes(perg.itemSetId)).map(perg => jData.proto.itemSet.find(is => is.itemSetId === perg.itemSetId).item1);
+    return jData.proto.progressEventRewardGroup.filter(perg => lastVersionQuestGroups.includes(perg.progressEventId) && itemSetIds.includes(perg.itemSetId)).map(perg => findBy(jData.proto.itemSet, "itemSetId", perg.itemSetId).item1);
 }
 
 function getNewSpecialFeathers() {
@@ -210,7 +210,7 @@ function isTagInSet(tagId, setId) {
 }
 
 function isPassiveInSet(passiveNamePartsId, setId) {
-    return jData.proto.skillDeckItemEffectLot.filter(x => x.skillSetId === setId).find(x => jData.lsd.passiveSkillName[x.passiveSkillId].includes(passiveNamePartsId)) !== undefined;
+    return filterBy(jData.proto.skillDeckItemEffectLot, "skillSetId", setId).find(x => jData.lsd.passiveSkillName[x.passiveSkillId].includes(passiveNamePartsId)) !== undefined;
 }
 
 function applyFilters(featherList) {
@@ -348,7 +348,7 @@ function printFeatherTeamSkills(feather, div) {
     ul.classList.add("listh-bipcode");
     div.appendChild(ul);
 
-    let teamSkillSet = jData.proto.skillDeckItemConditionTeamSkillTagLot.filter(x => x.setId === feather.teamSkillTagLotSetId);
+    let teamSkillSet = filterBy(jData.proto.skillDeckItemConditionTeamSkillTagLot, "setId", feather.teamSkillTagLotSetId);
 
     for(let i = 0; i < teamSkillSet.length; i++) {
         let li = document.createElement("li");
@@ -400,7 +400,7 @@ function printStatsTable(equipment, paramLots, ul) {
     let totalWeight = paramLots.map(pl => pl.entryWeight).reduce((a, b) => a + b, 0);
 
     paramLots.forEach(pl => {
-        let statCoeff = jData.proto.skillDeckItemLotParamCoefficient.find(sdilpc => sdilpc.stat === pl.stat);
+        let statCoeff = findBy(jData.proto.skillDeckItemLotParamCoefficient, "stat", pl.stat);
         statCoeff = statCoeff ? statCoeff.coefficient : 1;
 
         let tr = document.createElement("tr");
@@ -487,7 +487,7 @@ function printFeatherPassiveSkills(feather, div) {
 
     let tbody = document.createElement("tbody");
 
-    let lot = jData.proto.skillDeckItemEffectLot.filter(x => x.skillSetId === feather.skillSetId);
+    let lot = filterBy(jData.proto.skillDeckItemEffectLot, "skillSetId", feather.skillSetId);
 
     for(let i = 0; i < lot.length; i++) {
         let tr = document.createElement("tr");

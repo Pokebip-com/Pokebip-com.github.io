@@ -28,6 +28,7 @@ async function downloadData(dirName) {
     let response = await fetch(dirDataUrl);
     let data = await response.json();
 
+    await loadLibs("jszip", "fileSaver");
     const zip = new JSZip();
 
     for(const fileInfos of data) {
@@ -54,7 +55,7 @@ function downloadArchive(version) {
     const url = `${ARCHIVES_PATH}${version}/${ARCHIVE_NAME}`;
     dlInfosDiv.innerHTML = `Downloading  <strong>${ARCHIVE_NAME}</strong>...`;
 
-    saveAs(url);
+    loadLibs("fileSaver").then(() => saveAs(url));
 }
 
 getData().then(() => {

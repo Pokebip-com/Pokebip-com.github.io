@@ -1,0 +1,15 @@
+{"entries": [
+{ "photoMakerExceptionId": 1, "u2": 1, "trainerBaseId": 10002500, "u4": 3 },
+{ "photoMakerExceptionId": 2, "u2": 1, "trainerBaseId": 10011841, "u4": 8 },
+{ "photoMakerExceptionId": 3, "u2": 1, "trainerBaseId": 10024690, "u4": 8 },
+{ "photoMakerExceptionId": 4, "u2": 1, "trainerBaseId": 10033000, "u4": 8 },
+{ "photoMakerExceptionId": 5, "u2": 1, "trainerBaseId": 10004540, "u4": 3 },
+{ "photoMakerExceptionId": 6, "u2": 1, "trainerBaseId": 10004540, "u4": 6 },
+{ "photoMakerExceptionId": 7, "u2": 1, "trainerBaseId": 10032900, "u4": 9 },
+{ "photoMakerExceptionId": 8, "u2": 1, "trainerBaseId": 10024610, "u4": 8 },
+{ "photoMakerExceptionId": 9, "u2": 1, "trainerBaseId": 10025240, "u4": 8 },
+{ "photoMakerExceptionId": 10, "u2": 1, "trainerBaseId": 10001840, "u4": 6 },
+{ "photoMakerExceptionId": 11, "u2": 1, "trainerBaseId": 10035710, "u4": 4 },
+{ "photoMakerExceptionId": 12, "u2": 1, "trainerBaseId": 10022100, "u4": 11 },
+{ "photoMakerExceptionId": 13, "u2": 1, "trainerBaseId": 10034600, "u4": 8 }
+]}
