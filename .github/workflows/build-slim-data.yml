@@ -14,6 +14,17 @@ on:
       - "masters/js/utils.js"
       - "masters/js/schedule.js"
       - "masters/js/gems-count.js"
+      # abbreviated names of the sync grid tiles (data-slim/abbr)
+      - "masters/data/lsd/ability_name_*.json"
+      - "masters/data/lsd/passive_skill_name_*.json"
+      - "masters/data/lsd/passive_skill_name_parts_*.json"
+      - "masters/data/lsd/passive_skill_and_move_number_*.json"
+      - "masters/data/lsd/tag_name_with_prepositions_*.json"
+      - "masters/data/lsd/move_name_*.json"
+      - "masters/js/moves-passive-skills.js"
+      - "masters/tools/build-abbr.js"
+      - "masters/tools/tile-label-widths.json"
+      - "masters/tools/abbr/**"
       - ".github/workflows/build-slim-data.yml"
   workflow_dispatch:
 
@@ -37,6 +48,22 @@ jobs:
 
       - name: Générer masters/data-slim
         run: node masters/tools/build-slim-data.js
+
+      # The abbreviations themselves are written by Claude Code on the computer of the maintainer
+      # (pre-commit hook), never here: this step only reports what is missing.
+      - name: Signaler les abréviations manquantes
+        run: |
+          if ! node masters/tools/build-abbr.js check > abbr-check.txt; then
+            {
+              echo "### Abréviations des cases à écrire ou à revoir"
+              echo "La page affiche le nom complet en attendant. Demandez à Claude Code de « mettre à jour les abréviations »."
+              echo '```'
+              grep '^## ' abbr-check.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Des abréviations de cases sont à écrire ou à revoir (voir le résumé)."
+          fi
+          rm -f abbr-check.txt
 
       - name: Commiter les fichiers générés
         id: commit

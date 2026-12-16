@@ -1,19 +1,65 @@
 #!/bin/sh
 # Regenerates masters/data-slim/ when its source files are part of the commit, and adds
 # the result to the same commit: the data and their light copies are published together.
+# Also keeps the abbreviated names of the sync grid tiles up to date (masters/tools/abbr/):
+# when some are missing, it asks Claude Code to write them (see .claude/abbr-agent.md).
 # Enabled with: git config core.hooksPath .githooks
 
-# Proto files, the generator, and the page scripts whose field names are read by the generator
-SOURCES='^masters/(data/proto/[^/]+\.json|tools/build-slim-data\.js|js/(header|utils|schedule|gems-count)\.js)$'
+# Set ABBR_AGENT=0 to skip the call to Claude Code (for example for an urgent commit).
+ABBR_AGENT="${ABBR_AGENT:-1}"
+# Maximum cost (USD) and duration (seconds) of one call to Claude Code.
+ABBR_AGENT_BUDGET="${ABBR_AGENT_BUDGET:-2}"
+ABBR_AGENT_TIMEOUT="${ABBR_AGENT_TIMEOUT:-600}"
+ABBR_AGENT_PROMPT=".claude/abbr-agent.md"
 
-if git diff --cached --name-only | grep -qE "$SOURCES"; then
-    if command -v node >/dev/null 2>&1; then
-        node masters/tools/build-slim-data.js || {
-            echo "pre-commit : échec de la génération de masters/data-slim, commit annulé." >&2
-            exit 1
-        }
-        git add -A masters/data-slim
+# Proto files, the generator, the page scripts whose field names are read by the generator,
+# and the sources of the abbreviated tile names (names of the game, website code, abbreviations).
+SOURCES='^masters/(data/proto/[^/]+\.json|tools/build-slim-data\.js|js/(header|utils|schedule|gems-count|moves-passive-skills)\.js|data/lsd/(ability_name|passive_skill_name|passive_skill_name_parts|passive_skill_and_move_number|tag_name_with_prepositions|move_name)_[^/]+\.json|tools/build-abbr\.js|tools/tile-label-widths\.json|tools/abbr/[^/]+\.json)$'
+
+git diff --cached --name-only | grep -qE "$SOURCES" || exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+    echo "pre-commit : Node.js introuvable, masters/data-slim sera régénéré par l'action GitHub." >&2
+    exit 0
+fi
+
+build() {
+    node masters/tools/build-slim-data.js || {
+        echo "pre-commit : échec de la génération de masters/data-slim, commit annulé." >&2
+        exit 1
+    }
+}
+
+build
+
+if ! node masters/tools/build-abbr.js check >/dev/null 2>&1; then
+    if [ "$ABBR_AGENT" = "0" ]; then
+        echo "pre-commit : appel de Claude Code désactivé (ABBR_AGENT=0)." >&2
+    elif [ ! -f "$ABBR_AGENT_PROMPT" ]; then
+        echo "pre-commit : $ABBR_AGENT_PROMPT introuvable, les abréviations ne sont pas écrites automatiquement." >&2
+    elif ! command -v claude >/dev/null 2>&1; then
+        echo "pre-commit : Claude Code introuvable, les abréviations ne sont pas écrites automatiquement." >&2
     else
-        echo "pre-commit : Node.js introuvable, masters/data-slim sera régénéré par l'action GitHub." >&2
+        echo "pre-commit : abréviations manquantes, Claude Code les écrit (${ABBR_AGENT_TIMEOUT} s et ${ABBR_AGENT_BUDGET} \$ au plus)..." >&2
+        TIMEOUT=""
+        command -v timeout >/dev/null 2>&1 && TIMEOUT="timeout $ABBR_AGENT_TIMEOUT"
+        # Only reads, edits of masters/tools/abbr/ and the two generators are allowed.
+        $TIMEOUT claude -p "$(cat "$ABBR_AGENT_PROMPT")" \
+            --max-budget-usd "$ABBR_AGENT_BUDGET" \
+            --allowedTools "Read" "Glob" "Grep" \
+                "Edit(masters/tools/abbr/**)" "Write(masters/tools/abbr/**)" \
+                "Bash(node masters/tools/build-abbr.js check:*)" \
+                "Bash(node masters/tools/build-slim-data.js)" \
+            </dev/null >&2 || echo "pre-commit : Claude Code a échoué ou dépassé le délai." >&2
+        build
+        git add -A masters/tools/abbr
+    fi
+
+    if ! node masters/tools/build-abbr.js check >/dev/null 2>&1; then
+        echo "pre-commit : il reste des abréviations à écrire ou à revoir :" >&2
+        node masters/tools/build-abbr.js check | grep '^## ' >&2
+        echo "  La page affiche le nom complet en attendant. Demandez à Claude Code de « mettre à jour les abréviations »." >&2
     fi
 fi
+
+git add -A masters/data-slim

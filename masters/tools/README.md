@@ -15,7 +15,8 @@ Node.js suffit, sans dépendance. Le script ne réécrit que les fichiers qui on
 La génération est automatique :
 
 - **au commit**, via le hook `.githooks/pre-commit`, quand le commit contient un fichier de
-  `masters/data/proto/`, le générateur ou un script de page concerné (voir plus bas).
+  `masters/data/proto/`, un fichier de noms utilisé par les abréviations (`masters/data/lsd/`),
+  un générateur ou un script de page concerné (voir plus bas).
   `data-slim` est alors ajouté **au même commit**. Le hook s'active une fois par clone avec
   `git config core.hooksPath .githooks` ;
 - **sur GitHub**, via l'action `.github/workflows/build-slim-data.yml`, en filet de sécurité
@@ -34,6 +35,7 @@ lancez le script à la main. Sinon le serveur local sert encore les anciens fich
 | `ability-panel-summary.json` | page duo | nombre de cases par duo et par planning (liste des « plateaux étendus ») |
 | `programme/<Proto>.json` | programme (`schedule.js`) | les fichiers proto de la page, champs utiles seulement |
 | `gems/<Proto>.json` | compteur de gemmes (`gems-count.js`) | idem |
+| `abbr/<lang>.json` | page duo (`sync-pairs.js`) | noms abrégés affichés sur les cases du plateau (voir plus bas) |
 
 ## Pages programme et gems : comment le tri est fait
 
@@ -88,6 +90,39 @@ Rien à faire tant que `sync-pairs.js` cherche les cases d'un duo par `trainerId
 (elles sont chargées duo par duo avec `loadPairPanels()`) et les chiffres des capacités
 par identifiant. Pour un traitement sur tous les duos à la fois, appelez d'abord `loadAllPanels()`,
 qui charge le fichier `AbilityPanel` complet (comme le bouton admin « Télécharger tout »).
+
+## Noms abrégés des cases (plateau duo-gemme)
+
+La page duo affiche en permanence un nom abrégé par-dessus chaque case du plateau.
+
+- **Sources, modifiables à la main :** `masters/tools/abbr/<lang>.json`, une entrée par ligne :
+  ```json
+  "1101460": {"name": "<nom complet>", "abbr": "<abréviation>", "origin": "agent"}
+  ```
+  - `name` est le nom complet au moment où l'abréviation a été écrite. S'il change dans le jeu,
+    l'abréviation n'est plus utilisée et doit être réécrite.
+  - `origin` vaut `agent` (écrite par Claude Code, à relire) ou `manuel` (corrigée à la main,
+    jamais réécrite automatiquement). **Pour corriger une abréviation**, changez `abbr` et passez `origin` à `manuel`.
+  - `stat` et `template` donnent les libellés des statistiques et la forme des cases
+    (« {{move}} : Pui. +{{value}} »…). `template.sync` et `template.trainer` sont les libellés des capacités duo et dresseur.
+- **Fichiers servis à la page :** `data-slim/abbr/<lang>.json`, générés par `build-slim-data.js`
+  avec seulement les entrées encore à jour.
+- **Ce qui reste à écrire :** `node masters/tools/build-abbr.js check` (ajoutez `--agent` pour lister aussi les entrées à relire).
+- **Règles :**
+  - un nom qui tient dans la limite et n'a pas de mot de plus de 13 lettres n'a pas besoin d'abréviation.
+    La limite est de 30 caractères, 15 en japonais, coréen et chinois, et 15 (8) pour les talents des cases « capacité : talent » ;
+  - une case de capacité duo affiche « C. Duo » (`template.sync`), une case de capacité dresseur « Capa. Dress. »
+    (`template.trainer`), sauf sur les plateaux qui en ont plusieurs ;
+  - une capacité Buddy garde sa capacité de base, et sa description est réduite aux initiales
+    (« Feu Sacré des cieux vénérés » → « Feu Sacré des CV », « Almighty Skies Sacred Fire » → « AS Sacred Fire ») ;
+  - une abréviation ne contient jamais « … » ;
+  - chaque nom doit tenir sur sa case (5 lignes au plus, même taille pour tous, sans couper de mot) :
+    `check` reproduit la mise en page de la page, avec les largeurs de caractères de
+    `tile-label-widths.json`, et signale les noms trop longs (`overflow`) ;
+  - sans abréviation, la page affiche le nom complet.
+- **Au commit :** quand le jeu ajoute ou renomme des talents ou des capacités, le hook pre-commit appelle
+  Claude Code pour écrire les abréviations manquantes (consigne locale `.claude/abbr-agent.md`).
+  `ABBR_AGENT=0 git commit …` désactive cet appel.
 
 ## Rappel
 

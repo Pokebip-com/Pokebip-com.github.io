@@ -17,6 +17,8 @@
  *   - programme/<Proto>.json, gems/<Proto>.json
  *       The proto files of the schedule page and of the gems count page, with only the fields its scripts use
  *       (and only the referenced rows of ItemSet). See PAGES below.
+ *   - abbr/<lang>.json
+ *       Abbreviated names of the sync grid tiles, from masters/tools/abbr/<lang>.json (see build-abbr.js).
  *
  * Run by the pre-commit hook (.githooks/pre-commit) and by the GitHub workflow
  * .github/workflows/build-slim-data.yml when the data or the page scripts change.
@@ -193,6 +195,30 @@ for (const [page, config] of Object.entries(PAGES)) {
         }
     }
     console.log(`data-slim/${page}: ${protos.length} proto files, ${(before / 1048576).toFixed(1)} MB -> ${(after / 1048576).toFixed(1)} MB.`);
+}
+
+// 4. Abbreviated tile names of the sync grids: data-slim/abbr/<lang>.json
+//    Built from the sources masters/tools/abbr/<lang>.json (see build-abbr.js), with only the
+//    entries whose full name is still the current one. Uses move-and-passive-skill-digit.json (step 1).
+const abbr = require("./build-abbr.js");
+const ABBR_DIR = path.join(OUT_DIR, "abbr");
+fs.mkdirSync(ABBR_DIR, { recursive: true });
+const abbrLeft = [];
+for (const lang of abbr.LANGS) {
+    writeJson(path.join(ABBR_DIR, `${lang}.json`), abbr.servedData(lang));
+    const left = abbr.check(lang, false);
+    const count = left.todo.length + left.missingStat.length + left.missingTemplate.length;
+    if (count > 0) abbrLeft.push(`${lang} ${count}`);
+}
+for (const file of fs.readdirSync(ABBR_DIR)) {
+    if (file.endsWith(".json") && !abbr.LANGS.includes(file.slice(0, -5))) {
+        fs.unlinkSync(path.join(ABBR_DIR, file));
+        removed++;
+    }
+}
+if (abbrLeft.length) {
+    console.log(`data-slim/abbr: abbreviations to write or to review (${abbrLeft.join(", ")}). ` +
+        "Run: node masters/tools/build-abbr.js check");
 }
 
 console.log(`data-slim: ${written} file(s) written, ${unchanged} unchanged, ${removed} removed ` +
