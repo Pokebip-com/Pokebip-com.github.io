@@ -251,10 +251,15 @@ async function getData() {
     // Slim
     jsonCache.preloadSlim("ability-panel-summary", null, true);
 
+    // Abbreviated tile names (optional: without them, the tiles show the full names)
+    const abbrPromise = jsonCache.fetchData(`${jsonCache.baseDir}/data-slim/abbr/${lng}.json`, false)
+        .catch(() => null);
+
     preloadUtils(true);
     preloadMovePassiveSkills();
 
     await jsonCache.runPreload()
+    jData.slim.abbr = await abbrPromise;
     orderByVersion(jData.custom.versionReleaseDates);
 
     jData.proto.schedule = jData.proto.schedule
@@ -1640,6 +1645,192 @@ function changeSelection(g) {
     syncGridShareManager.dirty = true;
 }
 
+// Abbreviated tile names, always shown over the tiles (data-slim/abbr/<lang>.json, see masters/tools/build-abbr.js).
+// Without an abbreviation, the full name is used.
+function getPassiveShortName(passiveId) {
+    const full = getPassiveSkillName(passiveId) || "";
+    const abbr = jData.slim.abbr;
+    if (!abbr) return full;
+
+    const id = passiveId.toString();
+    let short = abbr.passive[id];
+    if (short === undefined) {
+        short = abbr.passive[Math.floor(Number(id) / 10).toString()];
+        if (short === undefined) return full;
+        // The rank is the number that ends the full name (half or full width digits)
+        const rank = (full.match(/[0-9０-９]+$/) || [""])[0];
+        short = short.replace("{{value}}", rank);
+    }
+    return short;
+}
+
+function getMoveShortName(moveId, genericCounts) {
+    const abbr = jData.slim.abbr;
+    const full = (jData.lsd.moveName[moveId] || "").replace(/\n/g, " ");
+    if (!abbr) return full;
+
+    // Like pomatools: a sync move or a trainer move is shown with a generic label,
+    // unless the grid has several of them
+    const kind = getGenericMoveKind(moveId);
+    if (kind && genericCounts[kind] <= 1 && abbr.template[kind]) {
+        return abbr.template[kind];
+    }
+    return abbr.move[moveId.toString()] ?? full;
+}
+
+// "sync" for a sync move, "trainer" for a trainer move, null otherwise (same rule as masters/tools/build-abbr.js)
+function getGenericMoveKind(moveId) {
+    const move = findBy(jData.proto.move, "moveId", moveId);
+    if (!move) return null;
+    if (move.group === "Sync") return "sync";
+    if (move.user === "Trainer") return "trainer";
+    return null;
+}
+
+function getTileShortName(panel, fullName, genericCounts) {
+    const abbr = jData.slim.abbr;
+    if (!abbr) return fullName;
+
+    const a = panel.ability;
+    const t = abbr.template;
+    const fill = (template, values) => template.replace(/\{\{(\w+)\}\}/g, (m, k) => values[k] ?? "");
+
+    switch (a.type) {
+        case 1: case 2: case 3: case 4: case 5: case 6:
+            return t.stat && abbr.stat[a.type] ? fill(t.stat, { stat: abbr.stat[a.type], value: a.value }) : fullName;
+        case 7:
+            return getPassiveShortName(a.passiveId);
+        case 8:
+            return t.movePassive
+                ? fill(t.movePassive, { move: getMoveShortName(a.moveId, genericCounts), passive: getPassiveShortName(a.passiveId) })
+                : fullName;
+        case 9:
+            return t.power ? fill(t.power, { move: getMoveShortName(a.moveId, genericCounts), value: a.value }) : fullName;
+        case 10:
+            return t.accuracy ? fill(t.accuracy, { move: getMoveShortName(a.moveId, genericCounts), value: a.value }) : fullName;
+        case 11:
+            return t.learn ? fill(t.learn, { move: getMoveShortName(a.moveId, genericCounts) }) : fullName;
+    }
+    return fullName;
+}
+
+const GRID_SCALE = 1.5;
+// Tile names shown over the tiles (toggle in the grid tools); kept when another sync pair is chosen
+let showTileLabels = true;
+const TILE_LABEL_FONT = "Arial, Helvetica, sans-serif";
+// Every label uses the same font size, on up to 5 lines that follow the shape of the hexagon.
+const TILE_LABEL_SIZE = 8.5;
+const TILE_LABEL_WEIGHT = "normal";
+const TILE_LABEL_LINE_HEIGHT = TILE_LABEL_SIZE * 1.08;
+const TILE_LABEL_MAX_LINES = 5;
+let tileLabelContext = null;
+
+function measureTileLabel(text) {
+    if (!tileLabelContext) {
+        tileLabelContext = document.createElement("canvas").getContext("2d");
+        tileLabelContext.font = `${TILE_LABEL_WEIGHT} ${TILE_LABEL_SIZE}px ${TILE_LABEL_FONT}`;
+    }
+    return tileLabelContext.measureText(text).width;
+}
+
+// Usable width of each line when the label has n lines, centered in the 69x60 hexagon
+// (it is 69 wide in the middle and 35 wide at the top and bottom).
+// "wide": used when a word does not fit otherwise, the lines then go up to the edge of the hexagon
+// (the outlined text stays readable over the border of the tile).
+function tileLabelLineWidths(n, wide = false) {
+    const widths = [];
+    for (let i = 0; i < n; i++) {
+        const offset = Math.abs((i - (n - 1) / 2) * TILE_LABEL_LINE_HEIGHT) + TILE_LABEL_SIZE * 0.45;
+        const hexagon = 2 * (34.5 - 17 * offset / 30);
+        widths.push(wide ? Math.max(56, Math.min(64, hexagon)) : Math.max(50, Math.min(58, hexagon - 6)));
+    }
+    return widths;
+}
+
+// Greedy layout on the given line widths. Returns the lines, whether a word had to be cut,
+// and whether the text needs more lines than there are widths.
+function layoutTileLabel(tokens, widths, allowCut) {
+    const lines = [];
+    let cut = false;
+    let current = "";
+    const width = () => widths[Math.min(lines.length, widths.length - 1)];
+    for (const token of tokens) {
+        if (current.trim() === "" || measureTileLabel((current + token).trim()) <= width()) {
+            current += token;
+        } else {
+            lines.push(current.trim());
+            current = token.trimStart();
+        }
+        // A word wider than the line is cut by characters
+        while (measureTileLabel(current.trim()) > width() && [...current.trim()].length > 1) {
+            if (!allowCut) return null;
+            const chars = [...current.trim()];
+            let n = chars.length - 1;
+            while (n > 1 && measureTileLabel(chars.slice(0, n).join("")) > width()) n--;
+            lines.push(chars.slice(0, n).join(""));
+            current = chars.slice(n).join("");
+            cut = true;
+        }
+    }
+    if (current.trim() !== "") lines.push(current.trim());
+    return { lines, cut, overflow: lines.length > widths.length };
+}
+
+function wrapTileLabel(text) {
+    // Break opportunities: spaces, after "-" and "/" in Latin scripts, between CJK characters.
+    const tokens = text.match(/[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]|[^\s\-\/\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]+[\-\/]?|[\-\/]|\s+/g) || [text];
+    // Fewest lines without cutting a word, then with wider outer lines, then with cut words
+    // (masters/tools/build-abbr.js checks the names with the same rules: keep them in sync)
+    for (const [wide, allowCut] of [[false, false], [true, false], [true, true]]) {
+        for (let n = 1; n <= TILE_LABEL_MAX_LINES; n++) {
+            const layout = layoutTileLabel(tokens, tileLabelLineWidths(n, wide), allowCut);
+            if (layout && !layout.overflow) return layout.lines;
+        }
+    }
+    // Too long for 5 lines: the last line ends with "…"
+    const widths = tileLabelLineWidths(TILE_LABEL_MAX_LINES, true);
+    const lines = (layoutTileLabel(tokens, widths, false) || layoutTileLabel(tokens, widths, true)).lines;
+    lines.length = TILE_LABEL_MAX_LINES;
+    let last = lines[TILE_LABEL_MAX_LINES - 1];
+    const lastWidth = widths[TILE_LABEL_MAX_LINES - 1];
+    while ([...last].length > 1 && measureTileLabel(last + "…") > lastWidth) last = [...last].slice(0, -1).join("");
+    lines[TILE_LABEL_MAX_LINES - 1] = last.trimEnd() + "…";
+    return lines;
+}
+
+function appendTileLabel(container, text) {
+    const lines = wrapTileLabel(text);
+    const size = TILE_LABEL_SIZE;
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.classList.add("tile-label");
+    label.setAttribute("x", "34.5");
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("font-family", TILE_LABEL_FONT);
+    label.setAttribute("font-weight", TILE_LABEL_WEIGHT);
+    label.setAttribute("font-size", size);
+    label.setAttribute("fill", "#ffffff");
+    // Black outline at 80% opacity (like pomatools) around a regular weight text
+    label.setAttribute("stroke", "#000000");
+    label.setAttribute("stroke-opacity", "0.8");
+    label.setAttribute("stroke-width", "1.8");
+    label.setAttribute("stroke-linejoin", "round");
+    label.setAttribute("paint-order", "stroke");
+    label.setAttribute("aria-hidden", "true");
+    label.style.pointerEvents = "none";
+    label.style.userSelect = "none";
+
+    const lineHeight = TILE_LABEL_LINE_HEIGHT;
+    const firstY = 30 - (lines.length - 1) * lineHeight / 2 + size * 0.35;
+    lines.forEach((line, i) => {
+        const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+        tspan.setAttribute("x", "34.5");
+        tspan.setAttribute("y", (firstY + i * lineHeight).toFixed(2));
+        tspan.textContent = line;
+        label.appendChild(tspan);
+    });
+    container.appendChild(label);
+}
+
 function setGridPicker(ap, gridPickerDiv) {
     let gridWrapper = document.createElement("div");
     let gridDiv = document.createElement("div");
@@ -1680,6 +1871,15 @@ function setGridPicker(ap, gridPickerDiv) {
 
     let allPanels = [...ap, { x: 0, y: 0, z: 0, isCenter: true }];
 
+    // Number of different sync moves and trainer moves on this grid (a single one is shown with a generic label)
+    const genericCounts = { sync: new Set(), trainer: new Set() };
+    ap.forEach(p => {
+        const kind = p.ability.moveId ? getGenericMoveKind(p.ability.moveId) : null;
+        if (kind) genericCounts[kind].add(p.ability.moveId.toString());
+    });
+    genericCounts.sync = genericCounts.sync.size;
+    genericCounts.trainer = genericCounts.trainer.size;
+
     let xValues = allPanels.map(p => p.x * 51);
     let yValues = allPanels.map(p => (p.y - p.z) * 30);
 
@@ -1693,8 +1893,12 @@ function setGridPicker(ap, gridPickerDiv) {
 
     let svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.id = "grid";
-    svg.setAttribute("width", totalWidth);
-    svg.setAttribute("height", totalHeight);
+    // Tiles are drawn larger than their 69x60 layout so that their names can be read
+    // (the tile images are 138x120, so they stay sharp).
+    const displayWidth = totalWidth * GRID_SCALE;
+    const displayHeight = totalHeight * GRID_SCALE;
+    svg.setAttribute("width", displayWidth);
+    svg.setAttribute("height", displayHeight);
     svg.setAttribute("viewBox", `0 0 ${totalWidth} ${totalHeight}`);
     svg.style.display = "block";
     svg.style.transformOrigin = "top left";
@@ -1713,8 +1917,8 @@ function setGridPicker(ap, gridPickerDiv) {
 
     const updateZoom = () => {
         svg.style.transform = `scale(${currentZoom})`;
-        gridDiv.style.width = `${totalWidth * currentZoom}px`;
-        gridDiv.style.height = `${totalHeight * currentZoom}px`;
+        gridDiv.style.width = `${displayWidth * currentZoom}px`;
+        gridDiv.style.height = `${displayHeight * currentZoom}px`;
     };
 
     // Auto-resize observer (only when not manually zooming)
@@ -1725,8 +1929,8 @@ function setGridPicker(ap, gridPickerDiv) {
 
         for (let entry of entries) {
             const availableWidth = entry.contentRect.width;
-            if (availableWidth > 0 && availableWidth < totalWidth) {
-                currentZoom = availableWidth / totalWidth;
+            if (availableWidth > 0 && availableWidth < displayWidth) {
+                currentZoom = availableWidth / displayWidth;
             } else {
                 currentZoom = 1;
             }
@@ -1804,7 +2008,13 @@ function setGridPicker(ap, gridPickerDiv) {
     let visualsLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
     let interactionLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
+    // Tile names go above all the tiles, so that a long name is never hidden by the next tile
+    let labelsLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    labelsLayer.classList.add("tile-labels");
+    if (!showTileLabels) labelsLayer.style.display = "none";
+
     svg.appendChild(visualsLayer);
+    svg.appendChild(labelsLayer);
     svg.appendChild(interactionLayer);
 
     gridDiv.appendChild(svg);
@@ -1903,6 +2113,10 @@ function setGridPicker(ap, gridPickerDiv) {
                 .replace("[Name:Move ]", jData.lsd.moveName[panel.ability.moveId]).replace("\n", " ");
 
             gVisual.setAttribute("data-tile-name", text);
+            let gLabel = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            gLabel.setAttribute("transform", `translate(${svgX}, ${svgY})`);
+            appendTileLabel(gLabel, getTileShortName(panel, text, genericCounts));
+            labelsLayer.appendChild(gLabel);
 
             polygon.addEventListener("click", () => changeSelection(gVisual));
 
@@ -2203,6 +2417,25 @@ function setGridPicker(ap, gridPickerDiv) {
     shareButton.addEventListener("click", syncGridShareManager.shareBuild);
     shareCell.appendChild(shareButton);
     tr.appendChild(shareCell);
+    controlTbl.appendChild(tr);
+
+    tr = document.createElement("tr");
+    let labelsCell = document.createElement("td");
+    labelsCell.colSpan = 2;
+    let labelsToggle = document.createElement("label");
+    labelsToggle.style.cursor = "pointer";
+    let labelsCheckbox = document.createElement("input");
+    labelsCheckbox.type = "checkbox";
+    labelsCheckbox.id = "tileLabelsToggle";
+    labelsCheckbox.checked = showTileLabels;
+    labelsCheckbox.addEventListener("change", () => {
+        showTileLabels = labelsCheckbox.checked;
+        document.querySelectorAll("#grid .tile-labels").forEach(g => g.style.display = showTileLabels ? "" : "none");
+    });
+    labelsToggle.appendChild(labelsCheckbox);
+    labelsToggle.append(" " + (jData.locale.syncPairs.sync_grid_show_tile_names ?? "Show tile names"));
+    labelsCell.appendChild(labelsToggle);
+    tr.appendChild(labelsCell);
     controlTbl.appendChild(tr);
 
     pickerDiv.appendChild(controlTbl);
