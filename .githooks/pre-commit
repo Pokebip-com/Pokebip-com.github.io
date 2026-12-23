@@ -3,6 +3,7 @@
 # the result to the same commit: the data and their light copies are published together.
 # Also keeps the abbreviated names of the sync grid tiles up to date (masters/tools/abbr/):
 # when some are missing, it asks Claude Code to write them (see .claude/abbr-agent.md).
+# Also builds the missing sync pair icons (masters/tools/build-icons.js) and adds them to the commit.
 # Enabled with: git config core.hooksPath .githooks
 
 # Set ABBR_AGENT=0 to skip the call to Claude Code (for example for an urgent commit).
@@ -16,7 +17,24 @@ ABBR_AGENT_PROMPT=".claude/abbr-agent.md"
 # and the sources of the abbreviated tile names (names of the game, website code, abbreviations).
 SOURCES='^masters/(data/proto/[^/]+\.json|tools/build-slim-data\.js|js/(header|utils|schedule|gems-count|moves-passive-skills)\.js|data/lsd/(ability_name|passive_skill_name|passive_skill_name_parts|passive_skill_and_move_number|tag_name_with_prepositions|move_name)_[^/]+\.json|tools/build-abbr\.js|tools/tile-label-widths\.json|tools/abbr/[^/]+\.json)$'
 
-git diff --cached --name-only | grep -qE "$SOURCES" || exit 0
+# Sources of the sync pair icons of masters/data/icons/trainers/ (see masters/tools/build-icons.js).
+# Set ICONS=0 to skip them. Only the missing icons are built: existing ones are never overwritten.
+ICONS="${ICONS:-1}"
+ICON_SOURCES='^masters/(data/proto/(Trainer|TrainerBase|TrainerBuildUpParameter|TrainerDress|ActorDress|Monster|MonsterBase|MonsterEvolution|MonsterVariation|Move|PassiveSkillElement|PassiveSkillExtra|ReplaceActorKeyword)\.json|tools/build-icons\.js|tools/icons/.+)$'
+
+STAGED="$(git diff --cached --name-only)"
+
+if [ "$ICONS" != "0" ] && echo "$STAGED" | grep -qE "$ICON_SOURCES" && command -v node >/dev/null 2>&1; then
+    ICON_LIST="$(mktemp)"
+    node masters/tools/build-icons.js >"$ICON_LIST" || echo "pre-commit : certaines icônes n'ont pas pu être générées (voir ci-dessus), le commit continue." >&2
+    # Adds exactly the files written by the tool, nothing else of the folder.
+    while IFS= read -r icon; do
+        [ -n "$icon" ] && git add -- "$icon"
+    done <"$ICON_LIST"
+    rm -f "$ICON_LIST"
+fi
+
+echo "$STAGED" | grep -qE "$SOURCES" || exit 0
 
 if ! command -v node >/dev/null 2>&1; then
     echo "pre-commit : Node.js introuvable, masters/data-slim sera régénéré par l'action GitHub." >&2
