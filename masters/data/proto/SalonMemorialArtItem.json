@@ -159,5 +159,8 @@
 { "SalonMemorialArtItemId": "151300720", "ArtworkCategory": "No_3000_Plus", "NumberID": "3070", "scheduleId": "8040_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0072_00", "sort": "-300172", "u8": "0" },
 { "SalonMemorialArtItemId": "151300730", "ArtworkCategory": "No_3000_Plus", "NumberID": "3071", "scheduleId": "8090_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0073_00", "sort": "-300173", "u8": "0" },
 { "SalonMemorialArtItemId": "151300740", "ArtworkCategory": "No_3000_Plus", "NumberID": "3072", "scheduleId": "8090_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0074_00", "sort": "-300174", "u8": "0" },
-{ "SalonMemorialArtItemId": "151300750", "ArtworkCategory": "No_3000_Plus", "NumberID": "3073", "scheduleId": "8090_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0075_00", "sort": "-300175", "u8": "0" }
+{ "SalonMemorialArtItemId": "151300750", "ArtworkCategory": "No_3000_Plus", "NumberID": "3073", "scheduleId": "8090_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0075_00", "sort": "-300175", "u8": "0" },
+{ "SalonMemorialArtItemId": "151300760", "ArtworkCategory": "No_3000_Plus", "NumberID": "3075", "scheduleId": "8120_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0076_00", "sort": "-300177", "u8": "0" },
+{ "SalonMemorialArtItemId": "151300770", "ArtworkCategory": "No_3000_Plus", "NumberID": "3076", "scheduleId": "8120_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0077_00", "sort": "-300178", "u8": "0" },
+{ "SalonMemorialArtItemId": "151300780", "ArtworkCategory": "No_3000_Plus", "NumberID": "3077", "scheduleId": "8120_1W_Salon_update_FOREVER", "u5": 1, "ImageID": "i151_0003_0078_00", "sort": "-300179", "u8": "0" }
 ]}

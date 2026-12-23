@@ -521,5 +521,9 @@
 { "homeRecommendInfoId": 81000020, "u2": 0, "u3": "event_8100_3W_EventQuest_02_home_recommend", "homeRecommendInfoKey": "81000020", "scheduleId": "8100_pokecenmonitor_2", "u6": 1, "u7": "Event_8100_3W_2" },
 { "homeRecommendInfoId": 81100010, "u2": 0, "u3": "event_8110_1W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "81100010", "scheduleId": "8110_pokecenmonitor_1", "u6": 0, "u7": "quest/list/611570" },
 { "homeRecommendInfoId": 81100020, "u2": 0, "u3": "event_8110_2W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "81100020", "scheduleId": "8110_pokecenmonitor_2", "u6": 0, "u7": "quest/list/611573" },
-{ "homeRecommendInfoId": 81100030, "u2": 0, "u3": "event_8110_3W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "81100030", "scheduleId": "8110_pokecenmonitor_3", "u6": 0, "u7": "quest/list/611576" }
+{ "homeRecommendInfoId": 81100030, "u2": 0, "u3": "event_8110_3W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "81100030", "scheduleId": "8110_pokecenmonitor_3", "u6": 0, "u7": "quest/list/611576" },
+{ "homeRecommendInfoId": 81200010, "u2": 0, "u3": "event_8120_1W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "81200010", "scheduleId": "8120_pokecenmonitor_1", "u6": 0, "u7": "quest/list/611590" },
+{ "homeRecommendInfoId": 81200020, "u2": 0, "u3": "event_8120_2W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "81200020", "scheduleId": "8120_pokecenmonitor_2", "u6": 0, "u7": "quest/list/611594" },
+{ "homeRecommendInfoId": 81200030, "u2": 0, "u3": "update_8120_1W_Story_01_home_recommend", "homeRecommendInfoKey": "81200030", "scheduleId": "8120_pokecenmonitor_3", "u6": 1, "u7": "Update_8120_3W_1" },
+{ "homeRecommendInfoId": 81200040, "u2": 0, "u3": "event_5120_4W_EventQuest_01_home_recommend", "homeRecommendInfoKey": "51200011", "scheduleId": "8120_pokecenmonitor_4", "u6": 0, "u7": "quest/list/611601" }
 ]}

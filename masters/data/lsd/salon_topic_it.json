@@ -497,6 +497,7 @@
     "20000480": "Fiordoropoli",
     "20000481": "Cerril",
     "20000482": "Virgil",
+    "20000483": "Paxton",
     "20000484": "Harmony",
     "20000485": "Giacche",
     "20000486": "Hotel Z",
@@ -522,5 +523,11 @@
     "20000506": "Esami",
     "20000507": "Infermeria",
     "20000508": "Istituto Mirtillo",
-    "20000509": "Tipo Veleno"
+    "20000509": "Tipo Veleno",
+    "20000510": "Scolipede",
+    "20000511": "Gypso",
+    "20000512": "Compagni",
+    "20000513": "Pietrachiave",
+    "20000514": "Clan Ruggine",
+    "20000515": "Q-asar Inc."
 }

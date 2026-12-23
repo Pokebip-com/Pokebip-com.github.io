@@ -926,7 +926,7 @@
     "999000": "Duplica la potencia de este ataque.",
     "998999": "Crea un [Name:ReferencedMessageTag ] la primera vez que este movimiento de ataque acierta en cada combate.",
     "998998": "Recupera aproximadamente un [Digit:2digits Idx=\"2\" ]% de los PS máximos de todos los compis aliados.",
-    "998997": "Cura todos los problemas de estado, de retroceso, confusión y ataduras de todos los compis aliados.",
+    "998997": "Cura todos los problemas de estado y el retroceso, la confusión y las ataduras de todos los compis aliados.",
     "998996": "Reduce el Ataque, la Defensa, el Ataque Especial, la Defensa Especial y la Velocidad del objetivo en [Digit:1digit Idx=\"1\" ] [ES:Qty Ref=\"1\" S=\"nivel\" P=\"niveles\" ].",
     "998995": "Aplica el [Name:ReferencedMessageTag ] al objetivo.",
     "998994": "Duplica la potencia de este ataque cuando el bando del usuario no está lleno de determinación.",
@@ -1045,7 +1045,7 @@
     "998880": "Cuando se le aplica Círculo de Kalos al bando aliado.",
     "998879": "Cuando ya no se le aplica Círculo de Kalos al bando aliado.",
     "998878": "Cuando está soleado o el Meganium del usuario ha megaevolucionado, el usuario ataca al instante.",
-    "998877": "La potencia de este ataque aumenta un 50 % cuando se aplica el efecto Daño físico ↓ al bando aliado.\nLa potencia de este ataque aumenta un 50 % cuando se aplica el efecto Daño especial ↓ al bando aliado.\n(Duplica la potencia de este ataque si se aplican tanto el efecto Daño físico ↓ como el efecto Daño especial ↓ al bando aliado).",
+    "998877": "La potencia de este ataque aumenta un 50 % cuando se aplica el efecto Daño físico ↓ al bando aliado. La potencia de este ataque aumenta un 50 % cuando se aplica el efecto Daño especial ↓ al bando aliado. (Duplica la potencia de este ataque si se aplican tanto el efecto Daño físico ↓ como el efecto Daño especial ↓ al bando aliado).",
     "998876": "Si el Feraligatr del usuario ha megaevolucionado, también aumenta un 50 % la potencia de este ataque.",
     "998875": "Si los PM restantes de [Name:MoveId Idx=\"19680\" ] del usuario son [Digit:1digit ] o más cuando ataca con este movimiento, reduce dichos PM en [Digit:1digit ] y otorga todos los efectos siguientes:",
     "998874": "Aumenta [Name:ReferencedMessageTag Idx=\"7\" ] del usuario en [Digit:1digit Idx=\"8\" ] [ES:Qty Ref=\"8\" S=\"nivel\" P=\"niveles\" ].",
@@ -1077,5 +1077,10 @@
     "998848": "Si el Delphox del usuario ha megaevolucionado, también aumenta el [Name:ReferencedMessageTag ] del usuario en [Digit:1digit Idx=\"1\" ] [ES:Qty Ref=\"1\" S=\"nivel\" P=\"niveles\" ].",
     "998847": "Se reduce en [Digit:1digit Idx=\"6\" ] el contador de movimientos compi de un aliado.",
     "998846": "Evoluciona a Mega-Emboar. Vuelve a la normalidad tras terminar el combate.",
-    "998845": "Evoluciona a Mega-Delphox. Vuelve a la normalidad tras terminar el combate."
+    "998845": "Evoluciona a Mega-Delphox. Vuelve a la normalidad tras terminar el combate.",
+    "998844": "Hay una probabilidad del [Digit:2digits Idx=\"1\" ]% de aumentar un 50% la potencia de este ataque.",
+    "998843": "Aumenta el efecto Siguiente Físico ↑ y el efecto Siguiente Especial ↑ de todos los compis aliados de 1 a 3 niveles al azar. (El aumento es el mismo para todos los compis aliados).",
+    "998842": "Además, recupera aproximadamente un [Digit:2digits Idx=\"1\" ]% de los PS máximos de todos los compis aliados.",
+    "998841": "Evoluciona a Mega-Scolipede. Vuelve a la normalidad tras terminar el combate.",
+    "998840": "Recupera aproximadamente un [Digit:2digits ]% de los PS máximos de todos los compis aliados la primera vez que el usuario usa un movimiento compi en cada combate."
 }

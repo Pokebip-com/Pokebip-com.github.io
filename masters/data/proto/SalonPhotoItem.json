@@ -140,5 +140,7 @@
 { "salonPhotoItemId": 1320139, "trainerId": "10246000000", "photoType": 1, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0001_00", "scheduleId": "8100_1W_Salon_update_FOREVER", "sortOrder": "-800801" },
 { "salonPhotoItemId": 1320140, "trainerId": "10246000000", "photoType": 2, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0002_00", "scheduleId": "8100_1W_Salon_update_FOREVER", "sortOrder": "-800802" },
 { "salonPhotoItemId": 1320141, "trainerId": "10336000000", "photoType": 1, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0001_00", "scheduleId": "8110_1W_Salon_update_FOREVER", "sortOrder": "-900801" },
-{ "salonPhotoItemId": 1320142, "trainerId": "10336000000", "photoType": 2, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0002_00", "scheduleId": "8110_1W_Salon_update_FOREVER", "sortOrder": "-900802" }
+{ "salonPhotoItemId": 1320142, "trainerId": "10336000000", "photoType": 2, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0002_00", "scheduleId": "8110_1W_Salon_update_FOREVER", "sortOrder": "-900802" },
+{ "salonPhotoItemId": 1320143, "trainerId": "10369000000", "photoType": 1, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0001_00", "scheduleId": "8120_1W_Salon_update_FOREVER", "sortOrder": "-600801" },
+{ "salonPhotoItemId": 1320144, "trainerId": "10369000000", "photoType": 2, "itemFrameId": 9, "u5": 1, "unlockType": "FriendshipLevel", "imageId": "i132_0002_00", "scheduleId": "8120_1W_Salon_update_FOREVER", "sortOrder": "-600802" }
 ]}

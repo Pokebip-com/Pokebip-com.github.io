@@ -116,5 +116,8 @@
 { "storyQuestId": "1030481000203010", "damageChallengeRule": "_6060_001", "trainerBaseId": "10024500", "cyclicRankingQuestNum": 0 },
 { "storyQuestId": "1030481100101010", "damageChallengeRule": "none", "trainerBaseId": "10024400", "cyclicRankingQuestNum": 0 },
 { "storyQuestId": "1030481100102010", "damageChallengeRule": 50600010, "trainerBaseId": "10008900", "cyclicRankingQuestNum": 0 },
-{ "storyQuestId": "1030481100103010", "damageChallengeRule": 50600003, "trainerBaseId": "10028900", "cyclicRankingQuestNum": 0 }
+{ "storyQuestId": "1030481100103010", "damageChallengeRule": 50600003, "trainerBaseId": "10028900", "cyclicRankingQuestNum": 0 },
+{ "storyQuestId": "1030481200401010", "damageChallengeRule": "none", "trainerBaseId": "10028900", "cyclicRankingQuestNum": 0 },
+{ "storyQuestId": "1030481200402010", "damageChallengeRule": 50600004, "trainerBaseId": "10024600", "cyclicRankingQuestNum": 0 },
+{ "storyQuestId": "1030481200403010", "damageChallengeRule": 50600003, "trainerBaseId": "10011900", "cyclicRankingQuestNum": 0 }
 ]}

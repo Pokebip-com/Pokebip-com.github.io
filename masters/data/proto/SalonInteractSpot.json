@@ -25,5 +25,6 @@
 { "salonInteractSpotId": 24, "imagePath": "ui/image/SalonSpot/salon_spot_012.ktx", "requiredFriendshipLevel": 0, "u4": 0, "scheduleId": "7120_1W_Salon_Limitedevent" },
 { "salonInteractSpotId": 25, "imagePath": "ui/image/SalonSpot/salon_spot_013.ktx", "requiredFriendshipLevel": 0, "u4": 0, "scheduleId": "8060_1W_Salon_Limitedevent" },
 { "salonInteractSpotId": 26, "imagePath": "ui/image/SalonSpot/salon_spot_010.ktx", "requiredFriendshipLevel": 0, "u4": 0, "scheduleId": "8090_3W_Salon" },
-{ "salonInteractSpotId": 27, "imagePath": "ui/image/SalonSpot/salon_spot_011.ktx", "requiredFriendshipLevel": 0, "u4": 0, "scheduleId": "8110_2W_Salon" }
+{ "salonInteractSpotId": 27, "imagePath": "ui/image/SalonSpot/salon_spot_011.ktx", "requiredFriendshipLevel": 0, "u4": 0, "scheduleId": "8110_2W_Salon" },
+{ "salonInteractSpotId": 28, "imagePath": "ui/image/SalonSpot/salon_spot_012.ktx", "requiredFriendshipLevel": 0, "u4": 0, "scheduleId": "8120_1W_Salon_1" }
 ]}

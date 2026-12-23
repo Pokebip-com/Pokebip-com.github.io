@@ -22,5 +22,6 @@
 { "gymSeasonId": 8090, "scheduleId": "8090_gym_season", "u3": 7 },
 { "gymSeasonId": 8100, "scheduleId": "8100_gym_season", "u3": 8 },
 { "gymSeasonId": 8110, "scheduleId": "8110_gym_season", "u3": 8 },
-{ "gymSeasonId": 8120, "scheduleId": "8120_gym_season", "u3": 8 }
+{ "gymSeasonId": 8120, "scheduleId": "8120_gym_season", "u3": 8 },
+{ "gymSeasonId": 9010, "scheduleId": "9010_gym_season", "u3": 8 }
 ]}

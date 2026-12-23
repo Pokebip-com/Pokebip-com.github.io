@@ -370,5 +370,19 @@
 { "rankingEventGradeId": 811104, "u2": 611574, "u3": 40000, "u4": 2, "nameKey": "14000" },
 { "rankingEventGradeId": 811105, "u2": 611574, "u3": 50000, "u4": 2, "nameKey": "15000" },
 { "rankingEventGradeId": 811106, "u2": 611574, "u3": 60000, "u4": 2, "nameKey": "16000" },
-{ "rankingEventGradeId": 811107, "u2": 611574, "u3": 0, "u4": 3, "nameKey": "17000" }
+{ "rankingEventGradeId": 811107, "u2": 611574, "u3": 0, "u4": 3, "nameKey": "17000" },
+{ "rankingEventGradeId": 812001, "u2": 611593, "u3": 10000, "u4": 1, "nameKey": "11000" },
+{ "rankingEventGradeId": 812002, "u2": 611593, "u3": 20000, "u4": 2, "nameKey": "12000" },
+{ "rankingEventGradeId": 812003, "u2": 611593, "u3": 30000, "u4": 2, "nameKey": "13000" },
+{ "rankingEventGradeId": 812004, "u2": 611593, "u3": 40000, "u4": 2, "nameKey": "14000" },
+{ "rankingEventGradeId": 812005, "u2": 611593, "u3": 50000, "u4": 2, "nameKey": "15000" },
+{ "rankingEventGradeId": 812006, "u2": 611593, "u3": 60000, "u4": 2, "nameKey": "16000" },
+{ "rankingEventGradeId": 812007, "u2": 611593, "u3": 0, "u4": 3, "nameKey": "17000" },
+{ "rankingEventGradeId": 812101, "u2": 611600, "u3": 10000, "u4": 1, "nameKey": "11000" },
+{ "rankingEventGradeId": 812102, "u2": 611600, "u3": 20000, "u4": 2, "nameKey": "12000" },
+{ "rankingEventGradeId": 812103, "u2": 611600, "u3": 30000, "u4": 2, "nameKey": "13000" },
+{ "rankingEventGradeId": 812104, "u2": 611600, "u3": 40000, "u4": 2, "nameKey": "14000" },
+{ "rankingEventGradeId": 812105, "u2": 611600, "u3": 50000, "u4": 2, "nameKey": "15000" },
+{ "rankingEventGradeId": 812106, "u2": 611600, "u3": 60000, "u4": 2, "nameKey": "16000" },
+{ "rankingEventGradeId": 812107, "u2": 611600, "u3": 0, "u4": 3, "nameKey": "17000" }
 ]}

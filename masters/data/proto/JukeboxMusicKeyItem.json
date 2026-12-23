@@ -234,6 +234,7 @@
 { "jukeboxMusicKeyItemId": 12006025, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12006025, "unlockType": "ItemExchange", "unlockParam": "-1" },
 { "jukeboxMusicKeyItemId": 12006026, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12006026, "unlockType": "EventReward", "unlockParam": "611517" },
 { "jukeboxMusicKeyItemId": 12006027, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12006027, "unlockType": "SyncPairEx", "unlockParam": "10368000000" },
+{ "jukeboxMusicKeyItemId": 12006028, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12006028, "unlockType": "SyncPairEx", "unlockParam": "10369000000" },
 { "jukeboxMusicKeyItemId": 12007001, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12007001, "unlockType": "ItemExchange", "unlockParam": "-1" },
 { "jukeboxMusicKeyItemId": 12007002, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12007002, "unlockType": "ItemExchange", "unlockParam": "-1" },
 { "jukeboxMusicKeyItemId": 12007003, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12007003, "unlockType": "SyncPairEx", "unlockParam": "10121000000" },
@@ -316,5 +317,7 @@
 { "jukeboxMusicKeyItemId": 12009028, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009028, "unlockType": "SyncPairEx", "unlockParam": "10357100000" },
 { "jukeboxMusicKeyItemId": 12009029, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009029, "unlockType": "SyncPairEx", "unlockParam": "10360000000" },
 { "jukeboxMusicKeyItemId": 12009030, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009030, "unlockType": "SyncPairEx", "unlockParam": "10295900000" },
-{ "jukeboxMusicKeyItemId": 12009031, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009031, "unlockType": "ItemExchange", "unlockParam": "-1" }
+{ "jukeboxMusicKeyItemId": 12009031, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009031, "unlockType": "ItemExchange", "unlockParam": "-1" },
+{ "jukeboxMusicKeyItemId": 12009032, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009032, "unlockType": "SyncPairEx", "unlockParam": "10294900000" },
+{ "jukeboxMusicKeyItemId": 12009033, "u2": "i075_7000_02", "u3": 0, "jukeboxMusicId": 12009033, "unlockType": "SyncPairEx", "unlockParam": "10357900000" }
 ]}

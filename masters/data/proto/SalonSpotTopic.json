@@ -52,5 +52,7 @@
 { "salonInteractSpotId": 26, "salonTopicId": 10000021 },
 { "salonInteractSpotId": 26, "salonTopicId": 10000022 },
 { "salonInteractSpotId": 27, "salonTopicId": 20000213 },
-{ "salonInteractSpotId": 27, "salonTopicId": 20000214 }
+{ "salonInteractSpotId": 27, "salonTopicId": 20000214 },
+{ "salonInteractSpotId": 28, "salonTopicId": 20000218 },
+{ "salonInteractSpotId": 28, "salonTopicId": 20000219 }
 ]}

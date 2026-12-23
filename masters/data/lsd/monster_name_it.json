@@ -211,6 +211,7 @@
     "20017600": "Togetic",
     "20017800": "Xatu",
     "20017801": "Xatu",
+    "20017900": "Mareep",
     "20018100": "Ampharos",
     "20018151": "MegaAmpharos",
     "20018200": "Bellossom",
@@ -553,6 +554,7 @@
     "20059200": "Frillish",
     "20059300": "Jellicent",
     "20059301": "Jellicent",
+    "20059400": "Alomomola",
     "20059500": "Joltik",
     "20059800": "Ferrothorn",
     "20059900": "Klink",
@@ -770,6 +772,7 @@
     "2008180000": "Inteleon",
     "2008190000": "Skwovet",
     "2008200000": "Greedent",
+    "2008210000": "Rookidee",
     "2008230000": "Corviknight",
     "2008280000": "Thievul",
     "2008300000": "Eldegoss",
@@ -924,5 +927,6 @@
     "2009910000": "Saccoferreo",
     "2005005100": "MegaEmboar",
     "2006555100": "MegaDelphox",
-    "2007060041": "Goodra"
+    "2007060041": "Goodra",
+    "2005455100": "MegaScolipede"
 }

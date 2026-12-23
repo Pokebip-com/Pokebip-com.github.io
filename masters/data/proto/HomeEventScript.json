@@ -36,6 +36,7 @@
 { "homeEventScriptId": 34801301, "u2": 4, "scriptPath": "Scripts/Fields/include_home_level_2010_1.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8010_3W_Campaign_1", "is_after_asset_dl" ] },
 { "homeEventScriptId": 34807401, "u2": 4, "scriptPath": "Scripts/Fields/include_home_level_2010_1.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8070_3W_Campaign_1", "is_after_asset_dl" ] },
 { "homeEventScriptId": 34811701, "u2": 4, "scriptPath": "Scripts/Fields/include_home_level_1110_1.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8110_2W_Campaign", "is_after_asset_dl" ] },
+{ "homeEventScriptId": 34812401, "u2": 4, "scriptPath": "Scripts/Fields/include_home_level_1120_1.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8120_1W_Campaign_1", "is_after_asset_dl" ] },
 { "homeEventScriptId": 38502200, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_5020_pokecen_monitor_100.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "5020_pokecen_monitor_100" ] },
 { "homeEventScriptId": 38502300, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_5020_pokecen_monitor_200.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "5020_pokecen_monitor_200" ] },
 { "homeEventScriptId": 38503100, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_5030_pokecen_monitor_100.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "5030_pokecenmonitor_1" ] },
@@ -146,6 +147,10 @@
 { "homeEventScriptId": 38811100, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_100.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8110_pokecenmonitor_1" ] },
 { "homeEventScriptId": 38811200, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_200.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8110_pokecenmonitor_2" ] },
 { "homeEventScriptId": 38811300, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_300.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8110_pokecenmonitor_3" ] },
+{ "homeEventScriptId": 38812100, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_400.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8120_pokecenmonitor_1" ] },
+{ "homeEventScriptId": 38812200, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_500.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8120_pokecenmonitor_2" ] },
+{ "homeEventScriptId": 38812300, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_600.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8120_pokecenmonitor_3" ] },
+{ "homeEventScriptId": 38812600, "u2": 8, "scriptPath": "Scripts/Fields/include_pokecen_monitor_100.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ "8120_pokecenmonitor_4" ] },
 { "homeEventScriptId": 39609100, "u2": 9, "scriptPath": "Scripts/Fields/include_stage_mob_s010_200_Pokecen.lua", "u4": 1000, "u5": 0, "fieldLotConditionId": [ ] },
 { "homeEventScriptId": 39609200, "u2": 9, "scriptPath": "Scripts/Fields/include_pokecen_limitedpokemon_halloween.lua", "u4": 1010, "u5": 0, "fieldLotConditionId": [ "6090_3W_Campaign_monitor", "is_after_asset_dl" ] },
 { "homeEventScriptId": 39709100, "u2": 9, "scriptPath": "Scripts/Fields/include_pokecen_limitedpokemon_halloween.lua", "u4": 1010, "u5": 0, "fieldLotConditionId": [ "7090_3W_Campaign", "is_after_asset_dl" ] },
@@ -170,5 +175,6 @@
 { "homeEventScriptId": 77712400, "u2": 7, "scriptPath": "Scripts/Fields/include_salon_shikijika_winter_6120_newyear.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "7120_1W_Salon_Limitedevent", "salon_home_day" ] },
 { "homeEventScriptId": 77806300, "u2": 7, "scriptPath": "Scripts/Fields/include_salon_shikijika_summer_5060_summerevent.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8060_1W_Salon_Limitedevent", "salon_home_day" ] },
 { "homeEventScriptId": 77809600, "u2": 7, "scriptPath": "Scripts/Fields/include_salon_shikijika_autumn_5090_halloween.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8090_3W_Campaign", "salon_home_day" ] },
-{ "homeEventScriptId": 77811600, "u2": 7, "scriptPath": "Scripts/Fields/include_salon_shikijika_winter_4110_Christmas.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8110_2W_Salon", "salon_home_day" ] }
+{ "homeEventScriptId": 77811600, "u2": 7, "scriptPath": "Scripts/Fields/include_salon_shikijika_winter_4110_Christmas.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8110_2W_Salon", "salon_home_day" ] },
+{ "homeEventScriptId": 77812500, "u2": 7, "scriptPath": "Scripts/Fields/include_salon_shikijika_winter_6120_newyear.lua", "u4": 1001, "u5": 0, "fieldLotConditionId": [ "8120_1W_Salon_1", "salon_home_day" ] }
 ]}

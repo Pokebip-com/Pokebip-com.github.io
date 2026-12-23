@@ -627,5 +627,9 @@
 { "id": 626, "itemId": "2200003", "rewardId": "542000000108", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8110_Chara_P_FOREVER" },
 { "id": 627, "itemId": "2200003", "rewardId": "542000000109", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8110_Chara_P_FOREVER" },
 { "id": 628, "itemId": "2200003", "rewardId": "542000000110", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8110_Chara_P_FOREVER" },
-{ "id": 629, "itemId": "2200003", "rewardId": "542000000111", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8110_Chara_P_FOREVER" }
+{ "id": 629, "itemId": "2200003", "rewardId": "542000000111", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8110_Chara_P_FOREVER" },
+{ "id": 630, "itemId": "2200003", "rewardId": "542000000112", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8120_Chara_P_FOREVER" },
+{ "id": 631, "itemId": "2200003", "rewardId": "542000000113", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8120_Chara_P_FOREVER" },
+{ "id": 632, "itemId": "2200003", "rewardId": "542000000114", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8120_Chara_P_FOREVER" },
+{ "id": 633, "itemId": "2200003", "rewardId": "542000000115", "quantity": 1, "weight": 1, "isGrandPrix": false, "scheduleId": "8120_Chara_P_FOREVER" }
 ]}

@@ -38,5 +38,12 @@
 { "u1": 1, "u2": 81100040, "u3": 0, "u4": 2800, "itemSetId": 8110015, "u6": 0, "scheduleId": "8110_1W_Monthly_BP" },
 { "u1": 1, "u2": 81100050, "u3": 0, "u4": 3800, "itemSetId": 8110015, "u6": 0, "scheduleId": "8110_1W_Monthly_BP" },
 { "u1": 1, "u2": 81100060, "u3": 0, "u4": 4000, "itemSetId": 8110017, "u6": 1, "scheduleId": "8110_1W_Monthly_BP" },
-{ "u1": 1, "u2": 81100070, "u3": 0, "u4": 4800, "itemSetId": 8110015, "u6": 0, "scheduleId": "8110_1W_Monthly_BP" }
+{ "u1": 1, "u2": 81100070, "u3": 0, "u4": 4800, "itemSetId": 8110015, "u6": 0, "scheduleId": "8110_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200010, "u3": 0, "u4": 1000, "itemSetId": 8120004, "u6": 1, "scheduleId": "8120_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200020, "u3": 0, "u4": 1800, "itemSetId": 8120005, "u6": 0, "scheduleId": "8120_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200030, "u3": 0, "u4": 2000, "itemSetId": 8120006, "u6": 1, "scheduleId": "8120_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200040, "u3": 0, "u4": 2800, "itemSetId": 8120005, "u6": 0, "scheduleId": "8120_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200050, "u3": 0, "u4": 3800, "itemSetId": 8120005, "u6": 0, "scheduleId": "8120_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200060, "u3": 0, "u4": 4000, "itemSetId": 8120007, "u6": 1, "scheduleId": "8120_1W_Monthly_BP" },
+{ "u1": 1, "u2": 81200070, "u3": 0, "u4": 4800, "itemSetId": 8120005, "u6": 0, "scheduleId": "8120_1W_Monthly_BP" }
 ]}

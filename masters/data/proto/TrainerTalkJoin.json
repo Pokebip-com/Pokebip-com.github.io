@@ -1039,5 +1039,11 @@
 { "trainerTalkJoinId": 8110002, "trainerNameKey": "ch0367", "trainerNameKey2": "ch0368", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
 { "trainerTalkJoinId": 8110003, "trainerNameKey": "ch0366", "trainerNameKey2": "ch0368", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
 { "trainerTalkJoinId": 8110004, "trainerNameKey": "ch0368", "trainerNameKey2": "ch0367", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
-{ "trainerTalkJoinId": 8110005, "trainerNameKey": "ch0368", "trainerNameKey2": "ch0366", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" }
+{ "trainerTalkJoinId": 8110005, "trainerNameKey": "ch0368", "trainerNameKey2": "ch0366", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
+{ "trainerTalkJoinId": 8120001, "trainerNameKey": "ch0367", "trainerNameKey2": "ch0369", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
+{ "trainerTalkJoinId": 8120002, "trainerNameKey": "ch0366", "trainerNameKey2": "ch0369", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
+{ "trainerTalkJoinId": 8120003, "trainerNameKey": "ch0368", "trainerNameKey2": "ch0369", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
+{ "trainerTalkJoinId": 8120004, "trainerNameKey": "ch0369", "trainerNameKey2": "ch0366", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
+{ "trainerTalkJoinId": 8120005, "trainerNameKey": "ch0369", "trainerNameKey2": "ch0368", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" },
+{ "trainerTalkJoinId": 8120006, "trainerNameKey": "ch0369", "trainerNameKey2": "ch0367", "actorId": "", "trainerNameKey3": "", "actorId2": "", "trainerNameKey4": "" }
 ]}

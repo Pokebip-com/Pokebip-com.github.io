@@ -151,5 +151,9 @@
 { "loginBonusId": "campaign_LoginBonus_8100_2", "u2": 1, "storyQuestId": "1030481000401010" },
 { "loginBonusId": "campaign_LoginBonus_8100_3", "u2": 1, "storyQuestId": "1030481000402010" },
 { "loginBonusId": "campaign_LoginBonus_8110_1", "u2": 1, "storyQuestId": "1030481100401010" },
-{ "loginBonusId": "campaign_LoginBonus_8110_2", "u2": 1, "storyQuestId": "1030481100300010" }
+{ "loginBonusId": "campaign_LoginBonus_8110_2", "u2": 1, "storyQuestId": "1030481100300010" },
+{ "loginBonusId": "campaign_LoginBonus_8120_1", "u2": 1, "storyQuestId": "1030481200601010" },
+{ "loginBonusId": "campaign_LoginBonus_8120_1", "u2": 2, "storyQuestId": "1030481200602010" },
+{ "loginBonusId": "campaign_LoginBonus_8120_1", "u2": 3, "storyQuestId": "1030481200603010" },
+{ "loginBonusId": "campaign_LoginBonus_8120_2", "u2": 1, "storyQuestId": "1030481200500010" }
 ]}

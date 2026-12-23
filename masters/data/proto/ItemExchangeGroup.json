@@ -493,5 +493,8 @@
 { "itemExchangeGroupId": 2811050, "u2": 1, "scheduleId": "8110_2W_Campaign_12_Exchange", "bannerId": 5811005, "questGroupId": 0 },
 { "itemExchangeGroupId": 2811060, "u2": 1, "scheduleId": "8110_2W_Campaign_13_Exchange", "bannerId": 5811006, "questGroupId": 0 },
 { "itemExchangeGroupId": 2811070, "u2": 1, "scheduleId": "8110_2W_Campaign_14_Exchange", "bannerId": 5811007, "questGroupId": 0 },
-{ "itemExchangeGroupId": 2811080, "u2": 1, "scheduleId": "8110_2W_Campaign_15_Exchange", "bannerId": 5811008, "questGroupId": 0 }
+{ "itemExchangeGroupId": 2811080, "u2": 1, "scheduleId": "8110_2W_Campaign_15_Exchange", "bannerId": 5811008, "questGroupId": 0 },
+{ "itemExchangeGroupId": 2812010, "u2": 1, "scheduleId": "8120_4W_Event_2_Exchange", "bannerId": 1512009, "questGroupId": 0 },
+{ "itemExchangeGroupId": 2812020, "u2": 1, "scheduleId": "8120_4W_Event_3_Exchange", "bannerId": 1310008, "questGroupId": 0 },
+{ "itemExchangeGroupId": 2812099, "u2": 1, "scheduleId": "8120_0W_item_exchange_for9010", "bannerId": 1812001, "questGroupId": 0 }
 ]}

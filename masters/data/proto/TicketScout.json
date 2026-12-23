@@ -154,5 +154,9 @@
 { "scoutId": "event_8100_4W_MasterTicket_07", "u2": 1, "itemId": "890000000065", "u4": 1 },
 { "scoutId": "event_8110_2W_MasterTicket_01", "u2": 1, "itemId": "890000000067", "u4": 1 },
 { "scoutId": "event_8110_2W_MasterTicket_08", "u2": 1, "itemId": "890000000068", "u4": 1 },
-{ "scoutId": "event_8110_4W_MasterTicket_01", "u2": 1, "itemId": "890000000069", "u4": 1 }
+{ "scoutId": "event_8110_4W_MasterTicket_01", "u2": 1, "itemId": "890000000069", "u4": 1 },
+{ "scoutId": "event_8120_0W_BSearch_CB_select_master", "u2": 10, "itemId": "890000000066", "u4": 1 },
+{ "scoutId": "event_8120_1W_MasterTicket_02", "u2": 1, "itemId": "890000000072", "u4": 1 },
+{ "scoutId": "event_8120_1W_MasterTicket_03", "u2": 1, "itemId": "890000000071", "u4": 1 },
+{ "scoutId": "event_8120_2W_MasterTicket_01", "u2": 1, "itemId": "890000000073", "u4": 1 }
 ]}

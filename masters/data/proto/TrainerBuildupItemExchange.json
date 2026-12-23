@@ -682,5 +682,11 @@
 { "trainerBuildupItemExchangeId": "558110030005", "trainerId": "10368000000", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
 { "trainerBuildupItemExchangeId": "558110040005", "trainerId": "10293400000", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
 { "trainerBuildupItemExchangeId": "558110050005", "trainerId": "10336000001", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
-{ "trainerBuildupItemExchangeId": "558110060005", "trainerId": "10136000003", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" }
+{ "trainerBuildupItemExchangeId": "558110060005", "trainerId": "10136000003", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
+{ "trainerBuildupItemExchangeId": "558120010005", "trainerId": "10294900000", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
+{ "trainerBuildupItemExchangeId": "558120020005", "trainerId": "10357900000", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
+{ "trainerBuildupItemExchangeId": "558120030005", "trainerId": "10369000000", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
+{ "trainerBuildupItemExchangeId": "558120040005", "trainerId": "10244400000", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
+{ "trainerBuildupItemExchangeId": "558120050005", "trainerId": "10369000001", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" },
+{ "trainerBuildupItemExchangeId": "558120060005", "trainerId": "10113000002", "u3": 5, "scheduleId": "FOREVER", "u5": 1, "u6": "650000000004" }
 ]}

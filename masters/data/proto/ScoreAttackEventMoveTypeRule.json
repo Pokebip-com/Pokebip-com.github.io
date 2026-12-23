@@ -146,5 +146,13 @@
 { "scoreAttackEventId": 8100, "u2": 5, "u3": 9, "u4": 0, "u5": 0 },
 { "scoreAttackEventId": 8100, "u2": 6, "u3": 9, "u4": 1, "u5": 100 },
 { "scoreAttackEventId": 8100, "u2": 7, "u3": 9, "u4": 2, "u5": 200 },
-{ "scoreAttackEventId": 8100, "u2": 8, "u3": 9, "u4": 3, "u5": 300 }
+{ "scoreAttackEventId": 8100, "u2": 8, "u3": 9, "u4": 3, "u5": 300 },
+{ "scoreAttackEventId": 8120, "u2": 1, "u3": 8, "u4": 0, "u5": 0 },
+{ "scoreAttackEventId": 8120, "u2": 2, "u3": 8, "u4": 1, "u5": 100 },
+{ "scoreAttackEventId": 8120, "u2": 3, "u3": 8, "u4": 2, "u5": 200 },
+{ "scoreAttackEventId": 8120, "u2": 4, "u3": 8, "u4": 3, "u5": 300 },
+{ "scoreAttackEventId": 8120, "u2": 5, "u3": 13, "u4": 0, "u5": 0 },
+{ "scoreAttackEventId": 8120, "u2": 6, "u3": 13, "u4": 1, "u5": 100 },
+{ "scoreAttackEventId": 8120, "u2": 7, "u3": 13, "u4": 2, "u5": 200 },
+{ "scoreAttackEventId": 8120, "u2": 8, "u3": 13, "u4": 3, "u5": 300 }
 ]}

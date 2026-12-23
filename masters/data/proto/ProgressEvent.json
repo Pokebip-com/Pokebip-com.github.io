@@ -75,5 +75,9 @@
 { "progressEventId": "611570", "eventName": "611570", "questGroupId": "611570", "u1": 1, "eventItemName": "750000000843" },
 { "progressEventId": "611573", "eventName": "611573", "questGroupId": "611573", "u1": 1, "eventItemName": "750000000844" },
 { "progressEventId": "611575", "eventName": "611575", "questGroupId": "611575", "u1": 1, "eventItemName": "750000000845" },
-{ "progressEventId": "611576", "eventName": "611576", "questGroupId": "611576", "u1": 1, "eventItemName": "750000000846" }
+{ "progressEventId": "611576", "eventName": "611576", "questGroupId": "611576", "u1": 1, "eventItemName": "750000000846" },
+{ "progressEventId": "611590", "eventName": "611590", "questGroupId": "611590", "u1": 1, "eventItemName": "750000000848" },
+{ "progressEventId": "611594", "eventName": "611594", "questGroupId": "611594", "u1": 1, "eventItemName": "750000000849" },
+{ "progressEventId": "611596", "eventName": "611596", "questGroupId": "611596", "u1": 1, "eventItemName": "750000000850" },
+{ "progressEventId": "611598", "eventName": "611598", "questGroupId": "611598", "u1": 1, "eventItemName": "750000000851" }
 ]}

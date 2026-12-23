@@ -1014,7 +1014,7 @@
     "998911": "Wenn die verbleibenden Attackeneinsatzpunkte (AEP) für [Name:MoveId Idx=\"8225\" ] des Anwenders [Digit:1digit Idx=\"8\" ] oder mehr betragen und mit dieser Attacke angegriffen wird, werden diese AEP um [Digit:1digit Idx=\"8\" ] reduziert und alle folgenden Effekte ausgelöst:",
     "998910": "Füllt [Digit:1digit Idx=\"8\" ] [DE:Qty Ref=\"8\" S=\"Attackeneinsatzpunkt\" P=\"Attackeneinsatzpunkte\" ] (AEP) der Sync-Attacke des Anwenders auf.",
     "998909": "Senkt zusätzlich [Name:ReferencedMessageTag Idx=\"4\" ] des Zieles um [Digit:1digit Idx=\"5\" ], wenn es schläft.",
-    "998908": "Erzeugt ein Mal pro Kampf einen [Name:ReferencedMessageTag ] wenn dieser Angriff mit einer Attacke erstmals Erfolg hat.",
+    "998908": "Erzeugt ein Mal pro Kampf einen [Name:ReferencedMessageTag ], wenn dieser Angriff mit einer Attacke erstmals Erfolg hat.",
     "998907": "(Ein [Name:ReferencedMessageTag ] verstärkt Angriffe vom Typ [Name:ReferencedMessageTag Idx=\"1\" ].)",
     "998906": "Reduziert ein Mal pro Kampf den Wert des Gefährtenattacken-Countdowns des Anwenders um [Digit:1digit Idx=\"1\" ], wenn dieser Angriff mit einer Attacke erstmals Erfolg hat.",
     "998905": "Die Stärke dieses Angriffs wird auf das 10-Fache erhöht, wenn die Spannung des Anwenders nicht gesteigert ist und dieser Angriff 2-mal oder weniger eingesetzt wurde.\nVerursacht beim Anwender den [Name:ReferencedMessageTag Idx=\"2\" ], wenn seine Spannung gesteigert ist oder wenn dieser Angriff 3-mal oder öfter eingesetzt wurde.",
@@ -1045,7 +1045,7 @@
     "998880": "Wenn ein Kalos’ Freundeskreis auf der Anwender-Seite verursacht wird.",
     "998879": "Wenn auf der Anwender-Seite keine Kalos’ Freundeskreise mehr aktiv sind.",
     "998878": "Bei starkem Sonnenlicht oder, wenn das Meganie des Anwenders die Mega-Entwicklung erreicht hat, geht der Anwender nicht in Angriffsbereitschaft und greift stattdessen sofort an.",
-    "998877": "Die Stärke dieses Angriffs steigt um 50 %, wenn der Effekt Physischer Schaden↓ auf der Anwender-Seite aktiv ist.\nDie Stärke dieses Angriffs steigt um 50 %, wenn der Effekt Spezial-Schaden↓ auf der Anwender-Seite aktiv ist.\n(Die Stärke dieses Angriffs wird verdoppelt, wenn sowohl der Effekt Physischer Schaden↓ als auch der Effekt Spezial-Schaden↓ auf der Anwender-Seite aktiv sind.)",
+    "998877": "Die Stärke dieses Angriffs steigt um 50 %, wenn der Effekt Physischer Schaden↓ auf der Anwender-Seite aktiv ist. Die Stärke dieses Angriffs steigt um 50 %, wenn der Effekt Spezial-Schaden↓ auf der Anwender-Seite aktiv ist. (Die Stärke dieses Angriffs wird verdoppelt, wenn sowohl der Effekt Physischer Schaden↓ als auch der Effekt Spezial-Schaden↓ auf der Anwender-Seite aktiv sind.)",
     "998876": "Wenn das Impergator des Anwenders die Mega-Entwicklung erreicht hat, steigt auch die Stärke dieses Angriffs um 50 %.",
     "998875": "Wenn die verbleibenden Attackeneinsatzpunkte (AEP) für [Name:MoveId Idx=\"19680\" ] des Anwenders [Digit:1digit ] oder mehr betragen und mit dieser Attacke angegriffen wird, werden diese AEP um [Digit:1digit ] reduziert und alle folgenden Effekte ausgelöst:",
     "998874": "Erhöht [Name:ReferencedMessageTag Idx=\"7\" ] des Anwenders um [Digit:1digit Idx=\"8\" ].",
@@ -1077,5 +1077,10 @@
     "998848": "Wenn das Fennexis des Anwenders die Mega-Entwicklung erreicht hat, erhöht sich auch der [Name:ReferencedMessageTag ] des Anwenders um [Digit:1digit Idx=\"1\" ].",
     "998847": "Reduziert den Wert des Gefährtenattacken-\nCountdowns eines Verbündeten um [Digit:1digit Idx=\"6\" ].",
     "998846": "Löst bei Flambirex bis zum Ende des Kampfes die Mega-Entwicklung zu Mega-Flambirex aus.",
-    "998845": "Löst bei Fennexis bis zum Ende des Kampfes die Mega-Entwicklung zu Mega-Fennexis aus."
+    "998845": "Löst bei Fennexis bis zum Ende des Kampfes die Mega-Entwicklung zu Mega-Fennexis aus.",
+    "998844": "Hat eine [Digit:2digits Idx=\"1\" ] %-Chance die Stärke dieses Angriffs um 50 % zu erhöhen.",
+    "998843": "Erhöht die Effekte Folge-Phys.-Attacke↑ und Folge-Sp.-Attacke↑ aller verbündeten Gefährten zufällig um 1 bis 3. (Die Erhöhung ist für alle verbündeten Gefährten gleich.)",
+    "998842": "Stellt zusätzlich bei allen verbündeten Gefährten etwa [Digit:2digits Idx=\"1\" ] % ihrer maximalen KP wieder her.",
+    "998841": "Löst bei Cerapendra bis zum Ende des Kampfes die Mega-Entwicklung zu Mega-Cerapendra aus.",
+    "998840": "Stellt ein Mal pro Kampf bei allen verbündeten Gefährten etwa [Digit:2digits ] % ihrer maximalen KP wieder her, wenn der Anwender erstmals seine Gefährtenattacke einsetzt."
 }

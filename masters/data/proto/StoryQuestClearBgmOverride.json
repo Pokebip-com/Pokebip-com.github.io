@@ -15,6 +15,7 @@
 { "storyQuestClearBgmOverrideId": "1030110000610500", "bgmName": "bgm_fldrslt_clear_silenc" },
 { "storyQuestClearBgmOverrideId": "1030110000620500", "bgmName": "bgm_fldrslt_clear_silenc" },
 { "storyQuestClearBgmOverrideId": "1030110000660500", "bgmName": "bgm_fldrslt_clear_silenc" },
+{ "storyQuestClearBgmOverrideId": "1030110000740500", "bgmName": "bgm_btl_chara_volo" },
 { "storyQuestClearBgmOverrideId": "1030212000601130", "bgmName": "bgm_fldrslt_clear_n" },
 { "storyQuestClearBgmOverrideId": "1030220002410009", "bgmName": "bgm_fldrslt_clear_silenc" },
 { "storyQuestClearBgmOverrideId": "1030220090410009", "bgmName": "bgm_fldrslt_clear_silenc" },

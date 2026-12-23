@@ -61,7 +61,11 @@
 { "scoutTicketItemNameId": "890000000063", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8958", "imageId": "i089_0032_00", "rarity": 9, "scheduleId": "8080_3W_BSearch_5_Ticket", "expiryCoinAmount": 10 },
 { "scoutTicketItemNameId": "890000000064", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8959", "imageId": "i090_0003_00", "rarity": 9, "scheduleId": "8090_3W_BSearch_1_Ticket", "expiryCoinAmount": 10 },
 { "scoutTicketItemNameId": "890000000065", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8960", "imageId": "i089_0019_00", "rarity": 9, "scheduleId": "8100_4W_BSearch_1_Ticket", "expiryCoinAmount": 10 },
+{ "scoutTicketItemNameId": "890000000066", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8961", "imageId": "i089_0027_00", "rarity": 9, "scheduleId": "8120_0W_BSearch_CB_FOREVER", "expiryCoinAmount": 10 },
 { "scoutTicketItemNameId": "890000000067", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8962", "imageId": "i089_0033_00", "rarity": 9, "scheduleId": "8110_2W_BSearch_1_Ticket", "expiryCoinAmount": 10 },
 { "scoutTicketItemNameId": "890000000068", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8963", "imageId": "i089_0033_00", "rarity": 9, "scheduleId": "8110_2W_BSearch_5_Ticket", "expiryCoinAmount": 10 },
-{ "scoutTicketItemNameId": "890000000069", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8964", "imageId": "i089_0034_00", "rarity": 9, "scheduleId": "8110_2W_BSearch_6_Ticket", "expiryCoinAmount": 10 }
+{ "scoutTicketItemNameId": "890000000069", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8964", "imageId": "i089_0034_00", "rarity": 9, "scheduleId": "8110_2W_BSearch_6_Ticket", "expiryCoinAmount": 10 },
+{ "scoutTicketItemNameId": "890000000071", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8966", "imageId": "i089_0035_00", "rarity": 9, "scheduleId": "8120_1W_BSearch_2", "expiryCoinAmount": 10 },
+{ "scoutTicketItemNameId": "890000000072", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8967", "imageId": "i089_0036_00", "rarity": 9, "scheduleId": "8120_1W_BSearch_3", "expiryCoinAmount": 10 },
+{ "scoutTicketItemNameId": "890000000073", "scoutTab": "LimitedTime", "scoutTicketItemDescriptionId": "8968", "imageId": "i089_0033_00", "rarity": 9, "scheduleId": "8120_2W_BSearch_2", "expiryCoinAmount": 10 }
 ]}

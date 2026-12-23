@@ -119,6 +119,7 @@
 { "loginBonusMonsterId": "pm0147_00_miniryu", "scheduleId": "", "u3": 1, "u4": 66, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },
 { "loginBonusMonsterId": "pm0148_00_hakuryu", "scheduleId": "", "u3": 1, "u4": 28, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },
 { "loginBonusMonsterId": "pm0149_00_kairyu", "scheduleId": "", "u3": 1, "u4": 24, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },
+{ "loginBonusMonsterId": "pm0179_00_merriep", "scheduleId": "8120_1W_Event_2", "u3": 2, "u4": 100, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },
 { "loginBonusMonsterId": "pm0196_00_eifie", "scheduleId": "6100_4W_Event_EV_Loginbonus", "u3": 2, "u4": 90, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },
 { "loginBonusMonsterId": "pm0197_00_blacky", "scheduleId": "6100_4W_Event_EV_Loginbonus", "u3": 2, "u4": 90, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },
 { "loginBonusMonsterId": "pm0302_00_yamirami", "scheduleId": "6090_3W_Event_nan_Loginbonus", "u3": 2, "u4": 113, "u5": 0, "u6": 30, "u7": 0, "u8": 0, "u9": -15, "u10": 0, "u11": 98, "u12": 0 },

@@ -2680,5 +2680,17 @@
     "p997289": "相手がやけど状態のときは\n技での攻撃が成功したときに\n相手の[Name:ReferencedMessageTag ]を[Digit:1digit Idx=\"1\" ]段階さげる",
     "p997288": "初めてポケモンが変化技をつかったときだけ\nフィールドを[Name:ReferencedMessageTag ]にする",
     "p997287": "味方が[Name:ReferencedMessageTag Idx=\"3\" ]を発生させたときに\n自分の[Name:ReferencedMessageTag Idx=\"4\" ]を[Digit:1digit Idx=\"5\" ]段階あげる",
-    "p997286": "効果タグに連続を持つ技のときは攻撃が命中するたびに\n自分の[Name:ReferencedMessageTag ]を[Digit:1digit Idx=\"1\" ]段階あげる"
+    "p997286": "効果タグに連続を持つ技のときは攻撃が命中するたびに\n自分の[Name:ReferencedMessageTag ]を[Digit:1digit Idx=\"1\" ]段階あげる",
+    "p997285": "「[Name:MoveId Idx=\"398\" ]」をつかったときに\n自分のわざゲージを[Digit:1digit ]増やす",
+    "p997284": "天気があられのときは\n味方が技やバディーズわざで攻撃を受けたときの\nダメージを軽減する",
+    "p997283": "技が成功したときに自分を[Name:ReferencedMessageTag ]にする",
+    "p997282": "自分の「[Name:MoveId Idx=\"398\" ]」の威力を３倍にする",
+    "p997281": "味方が[Name:ReferencedMessageTag ]を発生させたときに\n天気をあられにする",
+    "p997280": "味方が[Name:ReferencedMessageTag Idx=\"1\" ]を発生させたときに\n天気をあられにする",
+    "p997279": "バディーズわざをつかうときに\n自分の「[Name:MoveId Idx=\"18500\" ]」の回数を１減らして\n以下のすべての効果を発揮する",
+    "p997278": "バディーズわざの威力をあげる",
+    "p997277": "自分のチームがバディーズわざをつかったあと\n自分の「[Name:MoveId Idx=\"19100\" ]」の回数を１減らして\n以下のすべての効果を発揮する",
+    "p997276": "自分のわざゲージを[Digit:1digit Idx=\"1\" ]増やす",
+    "p997275": "フィールドが[Name:ReferencedMessageTag ]のときは\n自分の技やバディーズわざの威力をあげる",
+    "p997274": "初めてバディーズわざをつかったときだけ\n自分を[Name:ReferencedMessageTag ]にする"
 }

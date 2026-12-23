@@ -19,5 +19,6 @@
 { "scoreAttackEventId": 8040, "questGroupId": 611419, "u3": 8040, "u4": [ 1, 6, 8 ], "u5": [ 8, 24 ], "u6": 1, "u7": 15 },
 { "scoreAttackEventId": 8060, "questGroupId": 611473, "u3": 8060, "u4": [ 1, 3, 11 ], "u5": [ 1, 14 ], "u6": 1, "u7": 16 },
 { "scoreAttackEventId": 8080, "questGroupId": 611521, "u3": 8080, "u4": [ 1, 8, 10 ], "u5": [ 25, 21 ], "u6": 1, "u7": 17 },
-{ "scoreAttackEventId": 8100, "questGroupId": 611552, "u3": 8100, "u4": [ 1, 11, 3 ], "u5": [ 8, 26 ], "u6": 1, "u7": 18 }
+{ "scoreAttackEventId": 8100, "questGroupId": 611552, "u3": 8100, "u4": [ 1, 11, 3 ], "u5": [ 8, 26 ], "u6": 1, "u7": 18 },
+{ "scoreAttackEventId": 8120, "questGroupId": 611593, "u3": 8120, "u4": [ 1, 6, 8 ], "u5": [ 27, 28 ], "u6": 1, "u7": 19 }
 ]}

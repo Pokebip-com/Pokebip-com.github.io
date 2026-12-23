@@ -182,5 +182,17 @@
 { "expeditionEventBoostId": 184, "u2": 20, "trainerId": "10118420000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
 { "expeditionEventBoostId": 185, "u2": 20, "trainerId": "10045400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
 { "expeditionEventBoostId": 186, "u2": 20, "trainerId": "10317400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
-{ "expeditionEventBoostId": 187, "u2": 20, "trainerId": "10293400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 }
+{ "expeditionEventBoostId": 187, "u2": 20, "trainerId": "10293400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 188, "u2": 21, "trainerId": "10215400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 189, "u2": 21, "trainerId": "10116410000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 190, "u2": 21, "trainerId": "10115400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 191, "u2": 21, "trainerId": "10114400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 192, "u2": 21, "trainerId": "10118400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 193, "u2": 21, "trainerId": "10111400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 194, "u2": 21, "trainerId": "10028400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 195, "u2": 21, "trainerId": "10127400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 196, "u2": 21, "trainerId": "10257410000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 197, "u2": 21, "trainerId": "10303400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 198, "u2": 21, "trainerId": "10160400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 },
+{ "expeditionEventBoostId": 199, "u2": 21, "trainerId": "10244400000", "u4": 0, "u5": 0, "u6": 0, "u7": 1 }
 ]}

@@ -216,5 +216,8 @@
 { "presentBoxMessageId": 2717, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8110_campaign_4" },
 { "presentBoxMessageId": 2718, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8110_campaign_5" },
 { "presentBoxMessageId": 2719, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8110_campaign_6" },
-{ "presentBoxMessageId": 2720, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8110_campaign_7" }
+{ "presentBoxMessageId": 2720, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8110_campaign_7" },
+{ "presentBoxMessageId": 2724, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8120_campaign_1" },
+{ "presentBoxMessageId": 2725, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8120_campaign_3" },
+{ "presentBoxMessageId": 2726, "textKey": "inventory/campaign_4", "messageType": "PresentBoxCampaign", "campaignNameKey": "inventory_campaign_8120_campaign_2" }
 ]}

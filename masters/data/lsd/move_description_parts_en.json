@@ -1045,7 +1045,7 @@
     "998880": "When a Kalos Circle is applied to the allied field of play.",
     "998879": "When there are no longer any Kalos Circles applied to the allied field of play.",
     "998878": "The preparation period is skipped when the weather is sunny or if the user’s Meganium has Mega Evolved, and the user will attack right away.",
-    "998877": "This attack’s power increases 50% when the Physical Damage Reduction effect applies to the allied field of play.\nThis attack’s power increases 50% when the Special Damage Reduction effect applies to the allied field of play.\n(This attack’s power is doubled if both the Physical Damage Reduction effect and Special Damage Reduction effect apply to the allied field of play.)",
+    "998877": "This attack’s power increases 50% when the Physical Damage Reduction effect applies to the allied field of play. This attack’s power increases 50% when the Special Damage Reduction effect applies to the allied field of play. (This attack’s power is doubled if both the Physical Damage Reduction effect and Special Damage Reduction effect apply to the allied field of play.)",
     "998876": "If the user’s Feraligatr has Mega Evolved, also increases this attack’s power by 50%.",
     "998875": "If the remaining MP for the user’s [Name:MoveId Idx=\"19680\" ] is [Digit:1digit ] or more when attacking with this move, reduces those MP by [Digit:1digit ] and grants all of the following effects:",
     "998874": "Raises the user’s [Name:ReferencedMessageTag Idx=\"7\" ] by [Digit:1digit Idx=\"8\" ] stat [EN:Qty Ref=\"8\" S=\"rank\" P=\"ranks\" ].",
@@ -1077,5 +1077,10 @@
     "998848": "If the user’s Delphox has Mega Evolved, also increases the user’s [Name:ReferencedMessageTag ] by [Digit:1digit Idx=\"1\" ] [EN:Qty Ref=\"1\" S=\"rank\" P=\"ranks\" ].",
     "998847": "Reduces an ally’s sync move countdown by [Digit:1digit Idx=\"6\" ].",
     "998846": "Become Mega Emboar until the end of battle.",
-    "998845": "Become Mega Delphox until the end of battle."
+    "998845": "Become Mega Delphox until the end of battle.",
+    "998844": "Has a chance ([Digit:2digits Idx=\"1\" ]%) of increasing this attack’s power by 50%.",
+    "998843": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one to three ranks at random. (The increase is the same for all allied sync pairs.)",
+    "998842": "In addition, restores the HP of all allied sync pairs by approximately [Digit:2digits Idx=\"1\" ]% of their maximum HP.",
+    "998841": "Become Mega Scolipede until the end of battle.",
+    "998840": "Restores the HP of all allied sync pairs by approximately [Digit:2digits ]% of their maximum HP the first time the user’s sync move is used each battle."
 }

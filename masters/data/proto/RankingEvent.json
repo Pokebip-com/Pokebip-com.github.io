@@ -71,5 +71,7 @@
 { "questGroupId": 611552, "questGroupId2": 611552, "u3": 0, "u4": 611552, "scheduleId": "8100_2W_Event_1_Result", "u6": 1110000, "u7": 1110000, "u8": 0 },
 { "questGroupId": 611559, "questGroupId2": 611559, "u3": 0, "u4": 611559, "scheduleId": "8100_3W_Event_4_Result", "u6": 900000000, "u7": 900000000, "u8": 0 },
 { "questGroupId": 611574, "questGroupId2": 611574, "u3": 0, "u4": 611574, "scheduleId": "8110_2W_Event_3_Result", "u6": 900000000, "u7": 900000000, "u8": 0 },
-{ "questGroupId": 611577, "questGroupId2": 611577, "u3": 0, "u4": 611577, "scheduleId": "8110_3W_Event_2_Result", "u6": 1, "u7": 1000, "u8": 0 }
+{ "questGroupId": 611577, "questGroupId2": 611577, "u3": 0, "u4": 611577, "scheduleId": "8110_3W_Event_2_Result", "u6": 1, "u7": 1000, "u8": 0 },
+{ "questGroupId": 611593, "questGroupId2": 611593, "u3": 0, "u4": 611593, "scheduleId": "8120_1W_Event_8_Result", "u6": 1110000, "u7": 1110000, "u8": 0 },
+{ "questGroupId": 611600, "questGroupId2": 611600, "u3": 0, "u4": 611600, "scheduleId": "8120_4W_Event_1_Result", "u6": 900000000, "u7": 900000000, "u8": 0 }
 ]}

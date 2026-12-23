@@ -302,5 +302,11 @@
     "event_8110_2W_MasterTicket_05": "모란 시즌 한정 확정 B서치",
     "event_8110_2W_MasterTicket_08": "연말연시 포켓몬 마스터즈 축제 시즌 한정 확정 티켓 전용 B서치",
     "event_8110_4W_MasterTicket_01": "연말연시 포켓몬 마스터즈 축제 스페셜 코스튬 한정 확정 티켓 전용 B서치",
-    "event_8110_4W_MasterTicket_011": "마스터EX페스티벌 한정 확정 B서치"
+    "event_8110_4W_MasterTicket_011": "마스터EX페스티벌 한정 확정 B서치",
+    "event_8120_1W_MasterTicket_03": "연말연시 포켓몬 마스터즈 축제 버라이어티 한정 확정 티켓 전용 B서치",
+    "event_8120_1W_MasterTicket_02": "연말연시 포켓몬 마스터즈 축제 EX페스티벌 한정 확정 티켓 전용 B서치",
+    "event_8120_2W_MasterTicket_01": "시즌 한정 확정 1월 시즌 이벤트 티켓 전용 B서치",
+    "event_8120_2W_SuperTicket_04": "호브 시즌 한정 출현율업 B서치",
+    "event_8120_2W_MasterTicket_05": "호브 시즌 한정 확정 B서치",
+    "event_8120_4W_SuperTicket_05": "마스터페스티벌 한정 출현율업 B서치"
 }

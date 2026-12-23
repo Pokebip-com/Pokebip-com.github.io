@@ -2680,5 +2680,17 @@
     "p997289": "Lowers the target’s [Name:ReferencedMessageTag ] by [Digit:1digit Idx=\"1\" ] stat [EN:Qty Ref=\"1\" S=\"rank\" P=\"ranks\" ] when the user’s attack move is successful against a burned opponent.",
     "p997288": "Turns the field of play’s terrain into [Name:ReferencedMessageTag ] the first time the user’s Pokémon uses a status move each battle.",
     "p997287": "Increases the user’s [Name:ReferencedMessageTag Idx=\"4\" ] by [Digit:1digit Idx=\"5\" ] [EN:Qty Ref=\"5\" S=\"rank\" P=\"ranks\" ] when an ally turns the field of play’s zone into a [Name:ReferencedMessageTag Idx=\"3\" ].",
-    "p997286": "If the move has the Multistrike effect tag, increases the user’s [Name:ReferencedMessageTag ] by [Digit:1digit Idx=\"1\" ] [EN:Qty Ref=\"1\" S=\"rank\" P=\"ranks\" ] for each hit."
+    "p997286": "If the move has the Multistrike effect tag, increases the user’s [Name:ReferencedMessageTag ] by [Digit:1digit Idx=\"1\" ] [EN:Qty Ref=\"1\" S=\"rank\" P=\"ranks\" ] for each hit.",
+    "p997285": "Charges the user’s move gauge by [Digit:1digit ] when it uses [Name:MoveId Idx=\"398\" ].",
+    "p997284": "Reduces damage when an ally is hit by an attack move or sync move during a hailstorm.",
+    "p997283": "Applies the [Name:ReferencedMessageTag ] to the user when its move is successful.",
+    "p997282": "The power of the user’s [Name:MoveId Idx=\"398\" ] is tripled.",
+    "p997281": "Causes a hailstorm when an ally turns the field of play’s zone into an [Name:ReferencedMessageTag ].",
+    "p997280": "Causes a hailstorm when an ally turns the field of play’s zone into an [Name:ReferencedMessageTag Idx=\"1\" ].",
+    "p997279": "Reduces the MP for the user’s [Name:MoveId Idx=\"18500\" ] by one and grants all of the following effects when it uses its sync move:",
+    "p997278": "Powers up the user’s sync move.",
+    "p997277": "Reduces the MP for the user’s [Name:MoveId Idx=\"19100\" ] by one and grants all of the following effects after your team’s sync pair uses their sync move:",
+    "p997276": "Charges the user’s move gauge by [Digit:1digit Idx=\"1\" ].",
+    "p997275": "Powers up the user’s moves and sync move when the terrain is [Name:ReferencedMessageTag ].",
+    "p997274": "Applies the [Name:ReferencedMessageTag ] to the user the first time its sync move is used each battle."
 }

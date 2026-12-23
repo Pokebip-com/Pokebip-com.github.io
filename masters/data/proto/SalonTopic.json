@@ -498,6 +498,7 @@
 { "salonTopicId": 20000480, "topicType": "Standard", "salonTopicCategoryId": 6, "salonTopicName": "20000480" },
 { "salonTopicId": 20000481, "topicType": "Standard", "salonTopicCategoryId": 3, "salonTopicName": "20000481" },
 { "salonTopicId": 20000482, "topicType": "Standard", "salonTopicCategoryId": 3, "salonTopicName": "20000482" },
+{ "salonTopicId": 20000483, "topicType": "Standard", "salonTopicCategoryId": 3, "salonTopicName": "20000483" },
 { "salonTopicId": 20000484, "topicType": "Standard", "salonTopicCategoryId": 3, "salonTopicName": "20000484" },
 { "salonTopicId": 20000485, "topicType": "Standard", "salonTopicCategoryId": 5, "salonTopicName": "20000485" },
 { "salonTopicId": 20000486, "topicType": "Standard", "salonTopicCategoryId": 6, "salonTopicName": "20000486" },
@@ -523,5 +524,11 @@
 { "salonTopicId": 20000506, "topicType": "Standard", "salonTopicCategoryId": 4, "salonTopicName": "20000506" },
 { "salonTopicId": 20000507, "topicType": "Standard", "salonTopicCategoryId": 6, "salonTopicName": "20000507" },
 { "salonTopicId": 20000508, "topicType": "Standard", "salonTopicCategoryId": 6, "salonTopicName": "20000508" },
-{ "salonTopicId": 20000509, "topicType": "Standard", "salonTopicCategoryId": 1, "salonTopicName": "20000509" }
+{ "salonTopicId": 20000509, "topicType": "Standard", "salonTopicCategoryId": 1, "salonTopicName": "20000509" },
+{ "salonTopicId": 20000510, "topicType": "Standard", "salonTopicCategoryId": 1, "salonTopicName": "20000510" },
+{ "salonTopicId": 20000511, "topicType": "Standard", "salonTopicCategoryId": 3, "salonTopicName": "20000511" },
+{ "salonTopicId": 20000512, "topicType": "Standard", "salonTopicCategoryId": 3, "salonTopicName": "20000512" },
+{ "salonTopicId": 20000513, "topicType": "Standard", "salonTopicCategoryId": 2, "salonTopicName": "20000513" },
+{ "salonTopicId": 20000514, "topicType": "Standard", "salonTopicCategoryId": 7, "salonTopicName": "20000514" },
+{ "salonTopicId": 20000515, "topicType": "Standard", "salonTopicCategoryId": 7, "salonTopicName": "20000515" }
 ]}

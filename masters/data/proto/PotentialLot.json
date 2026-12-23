@@ -727,5 +727,12 @@
 { "potentialLotId": 811010, "potentialId": 99056001, "rate": 1 },
 { "potentialLotId": 811011, "potentialId": 99056101, "rate": 1 },
 { "potentialLotId": 811012, "potentialId": 99056201, "rate": 1 },
-{ "potentialLotId": 811013, "potentialId": 99056301, "rate": 1 }
+{ "potentialLotId": 811013, "potentialId": 99056301, "rate": 1 },
+{ "potentialLotId": 812001, "potentialId": 16017004, "rate": 1 },
+{ "potentialLotId": 812002, "potentialId": 16014804, "rate": 1 },
+{ "potentialLotId": 812003, "potentialId": 18040709, "rate": 1 },
+{ "potentialLotId": 812004, "potentialId": 16013304, "rate": 1 },
+{ "potentialLotId": 812005, "potentialId": 11013909, "rate": 1 },
+{ "potentialLotId": 812006, "potentialId": 18041609, "rate": 1 },
+{ "potentialLotId": 812007, "potentialId": 17072401, "rate": 1 }
 ]}

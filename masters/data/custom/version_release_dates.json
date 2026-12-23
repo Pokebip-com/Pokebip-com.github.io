@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "2.76.0",
+      "releaseTimestamp": 1798002000,
+      "hasArchive": true
+    },
+    {
       "version": "2.75.0",
       "releaseTimestamp": 1795669200,
       "hasArchive": true

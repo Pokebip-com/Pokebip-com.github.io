@@ -773,5 +773,10 @@
 { "itemId": "750000000843", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611570", "trainerId": "-1", "scheduleId": "8110_1W_Event_1", "itemNameOverride": "750000000611" },
 { "itemId": "750000000844", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611573", "trainerId": "-1", "scheduleId": "8110_2W_Event_1", "itemNameOverride": "750000000611" },
 { "itemId": "750000000845", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611575", "trainerId": "-1", "scheduleId": "8110_2W_Event_2", "itemNameOverride": "750000000611" },
-{ "itemId": "750000000846", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611576", "trainerId": "-1", "scheduleId": "8110_3W_Event_1", "itemNameOverride": "750000000611" }
+{ "itemId": "750000000846", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611576", "trainerId": "-1", "scheduleId": "8110_3W_Event_1", "itemNameOverride": "750000000611" },
+{ "itemId": "750000000848", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611590", "trainerId": "-1", "scheduleId": "8120_1W_Event_1", "itemNameOverride": "750000000611" },
+{ "itemId": "750000000849", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611594", "trainerId": "-1", "scheduleId": "8120_2W_Event_1", "itemNameOverride": "750000000611" },
+{ "itemId": "750000000850", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611596", "trainerId": "-1", "scheduleId": "8120_2W_Event_2", "itemNameOverride": "750000000611" },
+{ "itemId": "750000000851", "descriptionId": 600048, "imageId": "i075_9000_01", "u4": 0, "storyQuestId": "611598", "trainerId": "-1", "scheduleId": "8120_3W_Event_1", "itemNameOverride": "750000000611" },
+{ "itemId": "750000000852", "descriptionId": 600000, "imageId": "i075_0009_00", "u4": 0, "storyQuestId": "611601", "trainerId": "-1", "scheduleId": "8120_4W_Event_2_Exchange", "itemNameOverride": "750000000583" }
 ]}

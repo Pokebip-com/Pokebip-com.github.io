@@ -105,5 +105,8 @@
 { "trainerRarityupBonusId": "8070001", "trainerId": "10366000000", "itemSetId": "8070001", "scheduleId": "8070_3W_Music_01_FOREVER" },
 { "trainerRarityupBonusId": "8100278", "trainerId": "10098900000", "itemSetId": "8100278", "scheduleId": "8100_1W_BSearch_2_FOREVER" },
 { "trainerRarityupBonusId": "8100279", "trainerId": "10119900000", "itemSetId": "8100279", "scheduleId": "8100_1W_BSearch_1_FOREVER" },
-{ "trainerRarityupBonusId": "8110001", "trainerId": "10368000000", "itemSetId": "8110001", "scheduleId": "8110_1W_Music_01_FOREVER" }
+{ "trainerRarityupBonusId": "8110001", "trainerId": "10368000000", "itemSetId": "8110001", "scheduleId": "8110_1W_Music_01_FOREVER" },
+{ "trainerRarityupBonusId": "8120001", "trainerId": "10294900000", "itemSetId": "8120001", "scheduleId": "8120_1W_Music_1_01_FOREVER" },
+{ "trainerRarityupBonusId": "8120002", "trainerId": "10357900000", "itemSetId": "8120002", "scheduleId": "8120_1W_Music_2_01_FOREVER" },
+{ "trainerRarityupBonusId": "8120003", "trainerId": "10369000000", "itemSetId": "8120003", "scheduleId": "8120_1W_Music_3_01_FOREVER" }
 ]}

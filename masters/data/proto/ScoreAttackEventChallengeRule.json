@@ -19,5 +19,7 @@
 { "scoreAttackEventChallengeRuleId": 23, "u2": 7, "u3": 1000, "u4": [ 1, 20040001, 20020005 ] },
 { "scoreAttackEventChallengeRuleId": 24, "u2": 7, "u3": 1000, "u4": [ 1, 29990064, 20040011 ] },
 { "scoreAttackEventChallengeRuleId": 25, "u2": 3, "u3": 1000, "u4": [ 1, 1 ] },
-{ "scoreAttackEventChallengeRuleId": 26, "u2": 7, "u3": 1000, "u4": [ 1, 20030006, 20030011 ] }
+{ "scoreAttackEventChallengeRuleId": 26, "u2": 7, "u3": 1000, "u4": [ 1, 20030006, 20030011 ] },
+{ "scoreAttackEventChallengeRuleId": 27, "u2": 2, "u3": 1000, "u4": [ 4, 1 ] },
+{ "scoreAttackEventChallengeRuleId": 28, "u2": 7, "u3": 1000, "u4": [ 1, 20030011, 20030010 ] }
 ]}

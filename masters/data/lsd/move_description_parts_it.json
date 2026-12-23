@@ -1045,7 +1045,7 @@
     "998880": "Quando al campo alleato viene applicata una Cerchia di Kalos.",
     "998879": "Quando al campo alleato non è più applicata una Cerchia di Kalos.",
     "998878": "Quando la luce del sole è intensa o se Meganium di chi la usa si megaevolve, chi la usa non entra in uno stato di attesa ma attacca direttamente.",
-    "998877": "Questo attacco aumenta di potenza del 50% quando al campo alleato viene applicato l'effetto \"Riduzione danni fisici\".\nQuesto attacco aumenta di potenza del 50% quando al campo alleato viene applicato l'effetto \"Riduzione danni speciali\".\n(Raddoppia la potenza di questo attacco se al campo alleato sono applicati sia l'effetto \"Riduzione danni fisici\" che l'effetto \"Riduzione danni speciali\".)",
+    "998877": "Questo attacco aumenta di potenza del 50% quando al campo alleato viene applicato l'effetto \"Riduzione danni fisici\". Questo attacco aumenta di potenza del 50% quando al campo alleato viene applicato l'effetto \"Riduzione danni speciali\". (Raddoppia la potenza di questo attacco se al campo alleato sono applicati sia l'effetto \"Riduzione danni fisici\" che l'effetto \"Riduzione danni speciali\".)",
     "998876": "Se Feraligatr di chi la usa si megaevolve, aumenta anche la potenza di questo attacco del 50%.",
     "998875": "Se gli utilizzi residui di [Name:MoveId Idx=\"19680\" ] di chi la usa sono pari o superiori a [Digit:1digit ] quando si attacca con questa mossa, riduce tali utilizzi di [Digit:1digit ] e conferisce tutti gli effetti seguenti:",
     "998874": "Aumenta [Name:ReferencedMessageTag Idx=\"7\" ] di chi la usa di [Digit:1digit Idx=\"8\" ] [IT:Qty Ref=\"8\" S=\"grado\" P=\"gradi\" ].",
@@ -1077,5 +1077,10 @@
     "998848": "Se Delphox di chi la usa si megaevolve, aumenta anche l'[Name:ReferencedMessageTag ] di chi la usa di [Digit:1digit Idx=\"1\" ] [IT:Qty Ref=\"1\" S=\"grado\" P=\"gradi\" ].",
     "998847": "Abbassa di [Digit:1digit Idx=\"6\" ] il numero di azioni necessarie a un alleato per sferrare l'Unimossa.",
     "998846": "Permette a Emboar di megaevolversi. L'effetto svanisce al termine della lotta.",
-    "998845": "Permette a Delphox di megaevolversi. L'effetto svanisce al termine della lotta."
+    "998845": "Permette a Delphox di megaevolversi. L'effetto svanisce al termine della lotta.",
+    "998844": "Ha una certa probabilità ([Digit:2digits Idx=\"1\" ]%) di aumentare la potenza di questo attacco del 50%.",
+    "998843": "Aumenta l'effetto \"Prossima mossa fisica ↑\" e l'effetto \"Prossima mossa speciale ↑\" di tutte le Unità alleate da 1 a 3 gradi in modo casuale. (L'aumento è lo stesso per tutte le Unità alleate.)",
+    "998842": "Inoltre, fa recuperare PS a tutte le Unità alleate per una certa percentuale ([Digit:2digits Idx=\"1\" ]% circa) dei loro PS massimi.",
+    "998841": "Permette a Scolipede di megaevolversi. L'effetto svanisce al termine della lotta.",
+    "998840": "Fa recuperare PS a tutte le Unità alleate per una certa percentuale ([Digit:2digits ]% circa) dei loro PS massimi la prima volta che l'Unimossa di chi la usa viene utilizzata in ogni lotta."
 }

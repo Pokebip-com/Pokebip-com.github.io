@@ -3580,5 +3580,17 @@
 { "skillSetId": "300150", "passiveSkillId": 30030202, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" },
 { "skillSetId": "300151", "passiveSkillId": 30014802, "u3": 1, "u4": 1000, "scheduleId": "FOREVER" },
 { "skillSetId": "300151", "passiveSkillId": 30022903, "u3": 2, "u4": 1000, "scheduleId": "FOREVER" },
-{ "skillSetId": "300151", "passiveSkillId": 30030102, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" }
+{ "skillSetId": "300151", "passiveSkillId": 30030102, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300152", "passiveSkillId": 30010102, "u3": 1, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300152", "passiveSkillId": 30024302, "u3": 2, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300152", "passiveSkillId": 30030503, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300153", "passiveSkillId": 30013602, "u3": 1, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300153", "passiveSkillId": 30020102, "u3": 2, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300153", "passiveSkillId": 30030102, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300154", "passiveSkillId": 30010202, "u3": 1, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300154", "passiveSkillId": 30024002, "u3": 2, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300154", "passiveSkillId": 30030202, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300155", "passiveSkillId": 30012303, "u3": 1, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300155", "passiveSkillId": 30024102, "u3": 2, "u4": 1000, "scheduleId": "FOREVER" },
+{ "skillSetId": "300155", "passiveSkillId": 30030904, "u3": 3, "u4": 1000, "scheduleId": "FOREVER" }
 ]}

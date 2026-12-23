@@ -103,5 +103,10 @@
 { "scoreAttackEventQuestId": "1030481000102010", "trainerId": "0", "u3": 50600007, "trainerBaseId": 10013100, "u5": 4 },
 { "scoreAttackEventQuestId": "1030481000103010", "trainerId": "0", "u3": 50600004, "trainerBaseId": 10003300, "u5": 9 },
 { "scoreAttackEventQuestId": "1030481000104010", "trainerId": "0", "u3": 50600009, "trainerBaseId": 10019200, "u5": 9 },
-{ "scoreAttackEventQuestId": "1030481000105010", "trainerId": "0", "u3": 0, "trainerBaseId": 10014000, "u5": 9 }
+{ "scoreAttackEventQuestId": "1030481000105010", "trainerId": "0", "u3": 0, "trainerBaseId": 10014000, "u5": 9 },
+{ "scoreAttackEventQuestId": "1030481200301010", "trainerId": "0", "u3": 0, "trainerBaseId": 10029500, "u5": 8 },
+{ "scoreAttackEventQuestId": "1030481200302010", "trainerId": "0", "u3": 50600005, "trainerBaseId": 10001100, "u5": 8 },
+{ "scoreAttackEventQuestId": "1030481200303010", "trainerId": "0", "u3": 50600003, "trainerBaseId": 10001500, "u5": 13 },
+{ "scoreAttackEventQuestId": "1030481200304010", "trainerId": "0", "u3": 50600001, "trainerBaseId": 10004400, "u5": 13 },
+{ "scoreAttackEventQuestId": "1030481200305010", "trainerId": "0", "u3": 50600004, "trainerBaseId": 10003800, "u5": 13 }
 ]}

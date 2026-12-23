@@ -211,6 +211,7 @@
     "20017600": "Togetic",
     "20017800": "Xatu",
     "20017801": "Xatu",
+    "20017900": "Wattouat",
     "20018100": "Pharamp",
     "20018151": "Méga-Pharamp",
     "20018200": "Joliflor",
@@ -553,6 +554,7 @@
     "20059200": "Viskuse",
     "20059300": "Moyade",
     "20059301": "Moyade",
+    "20059400": "Mamanbo",
     "20059500": "Statitik",
     "20059800": "Noacier",
     "20059900": "Tic",
@@ -770,6 +772,7 @@
     "2008180000": "Lézargus",
     "2008190000": "Rongourmand",
     "2008200000": "Rongrigou",
+    "2008210000": "Minisange",
     "2008230000": "Corvaillus",
     "2008280000": "Roublenard",
     "2008300000": "Blancoton",
@@ -924,5 +927,6 @@
     "2009910000": "Hotte-de-Fer",
     "2005005100": "Méga-Roitiflam",
     "2006555100": "Méga-Goupelin",
-    "2007060041": "Muplodocus"
+    "2007060041": "Muplodocus",
+    "2005455100": "Méga-Brutapode"
 }

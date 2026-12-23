@@ -40,6 +40,7 @@
 { "itemId": "571011100003", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10111000003" },
 { "itemId": "571011190000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10111900000" },
 { "itemId": "571011290000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10112900000" },
+{ "itemId": "571011300002", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10113000002" },
 { "itemId": "571011341000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10113410000" },
 { "itemId": "571011490000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10114900000" },
 { "itemId": "571011990000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10119900000" },
@@ -65,10 +66,12 @@
 { "itemId": "571028600000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10286000002" },
 { "itemId": "571028700000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10287000001" },
 { "itemId": "571028900000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10289000002" },
+{ "itemId": "571029490000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10294900000" },
 { "itemId": "571029590000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10295900000" },
 { "itemId": "571029600000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10296000002" },
 { "itemId": "571030340000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10303400000" },
 { "itemId": "571031880000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10318800000" },
+{ "itemId": "571035790000", "imageId": "i057_0001_02", "stars": 5, "frame": 3, "paramType": 4, "param": "10357900000" },
 { "itemId": "571036400000", "imageId": "i057_0001_02", "stars": 3, "frame": 3, "paramType": 4, "param": "10364000000" },
 { "itemId": "571800000000", "imageId": "i057_0001_00", "stars": 3, "frame": 1, "paramType": 4, "param": "18000000000" }
 ]}

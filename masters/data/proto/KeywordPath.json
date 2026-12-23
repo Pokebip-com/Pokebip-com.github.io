@@ -108,10 +108,10 @@
 { "keywordPathId": "event_still_030_00", "u2": "ui/image/EventStill/event_still_030_00.ktx" },
 { "keywordPathId": "event_still_031_00", "u2": "ui/image/EventStill/event_still_031_00.ktx" },
 { "keywordPathId": "event_still_032_00", "u2": "ui/image/EventStill/event_still_032_00.ktx" },
-{ "keywordPathId": "pokecen_monitor_100", "u2": "ui/image/HomeInfo/Monitor/event_8110_1W_EventQuest_01_home_recommend.ktx" },
+{ "keywordPathId": "pokecen_monitor_100", "u2": "ui/image/HomeInfo/Monitor/event_5120_4W_EventQuest_01_home_recommend.ktx" },
 { "keywordPathId": "pokecen_monitor_200", "u2": "ui/image/HomeInfo/Monitor/event_8110_2W_EventQuest_01_home_recommend.ktx" },
 { "keywordPathId": "pokecen_monitor_300", "u2": "ui/image/HomeInfo/Monitor/event_8110_3W_EventQuest_01_home_recommend.ktx" },
-{ "keywordPathId": "pokecen_monitor_400", "u2": "ui/image/HomeInfo/Monitor/event_8090_4W_EventQuest_01_home_recommend.ktx" },
-{ "keywordPathId": "pokecen_monitor_500", "u2": "ui/image/HomeInfo/Monitor/update_8100_1W_Story_01_home_recommend.ktx" },
-{ "keywordPathId": "pokecen_monitor_600", "u2": "ui/image/HomeInfo/Monitor/event_8100_3W_EventQuest_02_home_recommend.ktx" }
+{ "keywordPathId": "pokecen_monitor_400", "u2": "ui/image/HomeInfo/Monitor/event_8120_1W_EventQuest_01_home_recommend.ktx" },
+{ "keywordPathId": "pokecen_monitor_500", "u2": "ui/image/HomeInfo/Monitor/event_8120_2W_EventQuest_01_home_recommend.ktx" },
+{ "keywordPathId": "pokecen_monitor_600", "u2": "ui/image/HomeInfo/Monitor/update_8120_1W_Story_01_home_recommend.ktx" }
 ]}
