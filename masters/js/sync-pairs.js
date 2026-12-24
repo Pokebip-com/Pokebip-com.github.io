@@ -1562,12 +1562,16 @@ function setTileBackground(g) {
     let bgLayer = g.querySelector(".bg-layer");
     let iconLayer = g.querySelector(".icon-layer");
     let overlayLayer = g.querySelector(".overlay-layer");
+    let lockedLayer = g.querySelector(".locked-layer");
 
     let tileIcon;
     let panelType = g.getAttribute("data-panel-type") || g.getAttribute("data-category");
     let dataLevel = g.getAttribute("data-level");
 
-    if (dataLevel && dataLevel > syncLevel) {
+    const locked = dataLevel !== null && Number(dataLevel) > syncLevel;
+    lockedLayer.style.display = locked ? "block" : "none";
+
+    if (locked) {
         tileIcon = `locked-${dataLevel}`;
 
         if (g.getAttribute("selected") !== null) {
@@ -1716,7 +1720,12 @@ function getTileShortName(panel, fullName, genericCounts) {
 
 const GRID_SCALE = 1.5;
 // Tile names shown over the tiles (toggle in the grid tools); kept when another sync pair is chosen
+// and remembered by the browser (localStorage can be unavailable, e.g. blocked by the user)
+const TILE_LABELS_STORAGE_KEY = "masters-show-tile-names";
 let showTileLabels = true;
+try {
+    showTileLabels = localStorage.getItem(TILE_LABELS_STORAGE_KEY) !== "0";
+} catch (e) { /* shown by default */ }
 const TILE_LABEL_FONT = "Arial, Helvetica, sans-serif";
 // Every label uses the same font size, on up to 5 lines that follow the shape of the hexagon.
 const TILE_LABEL_SIZE = 8.5;
@@ -2054,6 +2063,14 @@ function setGridPicker(ap, gridPickerDiv) {
         overlayImg.classList.add("overlay-layer");
         overlayImg.style.display = "none";
 
+        // Black filter over a locked tile, under its name (shown by setTileBackground)
+        let lockedOverlay = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        lockedOverlay.setAttribute("points", "17,0 52,0 69,30 52,60 17,60 0,30");
+        lockedOverlay.setAttribute("fill", "#000000");
+        lockedOverlay.setAttribute("fill-opacity", "0.25");
+        lockedOverlay.classList.add("locked-layer");
+        lockedOverlay.style.display = "none";
+
         let polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
         // Standard hexagon points
         polygon.setAttribute("points", "17,0 52,0 69,30 52,60 17,60 0,30");
@@ -2066,6 +2083,7 @@ function setGridPicker(ap, gridPickerDiv) {
             gVisual.appendChild(bgImg);
             gVisual.appendChild(iconImg);
             gVisual.appendChild(overlayImg);
+            gVisual.appendChild(lockedOverlay);
 
             // Polygon goes to interaction group
             gInteraction.appendChild(polygon);
@@ -2430,6 +2448,9 @@ function setGridPicker(ap, gridPickerDiv) {
     labelsCheckbox.checked = showTileLabels;
     labelsCheckbox.addEventListener("change", () => {
         showTileLabels = labelsCheckbox.checked;
+        try {
+            localStorage.setItem(TILE_LABELS_STORAGE_KEY, showTileLabels ? "1" : "0");
+        } catch (e) { /* only kept until the page is closed */ }
         document.querySelectorAll("#grid .tile-labels").forEach(g => g.style.display = showTileLabels ? "" : "none");
     });
     labelsToggle.appendChild(labelsCheckbox);
