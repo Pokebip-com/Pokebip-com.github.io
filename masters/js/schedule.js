@@ -663,12 +663,9 @@ function escapeAttribute(text) {
 // Icon of a sync pair, linked to its page. The name is shown by the tooltip (see initIconTooltip).
 function getPairIconHtml(trainerId) {
     const name = escapeAttribute(getPairName(trainerId));
-    const trainer = findBy(jData.proto.trainer, "trainerId", trainerId);
-    // The pairs hatched from eggs have one icon per role (see iconUid in build-icons.js)
-    const uid = getUID(trainer) + (trainer.scoutMethod === 3 ? `-${trainer.role}` : "");
 
     return `<a class="pairIcon" href="./duo.html?pair=${trainerId}" data-tooltip="${name}">`
-        + `<img src="./data/icons/trainers/${uid}.png" onerror="this.onerror = null; this.src = './data/icons/trainers/unknown.png';" width="80" height="80" alt="${name}" loading="lazy" decoding="async" /></a>`;
+        + `<img src="${getPairIconUrl(trainerId)}" onerror="this.onerror = null; this.src = './data/icons/trainers/unknown.png';" width="80" height="80" alt="${name}" loading="lazy" decoding="async" /></a>`;
 }
 
 // Picture of an item with its quantity in the corner. The name is shown by the tooltip (see initIconTooltip).

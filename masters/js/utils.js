@@ -581,6 +581,12 @@ function getItemSubCategory(itemId) {
     return findBy(jData.proto.item, "itemId", itemId).subCategory || -1;
 }
 
+// Icon of a sync pair. The pairs hatched from eggs have one icon per role (see iconUid in build-icons.js)
+function getPairIconUrl(trainerId) {
+    const trainer = findBy(jData.proto.trainer, "trainerId", trainerId);
+    return `./data/icons/trainers/${getUID(trainer)}${trainer.scoutMethod === 3 ? `-${trainer.role}` : ""}.png`;
+}
+
 // Where to find the picture of an item, by sub-category: [proto, id field, image field, frame field]
 const ITEM_IMAGE_SOURCES = {
     51: ["breakThroughItem", "breakthroughItemNameId", "imageId", "rarity"],
@@ -592,11 +598,25 @@ const ITEM_IMAGE_SOURCES = {
     69: ["trainerRarityUpItem", "trainerRarityUpItemNameId", "imageId", "rarity"],
     75: ["eventExchangeItem", "itemId", "imageId"],
     77: ["battleRallyTicketItem", "itemId", "imageName"],
+    81: ["deckItem", "itemId", "imageId", "rarity"],
+    82: ["deckItemLvUpItem", "itemId", "itemImageName", "itemFrame"],
     83: ["packedItem", "packedItemNameId", "imageId"],
+    86: ["treatItem", "itemId", "imageId"],
     89: ["scoutTicketItem", "scoutTicketItemNameId", "imageId", "rarity"],
     90: ["scoutServerTicketItem", "scoutServerTicketItemNameId", "imageId", "rarity"],
     93: ["skillDeckItemSkillFeatherItem", "itemId", "imgName", "rarity"],
+    94: ["skillDeckItemUnchangedPinItem", "itemId", "imageId"],
+    130: ["salonHelpItem", "itemId", "imageId"],
+    131: ["salonPresentItem", "salonPresentItemId", "imageId", "itemFrameId"],
     135: ["salonFriendshipLevelItem", "itemId", "imageId"],
+    136: ["salonExchangeItem", "itemId", "imageId"],
+    140: ["salonExchangeItem", "itemId", "imageId"],
+    141: ["expeditionBoostItem", "expeditionBoostItemId", "imageId"],
+    143: ["salonExchangeItem", "itemId", "imageId"],
+    150: ["salonStyleItem", "itemId", "imageId"],
+    151: ["salonMemorialArtItem", "SalonMemorialArtItemId", "ImageID"],
+    152: ["salonGoodsItem", "itemId", "imageId"],
+    153: ["salonGoodsItem", "itemId", "imageId"],
     170: ["photoMakerDecorationItem", "itemId", "imageId"],
     180: ["specialAwakingLevelUpItem", "itemId", "imgName"],
     230: ["staminaTicketItem", "itemId", "imageId"],
@@ -614,11 +634,16 @@ function getItemImageInfo(itemId) {
         case 3:
             return { imageId: "i003_0001_00", rarity: 0 };
 
-        // Tickets 3 to 5 stars: bronze, silver, gold (13 to 15: same tickets, with an expiry date)
+        // Coins
+        case 4:
+            return { imageId: "i004_0001_00", rarity: 0 };
+
+        // Tickets 1 to 5 stars: white, blue-grey, bronze, silver, gold (13 to 15: same tickets, with an expiry date)
+        // The frame is bronze, silver or gold from 3 stars
         case 55:
             const buildupItem = findItem("trainerBuildupItem", "itemId");
             const ticketStars = buildupItem ? buildupItem.trainerBuildupConfigId % 10 : 0;
-            return ticketStars >= 3 ? { imageId: `i055_0001_0${ticketStars - 3}`, rarity: 0 } : null;
+            return ticketStars ? { imageId: `i055_0001_0${(ticketStars + 2) % 5}`, rarity: Math.max(0, ticketStars - 2) } : null;
 
         // Sync orbs: co-op, or of one sync pair
         case 56:
@@ -631,6 +656,14 @@ function getItemImageInfo(itemId) {
 
         case 120:
             return { imageId: "i075_7000_02", rarity: 0 };
+    }
+
+    // HeroCustomizeItem.pb: the picture is the only text of the row. Its column is not named here on purpose:
+    // build-slim-data.js would keep the columns of the same name in all the files of data-slim.
+    if(subCategory === 121) {
+        const heroItem = findItem("heroCustomizeItem", "itemId");
+        const heroImageId = heroItem && Object.values(heroItem).find(value => /^i121_/.test(value));
+        return heroImageId ? { imageId: heroImageId, rarity: 0 } : null;
     }
 
     const [proto, idField, imageField, frameField] = ITEM_IMAGE_SOURCES[subCategory] || OTHER_ITEM_IMAGE_SOURCE;
