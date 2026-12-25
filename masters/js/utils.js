@@ -166,26 +166,39 @@ function preloadUtils(preloadItems = false) {
         jsonCache.preloadProto(`StoryQuest`);
         jsonCache.preloadProto(`TrainerBuildupItem`);
 
+        // References of the names that are not directly in the LSD
+        jsonCache.preloadSlim(`item-names`);
+
         // Item LSD
         jsonCache.preloadLsd(`ability_item_name`);
         jsonCache.preloadLsd(`academy_item_name`);
         jsonCache.preloadLsd(`bardge_item_name`);
+        jsonCache.preloadLsd(`battle_rally_item_name`);
         jsonCache.preloadLsd(`breakthrough_item_name`);
         jsonCache.preloadLsd(`deck_item_lvup_item_name`);
         jsonCache.preloadLsd(`deck_item_name`);
+        jsonCache.preloadLsd(`egg_item_name`);
         jsonCache.preloadLsd(`expedition_boost_item_name`);
         jsonCache.preloadLsd(`exrole_release_item_name`);
         jsonCache.preloadLsd(`event_item_name`);
+        jsonCache.preloadLsd(`gym_stamp_item_name`);
         jsonCache.preloadLsd(`hero_customize_parts_name`);
+        jsonCache.preloadLsd(`honor_text`);
         jsonCache.preloadLsd(`jukebox_music_key_item_name`);
         jsonCache.preloadLsd(`move_levelup_item_name`);
         jsonCache.preloadLsd(`other_item_name`);
         jsonCache.preloadLsd(`packed_item_name`);
+        jsonCache.preloadLsd(`passio_tower_name`);
+        jsonCache.preloadLsd(`passio_tower_random_reward_box_name`);
+        jsonCache.preloadLsd(`photo_maker_decoration_item_name`);
         jsonCache.preloadLsd(`potential_item_name`);
         jsonCache.preloadLsd(`salon_exchange_item_name`);
         jsonCache.preloadLsd(`salon_friendship_level_item_name`);
         jsonCache.preloadLsd(`salon_goods_item_name`);
         jsonCache.preloadLsd(`salon_help_item_name`);
+        jsonCache.preloadLsd(`salon_memorial_art_item_description`);
+        jsonCache.preloadLsd(`salon_memorial_art_item_name`);
+        jsonCache.preloadLsd(`salon_photo_item_name`);
         jsonCache.preloadLsd(`salon_present_item_name`);
         jsonCache.preloadLsd(`scout_server_ticket_item_name`);
         jsonCache.preloadLsd(`scout_ticket_item_name`);
@@ -612,6 +625,10 @@ function getItemImageInfo(itemId) {
             const abilityItem = findItem("abilityItem", "itemId");
             return abilityItem ? { imageId: abilityItem.trainerId === "0" ? "i056_0001_01" : "i056_0001_00", rarity: 0 } : null;
 
+        // Gems of the paid login bonuses
+        case 42:
+            return { imageId: "i041_0001_00", rarity: 0 };
+
         case 120:
             return { imageId: "i075_7000_02", rarity: 0 };
     }
@@ -624,11 +641,41 @@ function getItemImageInfo(itemId) {
     return { imageId: item[imageField], rarity: Math.max(0, item[frameField] || 0) };
 }
 
+// Kinds of decorations of the photo creator (background, frame, effect): the data files don't have these words
+const PHOTO_DECORATION_CATEGORIES = {
+    "de": { 3: "Hintergrund", 4: "Rahmen", 6: "Effekt" },
+    "en": { 3: "Background", 4: "Photo Frame", 6: "Effect" },
+    "es": { 3: "Fondo", 4: "Marco", 6: "Efecto" },
+    "fr": { 3: "Arrière-plan", 4: "Cadre photo", 6: "Effet" },
+    "it": { 3: "Sfondo", 4: "Cornice", 6: "Effetto" },
+    "ja": { 3: "背景", 4: "フォトフレーム", 6: "エフェクト" },
+    "ko": { 3: "배경", 4: "사진 프레임", 6: "효과" },
+    "zh-TW": { 3: "背景", 4: "相片邊框", 6: "特效" },
+};
+
+// Replaces the tags of a name of the game: "[Name:TrainerName ]", "[Digit:5digits ]"
+function fillItemName(template, values) {
+    if(!template)
+        return "Unknown Item";
+
+    return template
+        .replace(/\[Name:(\w+) \]/g, (tag, name) => values[name] ?? tag)
+        .replace(/\[Digit:\w+ \]/g, tag => values.Digit ?? tag)
+        .replace(/\s*\n\s*/g, " ");
+}
+
+// photo: [type, trainerId]
+function getSalonPhotoName(photo) {
+    return photo ? `${jData.lsd.salonPhotoItemName[`1320${photo[0]}`]} (${getTrainerName(photo[1])})` : "Unknown Item";
+}
+
 function getItemName(itemId, log = false) {
     let lsdName = "";
     let fieldName = itemId;
     let prefix = "";
     let subCategory = getItemSubCategory(itemId);
+    // See item-names.json in build-slim-data.js
+    const ref = jData.slim.itemNames?.[subCategory]?.[itemId];
     switch(subCategory) {
         // Trainer.pb
         case 1:
@@ -637,6 +684,12 @@ function getItemName(itemId, log = false) {
         // StoryQuest.pb
         // story_quest_name_xx.lsd => quest_title_{id}
         case 3:
+            if(ref) {
+                const [towerNameId, floor] = ref;
+                const floorName = jData.lsd.storyQuestName[findBy(jData.proto.storyQuest, "storyQuestId", itemId).questNameId];
+                return fillItemName(floorName, { TowerName: jData.lsd.passioTowerName[towerNameId], Digit: floor });
+            }
+
             fieldName = findBy(jData.proto.storyQuest, "storyQuestId", itemId).questNameId || "";
             lsdName = `story_quest_name`;
             break;
@@ -661,7 +714,11 @@ function getItemName(itemId, log = false) {
         case 111:
         case 112:
         case 134:
+        case 191:
+        case 192:
+        case 201:
         case 221:
+        case 240:
             lsdName = `other_item_name`;
             break;
 
@@ -672,7 +729,7 @@ function getItemName(itemId, log = false) {
 
         // ChequeManagementItem.pb
         case 42:
-            return "Paid Login Bonus Reward"
+            return ref ? `${jData.lsd.otherItemName["410000000001"]} (${ref})` : "Unknown Item";
 
         // breakthrough_item_name_xx.lsd
         case 51:
@@ -733,8 +790,7 @@ function getItemName(itemId, log = false) {
 
         // MonsterEvolution.pb
         case 61:
-
-            break;
+            return ref ? `${getTrainerName(ref[0])} & ${getMonsterNameByMonsterId(ref[1])} → ${getMonsterNameByMonsterId(ref[2])}` : "Unknown Item";
 
         // trainer_rarity_up_item_name_xx.lsd
         case 68:
@@ -764,12 +820,14 @@ function getItemName(itemId, log = false) {
 
         // BattleRallyItem.pb
         case 76:
-
+            lsdName = `battle_rally_item_name`;
+            fieldName = ref;
             break;
 
         // BattleRallyTicketItem.pb => other_item_name
         case 77:
-
+            lsdName = `other_item_name`;
+            fieldName = ref;
             break;
 
         // deck_item_name_xx.lsd
@@ -789,7 +847,8 @@ function getItemName(itemId, log = false) {
 
         // EggItem.pb
         case 85:
-
+            lsdName = `egg_item_name`;
+            fieldName = ref;
             break;
 
         // treat_item_name_xx.lsd
@@ -825,10 +884,9 @@ function getItemName(itemId, log = false) {
             lsdName = `skill_deck_item_unchanged_pin_item_name`;
             break;
 
-        // MissionItem.pb
+        // MissionItem.pb: these items have no name in the game
         case 101:
-
-            break;
+            return "Unknown Item";
 
         // jukebox_music_key_item_name_xx.lsd
         case 120:
@@ -854,13 +912,11 @@ function getItemName(itemId, log = false) {
 
         // SalonPhotoItem.pb
         case 132:
-
-            break;
+            return getSalonPhotoName(ref);
 
         // SalonPhotoCustomItem.pb
         case 133:
-
-            break;
+            return getSalonPhotoName(jData.slim.itemNames?.[132][ref]);
 
         // salon_friendship_level_item_name_xx.lsd
         case 135:
@@ -888,23 +944,27 @@ function getItemName(itemId, log = false) {
 
         // SalonMemorialArtItem.pb
         case 151:
+            if(!ref)
+                return "Unknown Item";
 
-            break;
+            // The first line of the description is the number of the artwork
+            const artNumber = fillItemName(jData.lsd.salonMemorialArtItemDescription["151001"].split("\n")[0], { Digit: ref });
+            return `${jData.lsd.salonMemorialArtItemName["151001"]} (${artNumber})`;
 
         // SalonGoodsItem.pb
         case 153:
-
-            break;
+            return ref ? fillItemName(jData.lsd.salonGoodsItemName["153000001"], { TrainerName: getTrainerName(ref) }) : "Unknown Item";
 
         // HonorItem.pb
         case 160:
-
-            break;
+            return ref ? fillItemName(jData.lsd.honorText[ref[0]], { TrainerName: getTrainerName(ref[1]), Digit: ref[2] }) : "Unknown Item";
 
         // PhotoMakerDecorationItem.pb
         case 170:
-
-            break;
+            return ref ? fillItemName(jData.lsd.photoMakerDecorationItemName["1"], {
+                DecorationCategory: (PHOTO_DECORATION_CATEGORIES[lng] || PHOTO_DECORATION_CATEGORIES.en)[ref[0]],
+                Digit: ref[1]
+            }) : "Unknown Item";
 
         // SpecialAwakingLevelUpItem.pb
         case 180:
@@ -917,6 +977,16 @@ function getItemName(itemId, log = false) {
             lsdName = `other_item_name`;
             break;
 
+        // GymStampItem.pb
+        case 190:
+            return ref ? fillItemName(jData.lsd.gymStampItemName[ref[0]], { TrainerNameAndType: getTrainerName(ref[1]) }) : "Unknown Item";
+
+        // AlternativeItem.pb: generic version of the academy items
+        case 210:
+            lsdName = `academy_item_name`;
+            fieldName = findBy(jData.proto.academyItem, "itemName", itemId)?.academyItemNameId;
+            break;
+
         case 200:
             lsdName = `academy_item_name`;
             let itemType = findBy(jData.proto.academyItem, "academyItemNameId", itemId).itemName;
@@ -925,6 +995,19 @@ function getItemName(itemId, log = false) {
 
         case 220:
             lsdName = `passio_tower_random_reward_box_name`;
+            break;
+
+        // OtherItem.pb: several items share the same name
+        case 193:
+        case 250:
+            lsdName = `other_item_name`;
+            fieldName = ref || itemId;
+            break;
+
+        // StaminaTicketItem.pb: one item per event, all with the same name
+        case 230:
+            lsdName = `other_item_name`;
+            fieldName = "230000000001";
             break;
 
         // Inconnus...

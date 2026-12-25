@@ -17,6 +17,8 @@
  *   - programme/<Proto>.json, gems/<Proto>.json
  *       The proto files of the schedule page and of the gems count page, with only the fields its scripts use
  *       (and only the referenced rows of ItemSet). See PAGES below.
+ *   - item-names.json
+ *       What getItemName() needs to build the names that are not directly in the lsd files (see step 5).
  *   - abbr/<lang>.json
  *       Abbreviated names of the sync grid tiles, from masters/tools/abbr/<lang>.json (see build-abbr.js).
  *
@@ -220,6 +222,44 @@ if (abbrLeft.length) {
     console.log(`data-slim/abbr: abbreviations to write or to review (${abbrLeft.join(", ")}). ` +
         "Run: node masters/tools/build-abbr.js check");
 }
+
+// 5. References used by getItemName() (utils.js), by item sub-category: item-names.json
+//    Avoids loading several MB of proto files for a few fields. Format of each value: see getItemName().
+const refs = (proto, key, value) => Object.fromEntries(readEntries(proto).map(row => [row[key], value(row)]));
+// Items of OtherItem sharing the name of another one (field u6)
+const sharedNames = prefix => Object.fromEntries(readEntries("OtherItem")
+    .filter(row => row.u6 && row.otherItemNameId.startsWith(prefix)).map(row => [row.otherItemNameId, row.u6]));
+const towerNames = new Map(readEntries("PassioTower").map(row => [row.towerId, row.passioTowerNameId]));
+writeJson(path.join(OUT_DIR, "item-names.json"), {
+    // Floors of the Pasio Towers: [tower name, floor]
+    3: refs("PassioTowerQuest", "storyQuestId", row => [towerNames.get(row.towerId), row.floor]),
+    // Number of gems
+    42: refs("ChequeManagementItem", "itemId", row => row.u3),
+    // [trainer, Pokémon before, Pokémon after]
+    61: refs("MonsterEvolution", "evolutionId", row => [row.trainerId, row.monsterIdCurrent, row.monsterIdNext]),
+    // Names in battle_rally_item_name and other_item_name
+    76: refs("BattleRallyItem", "itemId", row => row.name),
+    77: refs("BattleRallyTicketItem", "itemId", row => row.name),
+    // Stars of the egg
+    85: refs("EggItem", "itemId", row => row.rarity),
+    // [type of photo, trainer], and photo that is customized
+    132: refs("SalonPhotoItem", "salonPhotoItemId", row => [row.photoType, row.trainerId]),
+    133: refs("SalonPhotoCustomItem", "id", row => row.salonPhotoItemId),
+    // Number of the artwork
+    151: refs("SalonMemorialArtItem", "SalonMemorialArtItemId", row => row.NumberID),
+    // Trainer of the plushie
+    153: Object.fromEntries(readEntries("SalonGoodsItem").filter(row => row.trainerId !== "-1").map(row => [row.itemId, row.trainerId])),
+    // [text, trainer, edition of the ranking]: the honorItemId of a ranking title counts down from 99 (x99xxxx: 1st edition)
+    160: refs("HonorItem", "itemId", row => [row.text, row.trainerId, 100 - Math.floor(row.honorItemId / 10000) % 100]),
+    // [type of decoration, number]
+    170: refs("PhotoMakerDecorationItem", "itemId", row => [row.decorationType, row.decorationId]),
+    // [name, trainer]
+    190: Object.fromEntries(readEntries("GymStampItem").filter(row => row.gymStampItemName !== "-1")
+        .map(row => [row.gymStampItemId, [row.gymStampItemName, row.trainerId]])),
+    // Id of the item having the same name
+    193: sharedNames("193"),
+    250: sharedNames("25"),
+});
 
 console.log(`data-slim: ${written} file(s) written, ${unchanged} unchanged, ${removed} removed ` +
     `(${Object.keys(digits).length} digit ids, ${panelsByTrainer.size} sync pairs).`);
