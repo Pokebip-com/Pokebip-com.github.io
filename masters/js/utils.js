@@ -568,46 +568,60 @@ function getItemSubCategory(itemId) {
     return findBy(jData.proto.item, "itemId", itemId).subCategory || -1;
 }
 
-function getItemImageId(itemId) {
-    switch(getItemSubCategory(itemId)) {
+// Where to find the picture of an item, by sub-category: [proto, id field, image field, frame field]
+const ITEM_IMAGE_SOURCES = {
+    51: ["breakThroughItem", "breakthroughItemNameId", "imageId", "rarity"],
+    52: ["trainingItem", "trainingItemNameId", "imageId", "rarity"],
+    54: ["potentialItem", "itemId", "imageId", "rarity"],
+    57: ["moveLevelUpItem", "itemId", "imageId", "frame"],
+    59: ["exRoleReleaseItem", "exRoleItemId", "imageName", "rarity"],
+    68: ["trainerRarityUpItem", "trainerRarityUpItemNameId", "imageId", "rarity"],
+    69: ["trainerRarityUpItem", "trainerRarityUpItemNameId", "imageId", "rarity"],
+    75: ["eventExchangeItem", "itemId", "imageId"],
+    77: ["battleRallyTicketItem", "itemId", "imageName"],
+    83: ["packedItem", "packedItemNameId", "imageId"],
+    89: ["scoutTicketItem", "scoutTicketItemNameId", "imageId", "rarity"],
+    90: ["scoutServerTicketItem", "scoutServerTicketItemNameId", "imageId", "rarity"],
+    93: ["skillDeckItemSkillFeatherItem", "itemId", "imgName", "rarity"],
+    135: ["salonFriendshipLevelItem", "itemId", "imageId"],
+    170: ["photoMakerDecorationItem", "itemId", "imageId"],
+    180: ["specialAwakingLevelUpItem", "itemId", "imgName"],
+    230: ["staminaTicketItem", "itemId", "imageId"],
+};
+const OTHER_ITEM_IMAGE_SOURCE = ["otherItem", "otherItemNameId", "imageId", "rarity"];
+
+// Returns { imageId, rarity } (rarity: number of the frame), or null if the picture is unknown.
+// The page has to preload the proto files it needs: a missing one only means no picture.
+function getItemImageInfo(itemId) {
+    const subCategory = getItemSubCategory(itemId);
+    const findItem = (proto, key) => jData.proto[proto]
+        && (findBy(jData.proto[proto], key, itemId) || findBy(jData.proto[proto], key, Number(itemId)));
+
+    switch(subCategory) {
         case 3:
-            return "i003_0001_00";
+            return { imageId: "i003_0001_00", rarity: 0 };
 
-        case 4:
-        case 6:
-        case 7:
-        case 9:
-        case 10:
-        case 41:
-        case 45:
-        case 53:
-        case 58:
-        case 60:
-        case 65:
-        case 66:
-        case 67:
-        case 78:
-        case 79:
-        case 95:
-        case 111:
-        case 112:
-        case 134:
-        case 221:
-            return findBy(jData.proto.otherItem, "otherItemId", itemId).imageId || "null";
+        // Tickets 3 to 5 stars: bronze, silver, gold (13 to 15: same tickets, with an expiry date)
+        case 55:
+            const buildupItem = findItem("trainerBuildupItem", "itemId");
+            const ticketStars = buildupItem ? buildupItem.trainerBuildupConfigId % 10 : 0;
+            return ticketStars >= 3 ? { imageId: `i055_0001_0${ticketStars - 3}`, rarity: 0 } : null;
 
-        case 51:
-            return findBy(jData.proto.breakThroughItem, "itemId", breakthroughItemNameId).imageId || "null";
+        // Sync orbs: co-op, or of one sync pair
+        case 56:
+            const abilityItem = findItem("abilityItem", "itemId");
+            return abilityItem ? { imageId: abilityItem.trainerId === "0" ? "i056_0001_01" : "i056_0001_00", rarity: 0 } : null;
 
-        case 52:
-            return findBy(jData.proto.trainingItem, "itemId", trainingItemNameId).imageId || "null";
-
-        case 57:
-            return findBy(jData.proto.moveLevelUpItem, "itemId", itemId).imageId || "null";
-
-        case 59:
-            return findBy(jData.proto.exRoleReleaseItem, "itemId", itemId).imageName || "null";
-
+        case 120:
+            return { imageId: "i075_7000_02", rarity: 0 };
     }
+
+    const [proto, idField, imageField, frameField] = ITEM_IMAGE_SOURCES[subCategory] || OTHER_ITEM_IMAGE_SOURCE;
+    const item = findItem(proto, idField);
+    if(!item || !item[imageField])
+        return null;
+
+    return { imageId: item[imageField], rarity: Math.max(0, item[frameField] || 0) };
 }
 
 function getItemName(itemId, log = false) {

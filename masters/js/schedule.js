@@ -79,6 +79,20 @@ async function getData() {
     jsonCache.preloadProto("TrainerRarityupBonus");
     jsonCache.preloadProto("VillaQuestGroup");
 
+    // PROTO: pictures of the gifts
+    jsonCache.preloadProto("BattleRallyTicketItem");
+    jsonCache.preloadProto("BreakThroughItem");
+    jsonCache.preloadProto("OtherItem");
+    jsonCache.preloadProto("PackedItem");
+    jsonCache.preloadProto("PhotoMakerDecorationItem");
+    jsonCache.preloadProto("SalonFriendshipLevelItem");
+    jsonCache.preloadProto("ScoutServerTicketItem");
+    jsonCache.preloadProto("ScoutTicketItem");
+    jsonCache.preloadProto("SkillDeckItemSkillFeatherItem");
+    jsonCache.preloadProto("StaminaTicketItem");
+    jsonCache.preloadProto("TrainerRarityUpItem");
+    jsonCache.preloadProto("TrainingItem");
+
     // LSD
     jsonCache.preloadLsd("banner_text");
     jsonCache.preloadLsd("event_name");
@@ -219,7 +233,7 @@ function getScoutNewsText(schedule) {
         scoutBanners.forEach(sb => {
             newsText += `[h3]${jData.lsd.bannerText[sb.text1Id].replaceAll("\n", " ")}`;
 
-            if (sb.text2Id > -1) {
+            if (jData.lsd.bannerText[sb.text2Id]) {
                 newsText += ` ${jData.lsd.bannerText[sb.text2Id].replaceAll("\n", " ")}`;
             }
 
@@ -628,6 +642,105 @@ function printEndDate(timestamp, printDiv) {
     printDiv.innerHTML += `<br /><br /><strong>${jData.locale.schedule.end_date} </strong> ${endDate}`;
 }
 
+function getItemSetItems(itemSet) {
+    let items = [];
+
+    for(let i = 1; i <= 10; i++) {
+        const itemId = itemSet[`item${i}`];
+        if(!itemId || itemId === "0")
+            break;
+
+        items.push({ itemId, quantity: itemSet[`item${i}Quantity`] });
+    }
+
+    return items;
+}
+
+function escapeAttribute(text) {
+    return String(text).replace(/\s+/g, " ").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+// Icon of a sync pair, linked to its page. The name is shown by the tooltip (see initIconTooltip).
+function getPairIconHtml(trainerId) {
+    const name = escapeAttribute(getPairName(trainerId));
+    const trainer = findBy(jData.proto.trainer, "trainerId", trainerId);
+    // The pairs hatched from eggs have one icon per role (see iconUid in build-icons.js)
+    const uid = getUID(trainer) + (trainer.scoutMethod === 3 ? `-${trainer.role}` : "");
+
+    return `<a class="pairIcon" href="./duo.html?pair=${trainerId}" data-tooltip="${name}">`
+        + `<img src="./data/icons/trainers/${uid}.png" onerror="this.onerror = null; this.src = './data/icons/trainers/unknown.png';" width="80" height="80" alt="${name}" loading="lazy" decoding="async" /></a>`;
+}
+
+// Picture of an item with its quantity in the corner. The name is shown by the tooltip (see initIconTooltip).
+function getGiftItemHtml({ itemId, quantity }) {
+    const name = escapeAttribute(getItemName(itemId));
+    const info = getItemImageInfo(itemId);
+
+    if(!info)
+        return `<span class="giftNoImage">${name} <b>×${quantity}</b></span>`;
+
+    return `<span class="giftItem" tabindex="0" role="img" aria-label="${name} ×${quantity}" data-tooltip="${name} ×${quantity}">`
+        + `<img src="./data/item/${info.imageId}/${info.imageId}_128.png" style="background-image: url(./data/item/Frame/128/if01_0${info.rarity}_128.png);" width="48" height="48" alt="" loading="lazy" decoding="async" />`
+        + `<b>${quantity}</b></span>`;
+}
+
+// gifts: [{ step, itemSetId }], in order: one card per step
+function getGiftListHtml(title, gifts) {
+    let cards = "";
+
+    for(const { step, itemSetId } of gifts) {
+        const itemSet = findBy(jData.proto.itemSet, "itemSetId", itemSetId);
+        if(!itemSet)
+            continue;
+
+        cards += `<li><b class="giftStep">${step}</b>`
+            + `<span class="giftItems">${getItemSetItems(itemSet).map(getGiftItemHtml).join("")}</span></li>`;
+    }
+
+    if(cards === "")
+        return "";
+
+    return `<div class="giftTitle"><b>${title}</b></div>\n<ul class="giftList">${cards}</ul>\n`;
+}
+
+// One tooltip for all the icons (sync pairs, gifts): on hover, tap or keyboard focus
+function initIconTooltip() {
+    const tooltip = document.createElement("div");
+    tooltip.id = "iconTooltip";
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+
+    const getIcon = target => target instanceof Element ? target.closest("[data-tooltip]") : null;
+    const hide = () => tooltip.hidden = true;
+    const show = event => {
+        const icon = getIcon(event.target);
+        if(!icon)
+            return;
+
+        tooltip.textContent = icon.dataset.tooltip;
+        tooltip.hidden = false;
+
+        // Above the picture (or below it if there is no room), without leaving the screen
+        const margin = 6;
+        const rect = icon.getBoundingClientRect();
+        const maxLeft = document.documentElement.clientWidth - tooltip.offsetWidth - margin;
+        const left = rect.left + (rect.width - tooltip.offsetWidth) / 2;
+        const top = rect.top - tooltip.offsetHeight - margin;
+        tooltip.style.left = `${Math.max(margin, Math.min(left, maxLeft))}px`;
+        tooltip.style.top = `${top < margin ? rect.bottom + margin : top}px`;
+    };
+
+    scheduleDiv.addEventListener("mouseover", show);
+    scheduleDiv.addEventListener("focusin", show);
+    scheduleDiv.addEventListener("click", show);
+    scheduleDiv.addEventListener("mouseout", event => getIcon(event.target) && hide());
+    scheduleDiv.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", event => !getIcon(event.target) && hide(), { passive: true });
+    document.addEventListener("keydown", event => event.key === "Escape" && hide());
+    window.addEventListener("scroll", hide, { passive: true });
+    window.addEventListener("pagehide", hide);
+}
+
 function printScouts(schedule, printDiv) {
     let scheduleScouts = filterBy(jData.proto.scout, "scheduleId", schedule.scheduleId);
 
@@ -640,7 +753,7 @@ function printScouts(schedule, printDiv) {
         scoutBanners.forEach(sb => {
             let h3 = `<h3>${jData.lsd.bannerText[sb.text1Id]}`;
 
-            if (sb.text2Id > -1) {
+            if (jData.lsd.bannerText[sb.text2Id]) {
                 h3 += ` ${jData.lsd.bannerText[sb.text2Id]}`;
             }
 
@@ -660,46 +773,17 @@ function printScouts(schedule, printDiv) {
         if (sPickups.length > 0) {
             printDiv.innerHTML += `<br /><br /><b>${jData.locale.schedule.featured_sync_pairs}</b>\n`;
 
-            let ul = `<ul style='list-style-type: disc;'>\n`;
-
-            for (const sp of sPickups) {
-                ul += `<li><b>${getPairPrettyPrintWithUrl(sp.trainerId)}</b></li>\n`;
-            }
-
-            ul += "</ul>\n";
-            printDiv.innerHTML += ul;
+            printDiv.innerHTML += `<div class="pairIcons">${sPickups.map(sp => getPairIconHtml(sp.trainerId)).join("")}</div>\n`;
         }
 
         let scoutEps = jData.proto.scoutEp.filter(sep => sep.scoutId === schedScout.scoutId && sep.restriction === "Once");
 
         if (scoutEps.length > 0) {
-            scoutEps.sort((a, b) => a.scoutEpId.localeCompare(b.scoutEpId));
+            scoutEps.sort((a, b) => a.sortOrder - b.sortOrder);
 
-            let rewards = "";
+            const gifts = scoutEps.map((ep, i) => ({ step: i + 1, itemSetId: ep.itemSetId }));
 
-            for(let j = 0; j < scoutEps.length; j++) {
-                let is = jData.proto.itemSet.find(iset => iset.itemSetId === scoutEps[j].itemSetId);
-
-                if(!is)
-                    continue;
-
-                let itemsArray = [];
-
-                for(let i = 1; i <= 10; i++) {
-                    if(is[`item${i}`] === "0")
-                        break;
-
-                    itemsArray.push(getItemName(is[`item${i}`]) + " x" + is[`item${i}Quantity`]);
-                }
-
-                rewards += `<br /><b>${j+1}.</b> ${itemsArray.join(" + ")}`;
-            }
-
-            if(rewards === "")
-                continue;
-
-            printDiv.innerHTML += `<br /><b>${jData.locale.schedule.pair_pull_bonus_gift}</b>\n`;
-            printDiv.innerHTML += rewards;
+            printDiv.innerHTML += getGiftListHtml(jData.locale.schedule.pair_pull_bonus_gift, gifts);
         }
     }
 
@@ -709,7 +793,7 @@ function printScouts(schedule, printDiv) {
 function printShopBanner(shopBanner, schedule, printDiv) {
     let h3 = `<h3>${jData.lsd.bannerText[shopBanner.text1Id]}`;
 
-    if(shopBanner.text2Id > -1) {
+    if(jData.lsd.bannerText[shopBanner.text2Id]) {
         h3 += ` ${jData.lsd.bannerText[shopBanner.text2Id]}`;
     }
 
@@ -725,9 +809,7 @@ function printShopBanner(shopBanner, schedule, printDiv) {
 
     if(purchasableItems.length > 0) {
 
-        printDiv.innerHTML += `<br /><br /><b>${jData.locale.schedule.gem_packs}</b>\n`;
-
-        let ul = `<ul>\n`;
+        let packs = "";
 
         purchasableItems.forEach(pi => {
             let additionnalText = "";
@@ -752,7 +834,8 @@ function printShopBanner(shopBanner, schedule, printDiv) {
 
             let matches = pi.internalName.match(/paidvc_[a-zA-Z]+([0-9]+)_([0-9]+)/i);
 
-            if(!matches[1] || !matches[2]) return;
+            // Not a gem pack (weekly pack, subscription...)
+            if(!matches) return;
 
             let price = jData.custom.shopTierPrices.find(stp => stp.tier.toString() === matches[1]);
 
@@ -761,12 +844,13 @@ function printShopBanner(shopBanner, schedule, printDiv) {
 
             price = price?.euros || "??.??";
 
-            ul += `<li><b>${additionnalText}${matches[2]} ${jData.locale.schedule.gems}</b> ${price}€ (${pi.limit}x)</li>\n`;
+            packs += `<li><b>${additionnalText}${matches[2]} ${jData.locale.schedule.gems}</b> ${price}€ (${pi.limit}x)</li>\n`;
         });
 
-        ul += `</ul>`;
-
-        printDiv.innerHTML += ul;
+        if(packs !== "") {
+            printDiv.innerHTML += `<br /><br /><b>${jData.locale.schedule.gem_packs}</b>\n`;
+            printDiv.innerHTML += `<ul>\n${packs}</ul>`;
+        }
     }
 
     printEndDate(schedule.endDate, printDiv);
@@ -785,7 +869,7 @@ function printEventBanner(eventBanner, lastSchedule, printDiv) {
 
     let h3 = `<h3>${jData.lsd.bannerText[eventBanner.text1Id]}`;
 
-    if(eventBanner.text2Id > -1) {
+    if(jData.lsd.bannerText[eventBanner.text2Id]) {
         h3 += ` ${jData.lsd.bannerText[eventBanner.text2Id]}`;
     }
 
@@ -816,6 +900,24 @@ function printEvents(sched, printDiv) {
     eventQty++;
 }
 
+// Pictures of the changes of a sync pair, by type (exRole: badge of the role). The text is shown by the tooltip.
+const PAIR_CHANGE_ITEM_ICONS = {
+    add: "i089_0001_00",
+    ex: "i068_0001_00",
+    exMusic: "i075_7000_02",
+    panel: "i056_0001_00",
+};
+
+function getPairChangeIconHtml({ type, roleId, text }) {
+    const itemIcon = PAIR_CHANGE_ITEM_ICONS[type];
+    const src = itemIcon ? `./data/item/${itemIcon}/${itemIcon}_128.png` : `./data/icons/badges/${roleId}.png`;
+
+    const label = escapeAttribute(text.replace(/<[^>]+>/g, ""));
+
+    return `<span class="changeIcon" tabindex="0" role="img" aria-label="${label}" data-tooltip="${label}">`
+        + `<img${itemIcon ? ` class="itemIcon"` : ""} src="${src}" width="32" height="32" alt="" loading="lazy" decoding="async" /></span>`;
+}
+
 function printPairChanges(sched, printDiv) {
 
     const scheduleId = sched.scheduleId;
@@ -843,38 +945,55 @@ function printPairChanges(sched, printDiv) {
                 continue;
 
             music = jData.lsd.jukeboxMusicName[itSet[`item${i}`]];
-            break;
+            if(music)
+                break;
         }
+
+        // The gift can be something else than a music
+        if(!music)
+            return null;
+
         return { "trainerId" : trb.trainerId, "type" : "exMusic", "text" : `${jData.locale.schedule.ex_music} <i>${music}</i>.` };
     }))];
 
     // Sortie du Rôle EX
-    let ExRoleRelease = [...new Set(jData.proto.trainerExRole.filter(ti => ti.scheduleId === scheduleId).map(ti => { return {"trainerId" : ti.trainerId, "role" : jData.locale.common.role_names[ti.role] }; }))].map(exRole => { return {"trainerId" : exRole.trainerId, "type" : "exRole", "text" : jData.locale.schedule.ex_role_release.replace("{{role}}", exRole.role)}; });
+    let ExRoleRelease = [...new Set(jData.proto.trainerExRole.filter(ti => ti.scheduleId === scheduleId).map(ti => { return {"trainerId" : ti.trainerId, "roleId" : ti.role, "role" : jData.locale.common.role_names[ti.role] }; }))].map(exRole => { return {"trainerId" : exRole.trainerId, "type" : "exRole", "roleId" : exRole.roleId, "text" : jData.locale.schedule.ex_role_release.replace("{{role}}", exRole.role)}; });
 
-    let changes = trainerRelease.concat(trainerExRelease, trainerExMusicRelease, ExRoleRelease, panelChanges).sort((a, b) => (getTrainerName(a.trainerId)).localeCompare(getTrainerName(b.trainerId)));
-
-    let lastTID = "";
+    let changes = trainerRelease.concat(trainerExRelease, trainerExMusicRelease, ExRoleRelease, panelChanges)
+        .filter(change => change)
+        .sort((a, b) => (getTrainerName(a.trainerId)).localeCompare(getTrainerName(b.trainerId)));
 
     if(changes.length === 0){
         return;
     }
 
-    printDiv.innerHTML += "<ul>";
-
-    for(let index in changes) {
-        if(lastTID !== changes[index].trainerId) {
-            if(lastTID !== "") {
-                printDiv.innerHTML += "<br />";
-            }
-
-            lastTID = changes[index].trainerId;
-
-        }
-
-        printDiv.innerHTML += `<li><b>${getPairPrettyPrintWithUrl(changes[index].trainerId)} : </b> ${changes[index].text}</li>`;
+    // One card per sync pair, shared by all the schedules of the day
+    let cards = printDiv.querySelector(".pairChanges");
+    if(!cards) {
+        cards = document.createElement("div");
+        cards.className = "pairChanges";
+        printDiv.appendChild(cards);
     }
 
-    printDiv.innerHTML += "</ul>";
+    for(const change of changes) {
+        const { trainerId } = change;
+        let card = cards.querySelector(`[data-trainer-id="${trainerId}"]`);
+        if(!card) {
+            card = document.createElement("div");
+            card.className = "pairChange";
+            card.dataset.trainerId = trainerId;
+            card.innerHTML = `${getPairIconHtml(trainerId)}<ul></ul>`
+                + `<a class="pairName" href="./duo.html?pair=${trainerId}"><b>${escapeAttribute(getPairName(trainerId))}</b></a>`;
+            cards.appendChild(card);
+        }
+
+        const li = document.createElement("li");
+        li.innerHTML = getPairChangeIconHtml(change);
+
+        const list = card.querySelector("ul");
+        if(![...list.children].some(other => other.innerHTML === li.innerHTML))
+            list.appendChild(li);
+    }
 
     charaQty++;
 }
@@ -1127,23 +1246,17 @@ function printLoginBonus(loginBonus, printDiv) {
 
     if(rewards.length === 0) return;
 
-    printDiv.innerHTML += `<br><br><b>${jData.locale.schedule.login_bonus_rewards}</b>`;
-    for (const lbr1 of rewards) {
-        printDiv.innerHTML += `<br><b>${lbr1.day}.</b>`;
-        let sets = findBy(jData.proto.itemSet, "itemSetId", lbr1.itemSetId);
-        let i = 1;
-        while (sets[`item${i}`] && sets[`item${i}`] !== "0") {
-            printDiv.innerHTML += ` ${getItemName(sets[`item${i}`])} x${sets[`item${i}Quantity`]}`;
-            i++;
-        }
-    }
+    const gifts = rewards.map(lbr => ({ step: lbr.day, itemSetId: lbr.itemSetId }));
+    printDiv.innerHTML += getGiftListHtml(jData.locale.schedule.login_bonus_rewards, gifts);
 
     loginBonusQty++;
 }
 
 function printCalendars(startDates) {
 
+    // At midnight, so that the comparison with endDate never depends on the hour
     let date = getMonday(startDates[0]);
+    date.setHours(0, 0, 0, 0);
     let endDate = startDates[startDates.length-1];
     let lastPrintMonth = -1;
     let calendarDiv = document.getElementById("calendar");
@@ -1479,6 +1592,7 @@ async function init() {
 
     versionSelect = document.getElementById("versionSelect");
     scheduleDiv = document.getElementById("scheduleDiv");
+    initIconTooltip();
     toolsDiv = document.getElementById('adminTools');
 
     await buildHeader();
