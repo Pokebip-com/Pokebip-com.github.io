@@ -346,9 +346,10 @@ function loadData() {
     for (const p of proto("TrainerBuildUpParameter"))
         if (p.trainerBuildupConfigId === 6) d.has6exConfig.add(String(p.trainerId));
 
-    // Passive skills that terastallize the Pokémon on entry (PassiveSkillElement u4 1090, u5 9902)
+    // Passive skills that terastallize the Pokémon on entry (PassiveSkillElement type 1090, param 9902).
+    // u4 and u5 are the former names of elementType and param1
     const teraOnEntry = new Set(proto("PassiveSkillElement")
-        .filter(pse => pse.u4 === 1090 && pse.u5 === 9902).map(pse => String(pse.passiveId)));
+        .filter(pse => (pse.elementType ?? pse.u4) === 1090 && (pse.param1 ?? pse.u5) === 9902).map(pse => String(pse.passiveId)));
     const passivesByMonster = firstBy(d.trainer, "monsterId");
     for (const mv of proto("MonsterVariation")) {
         if (mv.form !== 7 || !mv.actorId || d.teraMons.has(String(mv.monsterId))) continue;

@@ -192,7 +192,9 @@ function fetchNPCs() {
 
 function fetchBossRound(round = state.roundNum) {
     const boss = gvgData.boss.find(b => b.gvgBossId.toString() === state.bossId);
-    const roundId = (round <= boss.gvgBossRoundIds.length ? boss.gvgBossRoundIds[round - 1] : boss.gvgBossRoundRepeatedId);
+    // gvgBossRoundRepeatedId: a list, or a single id in older data. Beyond the last round, the last one repeats
+    const roundIds = boss.gvgBossRoundIds.concat(boss.gvgBossRoundRepeatedId);
+    const roundId = roundIds[round - 1] ?? roundIds[roundIds.length - 1];
 
     state.cycleId = roundId;
     state.roundNum = round;

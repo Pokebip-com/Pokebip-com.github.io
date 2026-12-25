@@ -1,10 +1,10 @@
 {"entries": [
-{ "timeLimitScoutId": "event_2060_0W_2_BSearch_SelectionRarity5_04", "u2": 0, "u3": 604800, "u4": "0", "u5": 1 },
-{ "timeLimitScoutId": "event_2060_0W_BSearch_SelectionRarity5_03", "u2": 0, "u3": 172800, "u4": "0", "u5": 1 },
-{ "timeLimitScoutId": "event_3070_1W_FesPickup_01", "u2": 0, "u3": 259200, "u4": "0", "u5": 1 },
-{ "timeLimitScoutId": "event_6070_1W_PokeFes_01", "u2": 1, "u3": 259200, "u4": "1030420800721010", "u5": 1 },
-{ "timeLimitScoutId": "event_8070_0W_select_master_pack_01", "u2": 2, "u3": 864000, "u4": "270700040", "u5": 0 },
-{ "timeLimitScoutId": "event_8070_0W_select_master_pack_02", "u2": 2, "u3": 864000, "u4": "270700040", "u5": 0 },
-{ "timeLimitScoutId": "event_8070_0W_select_master_pack_03", "u2": 2, "u3": 864000, "u4": "270700040", "u5": 0 },
-{ "timeLimitScoutId": "event_8120_0W_BSearch_CB", "u2": 1, "u3": 259200, "u4": "1030420800721010", "u5": 1 }
+{ "timeLimitScoutId": "event_2060_0W_2_BSearch_SelectionRarity5_04", "u2": 0, "durationSeconds": 604800, "u4": "0", "u5": 1 },
+{ "timeLimitScoutId": "event_2060_0W_BSearch_SelectionRarity5_03", "u2": 0, "durationSeconds": 172800, "u4": "0", "u5": 1 },
+{ "timeLimitScoutId": "event_3070_1W_FesPickup_01", "u2": 0, "durationSeconds": 259200, "u4": "0", "u5": 1 },
+{ "timeLimitScoutId": "event_6070_1W_PokeFes_01", "u2": 1, "durationSeconds": 259200, "u4": "1030420800721010", "u5": 1 },
+{ "timeLimitScoutId": "event_8070_0W_select_master_pack_01", "u2": 2, "durationSeconds": 864000, "u4": "270700040", "u5": 0 },
+{ "timeLimitScoutId": "event_8070_0W_select_master_pack_02", "u2": 2, "durationSeconds": 864000, "u4": "270700040", "u5": 0 },
+{ "timeLimitScoutId": "event_8070_0W_select_master_pack_03", "u2": 2, "durationSeconds": 864000, "u4": "270700040", "u5": 0 },
+{ "timeLimitScoutId": "event_8120_0W_BSearch_CB", "u2": 1, "durationSeconds": 259200, "u4": "1030420800721010", "u5": 1 }
 ]}

@@ -456,7 +456,10 @@ printBoss = (bossId, bossListDiv) => {
     cyclesDiv.setAttribute("listSpan", "true");
     let i = 1;
 
-    [...boss.gvgBossRoundIds, boss.gvgBossRoundRepeatedId].forEach(roundId => {
+    // gvgBossRoundRepeatedId: a list, or a single id in older data
+    const roundIds = boss.gvgBossRoundIds.concat(boss.gvgBossRoundRepeatedId);
+
+    roundIds.forEach(roundId => {
         let span = document.createElement("span");
         let a = document.createElement("a");
         a.innerText = `Cycle ${i++} - Round ID: ${roundId}`;
@@ -477,9 +480,9 @@ printBoss = (bossId, bossListDiv) => {
 
     div.appendChild(cyclesDiv);
 
-    for(let i = 0; i < boss.gvgBossRoundIds.length + 1; i++) {
-        if(i === boss.gvgBossRoundIds.length) {
-            div.appendChild(printRound(boss.gvgBossRoundRepeatedId, boss.repeatedRoundBattleChampionThemeIds, (i+1)));
+    for(let i = 0; i < roundIds.length; i++) {
+        if(i >= boss.gvgBossRoundIds.length) {
+            div.appendChild(printRound(roundIds[i], boss.repeatedRoundBattleChampionThemeIds, (i+1)));
         } else {
             div.appendChild(printRound(boss.gvgBossRoundIds[i], [boss.roundsBattleChampionThemeIds[i]], (i+1)));
         }

@@ -1,6 +1,6 @@
 {"entries": [
-{ "gymBoardTextCategoryId": 1, "textKey": "common_widget/filter_117", "u3": 1, "scheduleId": "FOREVER" },
-{ "gymBoardTextCategoryId": 2, "textKey": "common_widget/filter_118", "u3": 2, "scheduleId": "FOREVER" },
-{ "gymBoardTextCategoryId": 3, "textKey": "common_widget/filter_120", "u3": 3, "scheduleId": "FOREVER" },
-{ "gymBoardTextCategoryId": 5, "textKey": "common_widget/filter_126", "u3": 5, "scheduleId": "FOREVER" }
+{ "gymBoardTextCategoryId": 1, "textKey": "common_widget/filter_117", "sortOrder": 1, "scheduleId": "FOREVER" },
+{ "gymBoardTextCategoryId": 2, "textKey": "common_widget/filter_118", "sortOrder": 2, "scheduleId": "FOREVER" },
+{ "gymBoardTextCategoryId": 3, "textKey": "common_widget/filter_120", "sortOrder": 3, "scheduleId": "FOREVER" },
+{ "gymBoardTextCategoryId": 5, "textKey": "common_widget/filter_126", "sortOrder": 5, "scheduleId": "FOREVER" }
 ]}
