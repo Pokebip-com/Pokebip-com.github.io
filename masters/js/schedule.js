@@ -768,7 +768,7 @@ function printScouts(schedule, printDiv) {
 
         printEndDate(schedule.endDate, printDiv);
 
-        let sPickups = filterBy(jData.proto.scoutPickup, "scoutId", schedScout.scoutId);
+        let sPickups = filterBy(jData.proto.scoutPickup, "scoutId", schedScout.scoutId).sort((a, b) => b.priority - a.priority);
 
         if (sPickups.length > 0) {
             printDiv.innerHTML += `<br /><br /><b>${jData.locale.schedule.featured_sync_pairs}</b>\n`;
