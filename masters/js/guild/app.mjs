@@ -9,6 +9,7 @@ import { t, h, button, select, field, normalize, localGet, localSet, run, copy, 
 import { createGvgTabs } from "./gvg-tabs.mjs";
 import { createLibraryTab } from "./library-tab.mjs";
 import { createResourcesTab } from "./resources-tab.mjs";
+import { countSelected, filterPanel, matchesFilters, standardRole, SORTS } from "./filters.mjs";
 import { gameText, levelText } from "./game-text.mjs";
 import {
     newPair, decodePair, encodePair, importTracker, exportTracker, toTrackerKeys,
@@ -46,8 +47,8 @@ const view = {
     tab: "collection",
     details: false, // un clic sur un duo ouvre sa fiche au lieu de le modifier
     collectionUid: null,
-    collection: { text: "", type: "", role: "", show: "all" },
-    search: { ids: [], mode: "all", minMove: 1, minLevel: 0, ex: false, role: false },
+    collection: { text: "", show: "all", sort: "newest", selected: {}, open: false },
+    search: { ids: [], mode: "all", minMove: 1, minLevel: 0, ex: false, role: false, selected: {}, open: false },
 };
 
 /* ---------- Données du jeu ---------- */
@@ -57,7 +58,7 @@ function buildPairs() {
     const { trainerName, trainerVerboseName, monsterName, monsterForm } = jData.lsd;
     allPairs = jData.slim.guildPairs.map(row => {
         const [id, icon, type, role, exRole, awakening, rarity, exDate, exRoleDate, weakness, release,
-            nameId, altNameId, monsterId, formId] = row;
+            nameId, altNameId, monsterId, formId, region, origin] = row;
         const trainer = (trainerVerboseName[id.split("-")[0]] || trainerName[altNameId] || trainerName[nameId]
             || jData.locale.common.base_trainer_name).replace(/\s+/g, " ");
         const monster = (monsterName[monsterId] || "") + (formId && monsterForm[formId] ? ` ${monsterForm[formId]}` : "")
@@ -65,7 +66,7 @@ function buildPairs() {
         // un duo à venir est montré tel qu'il sera le jour de sa sortie
         const available = date => date >= 0 && date <= Math.max(now, release);
         return {
-            id, type, role, rarity, weakness, release,
+            id, type, role, rarity, weakness, release, region, origin,
             upcoming: release > now,
             exRole: available(exRoleDate) ? exRole : -1,
             hasEx: available(exDate),
@@ -351,10 +352,6 @@ function renderGuild(keepScroll = false) {
 
 /* ---------- Collection ---------- */
 
-const typeOptions = () => [["", t("all_types")], ...TYPE_ICONS.map((_, type) => [type, jData.lsd.motifTypeName[type]]).slice(1)];
-const roleOptions = () => [["", t("all_roles")], ...["1", "2", "3", "4", "5", "6"].map(role => [role, jData.locale.common.role_name_standard[role]])];
-const standardRole = role => role === 0 ? 1 : role; // attaquant physique ou spécial
-
 const canEditCollection = uid => uid === user.uid || can("sheets");
 
 function collectionTab() {
@@ -377,10 +374,10 @@ function collectionTab() {
                 type: "search", placeholder: t("filter_text"), "aria-label": t("filter_text"), value: filters.text,
                 oninput: event => setFilter("text")(event.target.value),
             }),
-            select(typeOptions(), filters.type, setFilter("type"), { "aria-label": t("all_types") }),
-            select(roleOptions(), filters.role, setFilter("role"), { "aria-label": t("all_roles") }),
             select([["all", t("show_all")], ["owned", t("show_owned")], ["missing", t("show_missing")]], filters.show, setFilter("show"),
-                { "aria-label": t("show_all") })),
+                { "aria-label": t("show_all") }),
+            select(Object.keys(SORTS).map(id => [id, t(`sort_${id}`)]), filters.sort, setFilter("sort"), { "aria-label": t("sort") })),
+        filterPanel(filters.selected, () => updateCollectionCards(true), { open: filters.open, ontoggle: open => { filters.open = open; } }),
         h("label", { class: "g-check" }, h("input", {
             type: "checkbox", checked: view.details || !editable, disabled: !editable,
             onchange: event => { view.details = event.target.checked; },
@@ -549,15 +546,16 @@ function updateCollectionCards(rebuild = false) {
     const grid = document.getElementById("collectionGrid");
     if (!grid) return;
     const owned = currentPairs();
-    const { text, type, role, show: shown } = view.collection;
+    const { text, show: shown, sort, selected } = view.collection;
     const words = normalize(text).split(/\s+/).filter(Boolean);
 
     // Un duo modifié reste affiché jusqu'au prochain changement de filtre
     if (rebuild) {
-        const pairs = allPairs.filter(pair => words.every(word => pair.searchText.includes(word))
-            && (!type || pair.type === Number(type))
-            && (!role || standardRole(pair.role) === Number(role) || standardRole(pair.exRole) === Number(role))
-            && (shown === "all" || (pair.id in owned) === (shown === "owned")));
+        const pairs = allPairs.map(pair => ({ pair, state: pair.id in owned ? decodePair(owned[pair.id]) : null }))
+            .filter(({ pair, state }) => words.every(word => pair.searchText.includes(word))
+                && (shown === "all" || Boolean(state) === (shown === "owned"))
+                && matchesFilters(selected, pair, state))
+            .sort(SORTS[sort]).map(({ pair }) => pair);
         grid.replaceChildren(...(pairs.length ? pairs.map(pairTile) : [h("p", { class: "g-lead" }, t("no_result"))]));
     } else {
         for (const card of grid.querySelectorAll(".g-card")) {
@@ -729,6 +727,9 @@ function searchTab() {
                     search.minLevel, value => update({ minLevel: Number(value) }))),
                 h("label", { class: "g-check" }, h("input", { type: "checkbox", checked: search.ex, onchange: e => update({ ex: e.target.checked }) }), t("need_ex")),
                 h("label", { class: "g-check" }, h("input", { type: "checkbox", checked: search.role, onchange: e => update({ role: e.target.checked }) }), t("need_role")))),
+        filterPanel(search.selected, renderSearchResults, {
+            open: search.open, ontoggle: open => { search.open = open; }, sections: ["pair", "origin"],
+        }),
         h("div", { id: "searchResults", "aria-live": "polite" }));
 }
 
@@ -737,18 +738,21 @@ function renderSearchResults() {
     if (!container) return;
     const search = view.search;
     const pairs = search.ids.map(id => pairById.get(id));
-    if (pairs.length === 0) return container.replaceChildren();
+    const filtered = countSelected(search.selected) > 0;
+    if (pairs.length === 0 && !filtered) return container.replaceChildren();
 
     // Un niveau inconnu (0) n'écarte pas le membre : le Tracker ne donne pas cette information
-    const matches = state => state && state.move >= search.minMove
+    const matches = (state, pair) => state && matchesFilters(search.selected, pair, state) && state.move >= search.minMove
         && (state.level === 0 || state.level >= search.minLevel)
         && (!search.ex || state.star === 6) && (!search.role || state.role);
     const score = state => state.move * 1000 + (state.star === 6 ? 500 : 0) + (state.role ? 300 : 0) + state.grid * 20 + state.level;
 
+    if (pairs.length === 0) return container.replaceChildren(...filteredResults(matches, score));
+
     const rows = sortedMembers().map(uid => {
         const owned = collections.get(uid)?.pairs || {};
         const states = pairs.map(pair => owned[pair.id] === undefined ? null : decodePair(owned[pair.id]));
-        const ok = states.map(matches);
+        const ok = states.map((state, i) => matches(state, pairs[i]));
         return { uid, states, ok, count: ok.filter(Boolean).length, score: states.reduce((sum, state, i) => sum + (ok[i] ? score(state) : 0), 0) };
     }).filter(row => search.mode === "all" ? row.count === pairs.length : row.count > 0)
         .sort((a, b) => b.count - a.count || b.score - a.score);
@@ -773,10 +777,41 @@ function renderSearchResults() {
         unknownLevel ? h("p", { class: "g-note" }, t("search_level_note")) : "");
 }
 
-function showCollection(uid) {
+/* Recherche par filtres, sans duo précis : les duos de chaque membre qui conviennent, les plus investis d'abord */
+const MAX_FOUND = 12;
+function filteredResults(matches, score) {
+    const rows = sortedMembers().map(uid => {
+        const owned = collections.get(uid)?.pairs || {};
+        const found = allPairs.filter(pair => owned[pair.id] !== undefined).map(pair => ({ pair, state: decodePair(owned[pair.id]) }))
+            .filter(({ pair, state }) => matches(state, pair)).sort((a, b) => score(b.state) - score(a.state));
+        return { uid, found };
+    }).filter(row => row.found.length > 0).sort((a, b) => b.found.length - a.found.length);
+
+    const gvgReady = gvgTabs.ready(), canPlace = gvgReady && can("plan");
+    const unknownLevel = view.search.minLevel > 0 && rows.some(row => row.found.some(({ state }) => state.level === 0));
+    return [
+        h("p", { class: "g-count" }, rows.length ? t("search_count", { count: rows.length, total: members.size }) : t("search_none")),
+        ...rows.map(({ uid, found }) => h("section", { class: "g-panel g-found" },
+            h("h3", {},
+                h("button", { type: "button", class: "g-member-link", title: t("see_collection"), onclick: () => showCollection(uid, view.search.selected) }, memberName(uid)),
+                ` (${found.length})`),
+            gvgReady && h("p", { class: "g-note" }, `${t("tickets_left_short")} : ${gvgTabs.remaining(uid)} · ${gvgTabs.availText(uid)}`),
+            h("ul", { class: "g-found-pairs" }, found.slice(0, MAX_FOUND).map(({ pair, state }) => h("li", { title: pair.name },
+                pairIcon(pair), h("span", {}, pair.trainer), badges(state),
+                view.search.minLevel > 0 && state.level === 0 && h("small", {}, t("level_short", { level: "?" }))))),
+            found.length > MAX_FOUND && h("p", { class: "g-note" }, t("search_more", { count: found.length - MAX_FOUND })),
+            canPlace && button(t("place"), () => gvgTabs.openPlace(uid)))),
+        unknownLevel ? h("p", { class: "g-note" }, t("search_level_note")) : "",
+    ];
+}
+
+/* selected : filtres à reprendre dans la collection */
+function showCollection(uid, selected = {}) {
     view.collectionUid = uid;
     view.tab = "collection";
-    view.collection.show = "owned";
+    Object.assign(view.collection, { text: "", show: "owned",
+        selected: Object.fromEntries(Object.entries(selected).map(([id, values]) => [id, new Set(values)])),
+    });
     renderGuild();
 }
 
@@ -894,7 +929,7 @@ async function loadGameData() {
     jsonCache.preloadSlim("guild/pairs", "guildPairs", true);
     jsonCache.preloadSlim("guild/gvg", "guildGvg");
     jsonCache.preloadSlim("guild/resources", "guildResources");
-    ["champion_battle_rule", "champion_battle_theme", "monster_form", "monster_name", "motif_type_name", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
+    ["champion_battle_rule", "champion_battle_theme", "monster_form", "monster_name", "motif_type_name", "team_skill_tag", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
     await buildHeader();
     buildPairs();
     gvgTabs = createGvgTabs(tabContext);

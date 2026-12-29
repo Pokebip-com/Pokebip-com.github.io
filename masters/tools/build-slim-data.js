@@ -271,7 +271,8 @@ writeJson(path.join(OUT_DIR, "item-names.json"), {
 //    One row per sync pair, without the eggs and the other forms of the player's Alcremie:
 //    [trainerId, icon, type, role, EX role (-1: none), superawakening (0/1), lowest rarity,
 //     6★ EX date (-1: none), EX role date (-1: none), weakness, release date,
-//     trainer name id, alternative trainer name id, Pokémon name id, Pokémon form id]
+//     trainer name id, alternative trainer name id, Pokémon name id, Pokémon form id,
+//     region (last two digits of its team skill tag), origin (how to get the pair, see originOf)]
 //    Dates are timestamps in seconds, 0 when the content has always been available.
 const EGG_SCOUT_METHOD = 3;
 const ALCREMIE_OTHER_FORMS = ["18000020871", "18000020881", "18000020891", "18000020901", "18000020911", "18000020921"];
@@ -283,6 +284,44 @@ const exRoles = indexBy("TrainerExRole", "trainerId"), superawakenings = indexBy
 const startDate = scheduleId => {
     if (!scheduleId || scheduleId.startsWith("NEVER")) return -1;
     return parseInt(schedules.get(scheduleId)?.startDate) || 0;
+};
+
+const REGION_TAG = 20020000;
+const skillRegions = new Map(); // a team skill has several rows, one of them holds its tag
+for (const { teamSkillId, teamSkillPropValue } of readEntries("TeamSkill")) {
+    const region = teamSkillPropValue - REGION_TAG;
+    if (region > 0 && region < 100) skillRegions.set(String(teamSkillId), region);
+}
+const regionOf = trainer => [1, 2, 3, 4, 5].map(i => skillRegions.get(String(trainer[`teamSkill${i}Id`]))).find(Boolean) || 0;
+
+// Origin of a sync pair. Scouts: field exclusivity, and first passive skill for the master pairs.
+// Other pairs: what they are exchanged for, or the table that gives them; "event" when nothing else fits.
+const itemSets = indexBy("ItemSet", "itemSetId");
+const CURRENCIES = { 1360001: "lodge", 750000000598: "training", 450000000052: "bp", 450000000053: "bp" };
+const exchangeOrigins = new Map();
+for (const exchange of readEntries("ItemExchange")) {
+    const origin = CURRENCIES[itemSets.get(String(exchange.itemSetId))?.item1];
+    if (origin) exchangeOrigins.set(String(exchange.itemId), origin);
+}
+for (const reward of readEntries("BattlePointMonthlyChallengeRewardSet")) {
+    const item = itemSets.get(String(reward.itemSetId))?.item1;
+    if (item && !exchangeOrigins.has(String(item))) exchangeOrigins.set(String(item), "bp");
+}
+const legendaryPairs = new Set(readEntries("MonsterEnhancement").map(row => String(row.trainerId)));
+const storyPairs = new Set(readEntries("PotentialItem").map(row => String(row.trainerId)));
+["10137000000", "10118510000"].forEach(id => storyPairs.delete(id)); // Professor Oak, Lillie (Anniversary 2024): events
+const SCOUTS = { 1: "general", 3: "season", 4: "costume", 5: "variety", 6: "mix" };
+const originOf = trainer => {
+    const id = trainer.trainerId, passive = String(trainer.passive1Id);
+    if (trainer.scoutMethod === 4) return "gym";
+    if (trainer.scoutMethod === 5) return "academy";
+    if (trainer.scoutMethod === 1) {
+        if (SCOUTS[trainer.exclusivity]) return SCOUTS[trainer.exclusivity];
+        if (String(trainer.exclusivity) === "7") return passive.startsWith("2804") ? "exmaster" : "ex";
+        return trainer.role === 6 ? "arc" : /^280[12]/.test(passive) ? "master" : "poke";
+    }
+    if (legendaryPairs.has(id)) return "legendary";
+    return exchangeOrigins.get(id) || (storyPairs.has(id) ? "story" : "event");
 };
 
 const guildPairs = [];
@@ -302,6 +341,7 @@ for (const trainer of readEntries("Trainer")) {
         superawakenings.has(trainer.trainerId) ? 1 : 0, trainer.rarity,
         startDate(trainer.exScheduleId), exRole ? startDate(exRole.scheduleId) : -1, trainer.weakness, release,
         tb.trainerNameId, tb.altTrainerNameId, mb.monsterNameId, mb.formId || 0,
+        regionOf(trainer), originOf(trainer),
     ]);
     if (trainer.trainerId === GIVEN_TWICE) guildPairs.push([`${GIVEN_TWICE}-2`, ...guildPairs.at(-1).slice(1)]);
 }

@@ -533,7 +533,63 @@
     max-width: 120px;
 }
 
+/* Filtres de la collection */
+.g-filter-panel summary {
+    min-height: 28px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.g-filter-panel h3 {
+    margin-top: 14px;
+}
+
+.g-filter-panel fieldset {
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+}
+
+.g-filter-panel legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.g-choice-icon {
+    display: inline-grid;
+    place-items: center;
+    padding: 4px 6px;
+}
+
+.g-choice-icon[aria-pressed=true] {
+    background: #cfe3f7;
+    box-shadow: inset 0 0 0 2px var(--g-blue);
+}
+
+.g-choice-icon img {
+    width: auto;
+    height: 26px;
+}
+
 /* Recherche */
+.g-found-pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.g-found-pairs li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-align: center;
+}
+
 .g-chips {
     display: flex;
     flex-wrap: wrap;

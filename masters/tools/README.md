@@ -35,7 +35,7 @@ lancez le script à la main. Sinon le serveur local sert encore les anciens fich
 | `ability-panel-summary.json` | page duo | nombre de cases par duo et par planning (liste des « plateaux étendus ») |
 | `programme/<Proto>.json` | programme (`schedule.js`) | les fichiers proto de la page, champs utiles seulement |
 | `gems/<Proto>.json` | compteur de gemmes (`gems-count.js`) | idem |
-| `guild/pairs.json` | page « Mon Arène » (`js/guild/app.mjs`) | la liste des duos : icône, type, rôles, dates de sortie, identifiants des noms |
+| `guild/pairs.json` | page « Mon Arène » (`js/guild/app.mjs`) | la liste des duos : icône, type, rôles, dates de sortie, identifiants des noms, région et mode d'obtention (filtres) |
 | `guild/gvg.json` | page « Mon Arène » (`js/guild/gvg.mjs`) | les GvG : dates, tickets, boss, PV, faiblesses et malus de chaque circuit |
 | `guild/resources.json` | page « Mon Arène » (`js/guild/resources-tab.mjs`) | les objets de l'onglet Ressources, avec leur nom dans chaque langue |
 | `abbr/<lang>.json` | page duo (`sync-pairs.js`) | noms abrégés affichés sur les cases du plateau (voir plus bas) |

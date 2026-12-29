@@ -69,6 +69,17 @@ totaux qui oublient les circuits 16, 15+6 et 15+7, pseudos différents d'un ongl
 - Quitter l'Arène supprime aussi ses ressources.
 - **Pas d'import du fichier Excel** (décision du 29/12/2026) : les collections s'importent par le Sync Pairs Tracker.
 
+## Filtres des duos
+
+`masters/js/guild/filters.mjs`, utilisé par la collection et par la recherche.
+
+- « Ou » dans un groupe (Feu, Eau), « et » entre les groupes (Eau + Soutien).
+- Toutes les valeurs viennent des données du jeu, jamais du Tracker. La région (étiquette des compétences d'équipe) et le mode
+  d'obtention sont calculés par `build-slim-data.js` (`regionOf`, `originOf`).
+- Un duo modifié reste affiché jusqu'au prochain changement de filtre.
+- Recherche sans duo précis : les duos de chaque membre qui conviennent, 12 au plus. L'investissement s'y règle avec les minimums.
+- À faire (lot 2) : effets de combat (météo, terrains, zones, cercles, statuts, statistiques, baisses de résistance), puis thèmes de Dresseurs.
+
 ## Grille de la collection
 
 - Seulement les icônes des duos, avec capacités, rôle EX et niveau par-dessus (`pairTile` dans `app.mjs`, images dans `masters/data/custom/guild/`).
