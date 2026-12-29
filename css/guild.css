@@ -199,6 +199,7 @@
 
 .g-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
 }
 
@@ -259,56 +260,122 @@
 
 .g-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, 128px);
+    justify-content: center;
+    gap: 6px;
 }
 
 .g-grid > .g-lead {
     grid-column: 1 / -1;
 }
 
+/* Un duo : --u vaut 1 pixel de son icône de 128 pixels, pour que tout rétrécisse ensemble sur mobile */
 .g-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 4px;
-    border: 1px solid #c3cedb;
-    background: #eef1f5;
-    color: #222;
-    font: inherit;
-    font-size: 13px;
-    line-height: 1.25;
-    cursor: pointer;
+    --u: calc(100cqw / 128);
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 1;
     content-visibility: auto;
-    contain-intrinsic-size: auto 140px;
 }
 
-.g-card .g-icon {
+.g-tile, .g-tile-badge {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    /* pas de zoom, de sélection ni de menu pendant les appuis répétés ou longs */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.g-tile {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.g-tile img, .g-tile-badge img {
+    display: block;
+}
+
+.g-tile-icon {
+    width: 100%;
+    height: 100%;
     filter: grayscale(1);
-    opacity: .5;
+    opacity: .45;
 }
 
-.g-owned {
-    background: #fff;
-    border-color: var(--g-blue);
+.g-tile:hover .g-tile-icon {
+    opacity: .75;
 }
 
-.g-owned .g-icon {
+.g-owned .g-tile-icon, .g-owned .g-tile:hover .g-tile-icon {
     filter: none;
     opacity: 1;
 }
 
-.g-card:hover {
-    border-color: #e08a00;
+.g-tile-badge {
+    position: absolute;
 }
 
-.g-card-name {
-    overflow-wrap: anywhere;
+/* zone de clic plus grande que l'image */
+.g-tile-badge::after {
+    content: "";
+    position: absolute;
+    inset: calc(-4 * var(--u));
 }
 
-.g-card-name small {
-    display: block;
+.g-tile-level {
+    top: calc(8 * var(--u));
+    right: calc(7 * var(--u));
+}
+
+.g-tile-level img {
+    width: auto;
+    height: calc(20 * var(--u));
+}
+
+.g-tile-role {
+    top: calc(43 * var(--u));
+    left: calc(32 * var(--u));
+}
+
+.g-tile-role img {
+    width: calc(27 * var(--u));
+    height: auto;
+}
+
+.g-tile-move {
+    bottom: calc(4 * var(--u));
+    left: calc(3 * var(--u));
+    display: grid;
+    place-items: center;
+    width: calc(33 * var(--u));
+    height: calc(30 * var(--u));
+}
+
+.g-tile-move img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+}
+
+.g-tile-move img:last-child {
+    width: auto;
+    height: calc(17 * var(--u));
+}
+
+/* Rôle EX non débloqué et niveau inconnu : visibles au survol. Sur un écran tactile, il n'y a pas de survol : toujours visibles. */
+@media (hover: hover) {
+    .g-tile-hidden {
+        opacity: 0;
+    }
+
+    .g-card:hover .g-tile-hidden, .g-card:focus-within .g-tile-hidden {
+        opacity: 1;
+    }
 }
 
 .g-icon {
@@ -357,71 +424,11 @@
     color: #fff;
 }
 
-/* Saisie rapide */
-.g-quick-bar {
+.g-grid-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 16px;
-}
-
-.g-grid-quick {
-    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-}
-
-.g-grid-quick .g-card {
-    cursor: default;
-    contain-intrinsic-size: auto 230px;
-}
-
-.g-quick-icon, .g-quick-name {
-    border: 0;
-    padding: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-}
-
-.g-quick-name {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.g-quick-name small {
-    display: block;
-}
-
-.g-quick-name:hover {
-    text-decoration: underline;
-}
-
-.g-grid-quick .g-badges {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    width: 100%;
-}
-
-.g-quick {
-    min-height: 34px;
-    border: 1px solid #8aa4bf;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.g-quick:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-}
-
-/* pas de zoom, de sélection ni de menu pendant les appuis répétés ou longs */
-.g-grid-quick [data-kind], .g-grid-quick [data-kind] img {
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
 }
 
 /* Fenêtres */
@@ -683,6 +690,175 @@
     margin: 0;
 }
 
+/* GvG : tickets, plan et dispos */
+.g-gvg-status {
+    margin: 0 auto 8px 0;
+    font-weight: 600;
+}
+
+.g-panel h3 {
+    margin: 0 0 8px;
+}
+
+.g-big {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.g-attacks, .g-plan-members {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.g-attacks li, .g-plan-members li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 6px 0;
+    border-top: 1px solid #dfe8f2;
+}
+
+.g-attacks small, .g-plan-members small {
+    display: block;
+}
+
+.g-dialog .g-plan-members select {
+    width: auto;
+    min-height: 40px;
+    font: inherit;
+}
+
+.g-dialog select {
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid #8aa4bf;
+    border-radius: 4px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 16px;
+}
+
+.g-table .g-matrix thead th {
+    min-width: 72px;
+}
+
+.g-table .g-matrix td {
+    text-align: center;
+}
+
+.g-cell {
+    min-width: 44px;
+    min-height: 36px;
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.g-cell:hover {
+    background: #fff0e0;
+}
+
+#guildApp td.g-done, #guildApp .g-round.g-done {
+    background: #dff2e1;
+    color: #14401d;
+}
+
+.g-over {
+    color: #b3261e;
+    font-weight: 600;
+}
+
+.g-slot {
+    display: block;
+    white-space: nowrap;
+}
+
+.g-user-note {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.g-bosses {
+    margin-bottom: 12px;
+}
+
+.g-bosses small {
+    display: block;
+}
+
+#guildApp .g-bosses [aria-pressed=true] small {
+    color: inherit;
+}
+
+.g-boss-type {
+    vertical-align: middle;
+}
+
+.g-resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 8px;
+}
+
+.g-resources label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.g-table .g-resources-all thead th {
+    min-width: 52px;
+}
+
+.g-rounds, .g-library {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.g-round {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 10px 14px;
+}
+
+.g-round p {
+    margin: 2px 0;
+}
+
+.g-round-head small {
+    display: block;
+}
+
+.g-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.g-rule {
+    background: #ffe3dc;
+    color: #5c1a0e;
+    white-space: normal;
+}
+
+@media (max-width: 800px) {
+    .g-round {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 600px) {
     #contentDiv {
         padding: 10px;
@@ -694,12 +870,12 @@
     }
 
     .g-grid {
-        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(auto-fill, minmax(min(128px, 30%), 1fr));
+        gap: 4px;
     }
 
-    .g-grid-quick {
-        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    .g-card {
+        max-width: 128px;
     }
 
     .g-member-actions {

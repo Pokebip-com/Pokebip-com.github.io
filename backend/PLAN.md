@@ -7,8 +7,9 @@ Le dépôt est public : pas de pseudos de membres ni de secrets ici.
 
 1. Lire ce fichier, `backend/README.md`, `backend/firestore.rules` et `masters/js/guild/`.
 2. Vérifier les fichiers copiés avec `git diff` (header.js, build-slim-data.js et common.json ont été modifiés à partir de la version du 26/12/2026).
-3. **À faire en premier** : tester `firestore.rules` avec l'émulateur officiel, puis activer Discord, Cloudflare et Firebase.
-   Le code n'a été testé qu'avec des simulations de Firebase et de Discord.
+3. Règles testées avec l'émulateur officiel le 29/12/2026 (le lancer en anglais, il plante en français).
+   **À faire** : publier `backend/firestore.rules` dans la console Firebase (elles ont changé avec les étapes 2 à 4),
+   puis suivre « Vérifier avant d'inviter tout le monde » du README. Le code n'a pas encore été essayé avec le vrai Firebase.
 
 ## Décisions prises
 
@@ -20,7 +21,7 @@ Le dépôt est public : pas de pseudos de membres ni de secrets ici.
 
 ## Étape 1 (codée)
 
-Connexion, Arène, invitations, droits « membres » et « collections », collection avec saisie rapide,
+Connexion, Arène, invitations, droits, collection avec saisie rapide,
 import et export du Tracker, recherche de duos.
 
 | Fichier | Rôle |
@@ -42,30 +43,38 @@ Annoncée avant sa v3.0.0 : code réécrit, niveaux des duos, partage. Aujourd'h
 
 En attendant, un code avec des champs en plus est importé sans eux et la page prévient.
 
-## Étape 2 : tickets, plan, dispos (avant le GvG 6, prévu le 3 février 2027 dans le fichier actuel)
+## Étape 2 (codée) : tickets, plan, dispos
 
-Données du jeu déjà dans `masters/data/proto` : `GvG` (dates, tickets), `GvGBoss` (8 boss, circuits), `GvGBossRound`,
-`GvGRound` (points), `GvGEnemyOverwrite` (faiblesses), `EnemyOverwriteParameter` (PV), `BattleChampionTheme` (malus).
-En créer une copie allégée dans `data-slim/guild/`. `js/gvg-data.js` montre comment les relier.
-Le GvG 6 n'était pas encore dans les données fin décembre 2026.
+| Fichier | Rôle |
+|---|---|
+| `masters/js/guild/gvg.mjs` | calculs : tickets, totaux, malus d'un circuit (sans dépendance au navigateur) |
+| `masters/js/guild/gvg-tabs.mjs` | onglets Tickets, Plan et Dispos, et placement depuis la recherche |
+| `masters/js/guild/ui.mjs` | outils communs aux onglets (textes, fenêtres, champs) |
+| `masters/data-slim/guild/gvg.json` | données du jeu, générées par `build-slim-data.js` |
 
-- **Tickets** : 9 au départ, 3 par jour, 30 au maximum. Une attaque = boss, circuit, membre, nombre de tickets.
-  Attaquants et supports. Tickets restants par membre, totaux par boss et circuit, circuit terminé à cocher.
-- **Plan** : attaquants, supports et tickets prévus par boss et circuit, malus, PV centre et côtés. Écart avec le réel.
-- **Dispos** : 7 jours, 4 créneaux (8-12, 12-17, 17-20, 20-24), avec commentaire libre.
-- **Recherche** : afficher tickets restants et dispos, bouton pour placer un membre dans le plan.
-- Droits `plan` et `tickets` : déjà acceptés par les règles, à ajouter dans l'interface.
+- La page propose les GvG du jeu et le suivant. Tant que le jeu ne donne pas ses dates, une personne qui a le droit
+  « plan » saisit le premier jour. Boss, PV et malus apparaissent quand `masters/data/proto` est mis à jour.
+- Les boss sont enregistrés par numéro (1 à 8, ordre du jeu) : un plan écrit avant l'annonce des boss est à vérifier.
+- Au-delà du circuit 15, le circuit 15 se répète et ses trois malus alternent.
+- Tickets : jusqu'au GvG 5, 12 le premier jour (9 + 3) puis 3 par jour, soit 30. À partir du GvG 6, les 30 dès le premier jour.
+- Quitter l'Arène, ou en être exclu, supprime ses tickets et ses dispos.
 
 Erreurs du fichier actuel à ne pas reproduire : PV repris du GvG 4 (au GvG 5 ils étaient 25 % plus élevés dès le circuit 7),
 totaux qui oublient les circuits 16, 15+6 et 15+7, pseudos différents d'un onglet à l'autre.
 
-## Étape 3 : ressources et import du fichier Excel
+## Étape 3 (codée) : ressources
 
-- Ressources pour améliorer les duos : bonbons, médailles, roulés, épingles et objets d'échange. Titres de colonnes = images à identifier.
-- Import des duos : `3REX200` = capacités 3, 6★ EX, rôle EX, niveau 200. `T5` ou `10` = transcendance 5.
-  Case vide, `0` et `/` = non possédé. Un quart des cases ne suit pas ce format et quelques-unes sont devenues des dates.
-  Les noms abrégés des duos (« Red anniv », « Cynthia U 2 ») sont à relier aux `trainerId`, et à faire valider.
+- `masters/js/guild/resources-tab.mjs` : onglet Ressources. Chacun tape ses quantités ; le droit « collections » permet de saisir pour les autres.
+- `masters/data-slim/guild/resources.json` : les 29 objets, générés par `build-slim-data.js`.
+- Quitter l'Arène supprime aussi ses ressources.
+- **Pas d'import du fichier Excel** (décision du 29/12/2026) : les collections s'importent par le Sync Pairs Tracker.
 
-## Étape 4 : bibliothèque
+## Grille de la collection
 
-Vidéos et patterns, filtrables par type, circuit et malus. Droit `library`.
+- Seulement les icônes des duos, avec capacités, rôle EX et niveau par-dessus (`pairTile` dans `app.mjs`, images dans `masters/data/custom/guild/`).
+- Clic : ajoute, puis monte la valeur. Clic droit : la baisse. Appui long ou Suppr : retire le duo. L'énergie du plateau et les niveaux précis sont dans la fiche.
+- `masters/js/guild/game-text.mjs` ne contient que le tracé de quelques caractères : la police du jeu est commerciale et ne doit pas être ajoutée au dépôt.
+
+## Étape 4 (codée) : bibliothèque
+
+`masters/js/guild/library-tab.mjs`. Vidéos (liens https) et patterns, filtrables par type, circuit et malus. Droit `library`.

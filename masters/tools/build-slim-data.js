@@ -21,6 +21,10 @@
  *       What getItemName() needs to build the names that are not directly in the lsd files (see step 5).
  *   - guild/pairs.json
  *       The list of the sync pairs used by the guild page (see step 6).
+ *   - guild/gvg.json
+ *       The GvG used by the guild page: dates, tickets, bosses, HP and rules of each round (see step 7).
+ *   - guild/resources.json
+ *       The items of the resources tab of the guild page, with their names (see step 8).
  *   - abbr/<lang>.json
  *       Abbreviated names of the sync grid tiles, from masters/tools/abbr/<lang>.json (see build-abbr.js).
  *
@@ -303,6 +307,97 @@ const GUILD_DIR = path.join(OUT_DIR, "guild");
 fs.mkdirSync(GUILD_DIR, { recursive: true });
 writeJson(path.join(GUILD_DIR, "pairs.json"), { entries: guildPairs });
 console.log(`data-slim/guild: ${guildPairs.length} sync pairs.`);
+
+// 7. GvG of the guild page: guild/gvg.json
+//    - gvgs: { num, start, end, startTickets, dailyTickets, maxTickets, points: [per round], bosses: [boss] };
+//    - boss: { name: [trainer name id, alternative name id], type, rounds: [round], loop: [rules, ...] };
+//    - round: [rules, center HP, sides HP, center weakness, sides weakness].
+//    The last round is the repeated one: beyond it, the rules follow "loop", in turn.
+//    - rules: { rule id: [short name (champion_battle_theme), description (champion_battle_rule)] }.
+const bosses = indexBy("GvGBoss", "gvgBossId"), bossRounds = indexBy("GvGBossRound", "gvgBossRoundId");
+const enemyOverwrites = indexBy("GvGEnemyOverwrite", "gvgEnemyOverwriteId");
+const enemyParameters = indexBy("EnemyOverwriteParameter", "enemyOverwriteParameterId");
+const themes = indexBy("BattleChampionTheme", "battleChampionThemeId"), championRules = indexBy("BattleChampionRule", "battleChampionRuleId");
+const trainerBaseByActor = new Map();
+for (const tb of trainerBases.values()) if (!trainerBaseByActor.has(tb.actorId)) trainerBaseByActor.set(tb.actorId, tb);
+
+const themeRules = id => (themes.get(String(id))?.battleChampionRuleIds || []).filter(rule => rule !== 0);
+const gvgRules = {};
+const gvgs = readEntries("GvG").map(gvg => {
+    const schedule = schedules.get(gvg.battleScheduleId);
+    const points = readEntries("GvGRound").filter(round => String(round.gvgEventId) === String(gvg.gvgEventId))
+        .sort((a, b) => a.roundNum - b.roundNum).map(round => round.pointsAwarded);
+    return {
+        num: gvg.gvgNum, start: parseInt(schedule.startDate), end: parseInt(schedule.endDate),
+        startTickets: gvg.startTicketCount, dailyTickets: gvg.dailyGiftedTickets, maxTickets: gvg.maxTickets,
+        points,
+        bosses: gvg.gvgBossIds.map(bossId => {
+            const boss = bosses.get(String(bossId)), tb = trainerBaseByActor.get(boss.actorId) || {};
+            const loop = boss.repeatedRoundBattleChampionThemeIds.map(themeRules);
+            // gvgBossRoundRepeatedId: a list, or a single id in older data
+            const rounds = boss.gvgBossRoundIds.concat(boss.gvgBossRoundRepeatedId).map((roundId, i) => {
+                const [center, side] = bossRounds.get(String(roundId)).gvgEnemyOverwriteIds.map(id => enemyOverwrites.get(String(id)));
+                const hp = enemy => enemyParameters.get(String(enemy.enemyOverwriteParameterId)).hp;
+                const rules = i < boss.gvgBossRoundIds.length ? themeRules(boss.roundsBattleChampionThemeIds[i]) : loop[0];
+                return [rules, hp(center), hp(side), center.weakness, side.weakness];
+            });
+            rounds.concat(loop.map(rules => [rules])).forEach(([rules]) => rules.forEach(rule => { gvgRules[rule] = null; }));
+            return { name: [tb.trainerNameId, tb.altTrainerNameId], type: parseInt(boss.type), rounds, loop };
+        }),
+    };
+});
+for (const rule of Object.keys(gvgRules)) {
+    // The theme made of this single rule gives its short name (the most recent one)
+    const theme = [...themes.values()].findLast(row => {
+        const ids = row.battleChampionRuleIds.filter(id => id !== 0);
+        return ids.length === 1 && String(ids[0]) === rule;
+    });
+    gvgRules[rule] = [theme?.championBattleThemeName || "", championRules.get(rule).championBattleRuleName];
+}
+writeJson(path.join(GUILD_DIR, "gvg.json"), { gvgs, rules: gvgRules });
+console.log(`data-slim/guild: ${gvgs.length} GvG.`);
+
+// 8. Resources of the guild page: guild/resources.json, [{ id, image, name: { lang: name } }]
+//    The page shows them in this order.
+//    Each item: [item id, image, lsd file of the name, id of the name].
+const OTHER = "other_item_name", FEATHER = "skill_deck_item_skill_feather_item_name";
+const candy = (item, image, nameId) => [item, image, "move_levelup_item_name", nameId];
+const roleItems = (color, candyItem) => [ // candy, candy coin, role cake, role cake coin
+    candyItem,
+    [`58000000000${color}`, `i058_000${{ 1: 2, 2: 3, 3: 0, 4: 4, 5: 5 }[color]}_00`, OTHER, `58000000000${color}`],
+    [`59000000000${color}`, `i059_000${color}_00`, "exrole_release_item_name", `59000000000${color}`],
+    [`60000000000${color}`, `i060_000${color}_00`, OTHER, `60000000000${color}`],
+];
+const RESOURCES = [
+    ["930000101000", "i093_001_01", FEATHER, "930000101000"],
+    ["930000102000", "i093_001_07", FEATHER, "930000102000"],
+    ["940000000001", "i094_001_01", "skill_deck_item_unchanged_pin_item_name", "940000000001"],
+    ["19280100001", "i192_0010_00", OTHER, "19280100001"],
+    ["18000000000000", "i180_00001_00", OTHER, "18000000000000"],
+    candy("570000000002", "i057_0001_02", "3"),
+    ["580000000000", "i058_0001_00", OTHER, "580000000000"],
+    ...roleItems(1, candy("570000000005", "i057_0002_02", "6")),
+    ...roleItems(2, candy("570000000008", "i057_0003_02", "9")),
+    ...roleItems(3, candy("570000000011", "i057_0004_02", "12")),
+    ...roleItems(4, candy("570000000045", "i057_0006_02", "45")),
+    ...roleItems(5, candy("570000000055", "i057_0007_02", "55")),
+    ["450000000064", "i045_0014_00", OTHER, "450000000064"],
+    ["450000000063", "i045_0013_00", OTHER, "450000000063"],
+];
+const itemNameFiles = {};
+const itemName = (file, lang, id) => {
+    const lsdFile = path.join(MASTERS_DIR, "data", "lsd", `${file}_${lang}.json`);
+    itemNameFiles[lsdFile] ??= JSON.parse(fs.readFileSync(lsdFile, "utf8"));
+    const name = itemNameFiles[lsdFile][id];
+    if (!name) throw new Error(`Resource name not found: ${file}_${lang}, ${id}`);
+    return name.replace(/\s+/g, " ");
+};
+writeJson(path.join(GUILD_DIR, "resources.json"), {
+    entries: RESOURCES.map(([id, image, file, nameId]) => ({
+        id, image,
+        name: Object.fromEntries(["de", "en", "es", "fr", "it", "ja", "ko", "zh-TW"].map(lang => [lang, itemName(file, lang, nameId)])),
+    })),
+});
 
 console.log(`data-slim: ${written} file(s) written, ${unchanged} unchanged, ${removed} removed ` +
     `(${Object.keys(digits).length} digit ids, ${panelsByTrainer.size} sync pairs).`);

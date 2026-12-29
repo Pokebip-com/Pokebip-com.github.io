@@ -58,12 +58,15 @@ Avec deux comptes Discord (le vôtre et celui d'un ami) :
 - [ ] l'autre compte voit votre collection sans pouvoir la modifier ;
 - [ ] avec le droit « Modifier les collections des autres », il le peut ;
 - [ ] une fois retiré de l'Arène, il n'y a plus accès, et l'ancien lien est refusé ;
+- [ ] une attaque ajoutée par un compte apparaît dans l'onglet Tickets de l'autre ;
+- [ ] sans le droit « Modifier le plan », le plan est en lecture seule ;
 - [ ] un code exporté s'importe dans le Sync Pairs Tracker. **Exportez d'abord votre collection du Tracker en sauvegarde.**
 
 En cas d'échec de connexion, la raison est dans les **Logs** du Worker.
 
 ## Entretien
 
-- Nouveaux duos : `data-slim/guild/pairs.json` est régénéré avec le reste de `data-slim`, rien à faire.
+- Règles : si `backend/firestore.rules` change, publiez-le à nouveau dans la console Firebase, **avant** de mettre le site en ligne.
+- Nouveaux duos : `data-slim/guild/` est régénéré avec le reste de `data-slim`, rien à faire.
 - Tracker : la page lit la liste à jour sur son site. `node masters/tools/build-tracker-keys.js` met à jour la copie de secours.
 - Le SDK Firebase est chargé depuis Google, version fixée dans `masters/js/guild/store.mjs` (`SDK`).

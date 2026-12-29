@@ -1,8 +1,15 @@
 /*
  * Page « Mon Arène » : connexion, membres et droits, collection de duos, recherche.
+ * Les autres onglets sont dans gvg-tabs.mjs (tickets, plan, dispos), resources-tab.mjs (ressources)
+ * et library-tab.mjs (bibliothèque).
  * Utilise header.js et utils.js (jData, jsonCache, buildHeader, showToast, removeAccents...).
  */
 import * as store from "./store.mjs";
+import { t, h, button, select, field, normalize, localGet, localSet, run, copy, openDialog, confirmDialog } from "./ui.mjs";
+import { createGvgTabs } from "./gvg-tabs.mjs";
+import { createLibraryTab } from "./library-tab.mjs";
+import { createResourcesTab } from "./resources-tab.mjs";
+import { gameText, levelText } from "./game-text.mjs";
 import {
     newPair, decodePair, encodePair, importTracker, exportTracker, toTrackerKeys,
     MAX_MOVE, MAX_AWAKENING, MAX_GRID, MAX_LEVEL,
@@ -11,10 +18,12 @@ import {
 const TRACKER_URL = "https://pomasters.github.io/SyncPairsTracker/";
 const INVITE_KEY = "guild-invite";
 const LAST_GUILD_KEY = "guild-last";
-const QUICK_KEY = "guild-quick";
-const LEVELS = [140, 150, 180, 200]; // niveaux proposés d'un clic
-const LONG_PRESS_MS = 450;
+const LEVELS = [1, 140, 150, 180, 200]; // niveaux proposés d'un clic
+const LONG_PRESS_MS = 600;
+const LONG_PRESS_MOVE = 10; // au-delà de ces pixels, le doigt fait défiler la page
+const BADGES_DIR = "./data/custom/guild";
 const GAME_MAX_MEMBERS = 20;
+const PERMS = ["members", "sheets", "plan", "tickets", "library"];
 const TYPE_ICONS = ["", "normal", "feu", "eau", "electrik", "plante", "glace", "combat", "poison", "sol", "vol",
     "psy", "insecte", "roche", "spectre", "dragon", "tenebres", "acier", "fee"];
 const INVITE_FORMAT = /^[\w-]{10,40}\.[\w-]{16,60}$/;
@@ -27,102 +36,19 @@ let gid = null;
 let stopWatching = () => {};
 let guild = null, members = null, collections = null;
 
+let gvgTabs, resourcesTab, libraryTab; // créés une fois les données du jeu chargées
+
 let allPairs = [];        // duos sortis, du plus récent au plus ancien
 let pairById = new Map();
 let trackerKeysPromise = null;
 
 const view = {
     tab: "collection",
-    quick: false, // saisie rapide : un clic par changement, comme sur le Tracker
+    details: false, // un clic sur un duo ouvre sa fiche au lieu de le modifier
     collectionUid: null,
     collection: { text: "", type: "", role: "", show: "all" },
     search: { ids: [], mode: "all", minMove: 1, minLevel: 0, ex: false, role: false },
 };
-
-/* ---------- Outils ---------- */
-
-function t(key, values = {}) {
-    let text = jData.locale.guild[key] ?? key;
-    for (const [name, value] of Object.entries(values)) text = text.replaceAll(`{${name}}`, () => value);
-    return text;
-}
-
-/* h("div", { class: "x", onclick: f }, "texte", enfant) : le texte n'est jamais interprété comme du HTML */
-function h(tag, props = {}, ...children) {
-    const el = document.createElement(tag);
-    for (const [name, value] of Object.entries(props)) {
-        if (value === undefined || value === null || value === false) continue;
-        if (name.startsWith("on")) el.addEventListener(name.slice(2), value);
-        else if (name === "value" || name === "checked") el[name] = value;
-        else el.setAttribute(name, value === true ? "" : value);
-    }
-    el.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false));
-    return el;
-}
-
-const button = (label, onclick, className = "", props = {}) =>
-    h("button", { type: "button", class: `g-btn ${className}`, onclick, ...props }, label);
-
-const select = (options, value, onchange, props = {}) =>
-    h("select", { onchange: event => onchange(event.target.value), ...props },
-        options.map(([optionValue, label]) => h("option", { value: optionValue, selected: String(optionValue) === String(value) }, label)));
-
-const field = (label, control, className = "") => h("label", { class: `g-field ${className}` }, h("span", {}, label), control);
-
-const normalize = text => removeAccents(text).toLowerCase();
-
-const localGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
-const localSet = (key, value) => {
-    try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* sans importance */ }
-};
-
-/* Lance une action asynchrone en bloquant son bouton, et affiche une erreur si elle échoue */
-async function run(event, action, errorKey = "error") {
-    const target = event?.currentTarget;
-    if (target) target.disabled = true;
-    try {
-        await action();
-    } catch (error) {
-        console.error(error);
-        showToast(t(errorKey), "error");
-    } finally {
-        if (target) target.disabled = false;
-    }
-}
-
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        showToast(t("copied"));
-    } catch { /* presse-papiers refusé : le texte reste sélectionnable */ }
-}
-
-/* Fenêtre. build(close) renvoie le contenu. */
-function openDialog(title, build) {
-    const dialog = h("dialog", { class: "g-dialog", "aria-label": title });
-    const close = () => dialog.close();
-    dialog.append(
-        h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "g-close", "aria-label": t("close"), onclick: close }, "×")),
-        h("div", { class: "g-dialog-body" }, build(close)),
-    );
-    dialog.addEventListener("close", () => dialog.remove());
-    dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
-    document.body.append(dialog);
-    dialog.showModal();
-    return dialog;
-}
-
-function confirmDialog(message, action, danger = true) {
-    openDialog(t("confirm"), close => [
-        h("p", {}, message),
-        h("div", { class: "g-actions" },
-            button(t("cancel"), close),
-            button(t("confirm"), event => run(event, async () => {
-                await action();
-                close();
-            }), danger ? "g-danger" : "g-primary")),
-    ]);
-}
 
 /* ---------- Données du jeu ---------- */
 
@@ -168,6 +94,16 @@ function getTrackerKeys() {
 }
 
 const pairIcon = pair => h("img", { class: "g-icon", src: pair.icon, alt: "", loading: "lazy", width: 64, height: 64 });
+
+/* Icône selon les étoiles : celle de base, puis « @4 », « @5 » et « @6 » (6★ EX) */
+const starIcon = (pair, star) => star > pair.rarity ? pair.icon.replace(/\.png$/, `@${star}.png`) : pair.icon;
+
+/* Image qui suit les étoiles. S'il manque une icône, celle de l'étoile du dessous la remplace. */
+function setStarIcon(img, pair, star) {
+    img.onerror = star > pair.rarity ? () => setStarIcon(img, pair, star - 1) : null;
+    const src = starIcon(pair, star);
+    if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+}
 const typeIcon = type => TYPE_ICONS[type]
     ? h("img", { class: "g-type", src: `../images/types/${TYPE_ICONS[type]}-mini.png`, alt: jData.lsd.motifTypeName[type], title: jData.lsd.motifTypeName[type] })
     : null;
@@ -200,6 +136,19 @@ function avatar(uid) {
         : "https://cdn.discordapp.com/embed/avatars/0.png";
     return h("img", { class: "g-avatar", src, alt: "", width: 36, height: 36, loading: "lazy", referrerpolicy: "no-referrer" });
 }
+
+/* Ce que les autres modules lisent de l'Arène ouverte */
+const tabContext = {
+    get gid() { return gid; },
+    get user() { return user; },
+    get members() { return members; },
+    can, memberName, sortedMembers,
+    render: () => {
+        if (!app.querySelector(".g-head")) return; // Arène pas encore affichée
+        if (view.tab === "search") renderSearchResults();
+        else if (["tickets", "plan", "avail", "resources", "library"].includes(view.tab)) renderGuild(true);
+    },
+};
 
 /* ---------- Écrans sans Arène ---------- */
 
@@ -300,6 +249,9 @@ function openFirstGuild() {
 function closeGuild() {
     stopWatching();
     stopWatching = () => {};
+    gvgTabs.close();
+    resourcesTab.close();
+    libraryTab.close();
     gid = guild = members = collections = null;
 }
 
@@ -319,6 +271,7 @@ function openGuild(id) {
         if (!ready) {
             ready = true;
             syncDiscordAvatar();
+            gvgTabs.open(); // demande d'être membre
             return renderGuild();
         }
         refresh(part);
@@ -356,13 +309,19 @@ function refresh(part) {
     }
     if (view.tab === "collection") updateCollectionCards();
     else if (view.tab === "search") renderSearchResults();
-    else renderGuild(true);
+    else if (view.tab === "members") renderGuild(true);
 }
 
 function renderGuild(keepScroll = false) {
     const scroll = window.scrollY;
-    const tabs = [["collection", t("tab_collection")], ["search", t("tab_search")], ["members", t("tab_members")]];
-    const content = { collection: collectionTab, search: searchTab, members: membersTab }[view.tab];
+    const scrollLeft = [...app.querySelectorAll(".g-table")].map(table => table.scrollLeft);
+    const active = app.contains(document.activeElement) ? document.activeElement : null;
+    const focused = active?.dataset.key, typed = active?.matches("input[type=number], input[type=search]") ? active.value : null;
+    const tabs = ["collection", "search", "tickets", "plan", "avail", "resources", "library", "members"].map(id => [id, t(`tab_${id}`)]);
+    const content = {
+        collection: collectionTab, search: searchTab, members: membersTab,
+        tickets: gvgTabs.tickets, plan: gvgTabs.plan, avail: gvgTabs.avail, resources: resourcesTab.tab, library: libraryTab.tab,
+    }[view.tab];
 
     show(
         h("div", { class: "g-head" },
@@ -376,6 +335,13 @@ function renderGuild(keepScroll = false) {
     if (view.tab === "collection") updateCollectionCards(true);
     if (view.tab === "search") renderSearchResults();
     window.scrollTo(0, keepScroll ? scroll : 0);
+    if (!keepScroll) return;
+    app.querySelectorAll(".g-table").forEach((table, i) => { table.scrollLeft = scrollLeft[i] || 0; });
+    // garde le focus sur le même contrôle (navigation au clavier, saisie en cours)
+    const next = focused && app.querySelector(`[data-key="${CSS.escape(focused)}"]`);
+    if (!next) return;
+    if (typed !== null) next.value = typed;
+    next.focus({ preventScroll: true });
 }
 
 /* ---------- Collection ---------- */
@@ -410,19 +376,15 @@ function collectionTab() {
             select(roleOptions(), filters.role, setFilter("role"), { "aria-label": t("all_roles") }),
             select([["all", t("show_all")], ["owned", t("show_owned")], ["missing", t("show_missing")]], filters.show, setFilter("show"),
                 { "aria-label": t("show_all") })),
-        editable && h("div", { class: "g-quick-bar" },
+        h("div", { class: "g-grid-bar" },
             h("label", { class: "g-check" }, h("input", {
-                type: "checkbox", checked: view.quick,
-                onchange: event => {
-                    view.quick = event.target.checked;
-                    localSet(QUICK_KEY, view.quick ? "1" : "0");
-                    renderGuild(true);
-                },
-            }), t("quick_mode")),
-            view.quick && button(t("quick_add_shown"), addShownPairs)),
-        editable && view.quick && h("p", { class: "g-note" }, t("quick_help")),
+                type: "checkbox", checked: view.details || !editable, disabled: !editable,
+                onchange: event => { view.details = event.target.checked; },
+            }), t("details_mode")),
+            editable && button(t("quick_add_shown"), addShownPairs)),
+        editable && h("p", { class: "g-note" }, t("grid_help")),
         h("p", { class: "g-count", id: "collectionCount", "aria-live": "polite" }),
-        quickEvents(h("div", { class: `g-grid${editable && view.quick ? " g-grid-quick" : ""}`, id: "collectionGrid" })));
+        gridEvents(h("div", { class: "g-grid", id: "collectionGrid" })));
 }
 
 /* ---------- Modification d'un duo ---------- */
@@ -445,9 +407,9 @@ function changeState(state, changes) {
     return next;
 }
 
-/* ---------- Saisie rapide ---------- */
+/* ---------- Grille des duos ---------- */
 
-const removed = new Map(); // dernier état d'un duo décoché par erreur, rendu s'il est recoché
+const removed = new Map(); // dernier état d'un duo retiré, rendu s'il est remis
 
 function cycle(values, value, step) {
     const index = values.indexOf(value);
@@ -456,66 +418,78 @@ function cycle(values, value, step) {
     return values[(index + step + values.length) % values.length];
 }
 
-function quickValues(pair, kind) {
+function tileValues(pair, kind) {
     const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
     switch (kind) {
         case "move": return range(1, pair.awakening ? MAX_MOVE + MAX_AWAKENING : MAX_MOVE);
         case "star": return range(pair.rarity, pair.hasEx ? 6 : 5);
         case "role": return [false, true];
-        case "grid": return range(0, MAX_GRID);
         case "level": return [0, ...LEVELS];
     }
 }
 
-function quickChange(card, kind, step) {
+/* step : 1 (suivant), -1 (précédent) ou 0 (retirer le duo) */
+function changeTile(tile, kind, step) {
     const uid = view.collectionUid;
-    const pair = pairById.get(card.dataset.id);
+    const pair = pairById.get(tile.dataset.id);
     const text = currentPairs()[pair.id];
     const removedKey = `${gid} ${uid} ${pair.id}`;
 
-    if (kind === "owned") {
-        if (text !== undefined) removed.set(removedKey, text);
-        savePair(uid, pair, text === undefined ? decodePair(removed.get(removedKey) ?? encodePair(newPair(pair.rarity))) : null);
+    if (text === undefined) {
+        if (step !== 1) return;
+        savePair(uid, pair, decodePair(removed.get(removedKey) ?? encodePair(newPair(pair.rarity))));
+    } else if (step === 0) {
+        removed.set(removedKey, text);
+        savePair(uid, pair, null);
     } else {
-        if (text === undefined) return;
         const state = decodePair(text);
-        savePair(uid, pair, changeState(state, { [kind]: cycle(quickValues(pair, kind), state[kind], step) }));
+        savePair(uid, pair, changeState(state, { [kind]: cycle(tileValues(pair, kind), state[kind], step) }));
     }
     updateCollectionCards();
-    document.querySelector(`#collectionGrid [data-id="${pair.id}"] [data-kind="${kind}"]`)?.focus({ preventScroll: true });
 }
 
-/* Clic : valeur suivante. Clic droit ou appui long : valeur précédente. */
-function quickEvents(grid) {
-    let timer = null, longPress = false, touch = false;
+/* Clic : valeur suivante. Clic droit : valeur précédente. Appui long ou touche Suppr : retire le duo. */
+function gridEvents(grid) {
+    let timer = null, longPress = false, touch = false, start = null;
     const target = event => {
         const control = event.target.closest("[data-kind]");
-        return control && { card: control.closest(".g-card"), kind: control.dataset.kind };
+        return control && { tile: control.closest(".g-card"), kind: control.dataset.kind };
     };
+    const editing = () => !view.details && canEditCollection(view.collectionUid);
     const cancel = () => clearTimeout(timer);
 
     grid.addEventListener("click", event => {
         const found = target(event);
-        // le clic qui suit un appui long est ignoré (detail vaut 0 au clavier)
-        if (found && !(longPress && event.detail > 0)) quickChange(found.card, found.kind, 1);
+        const ignored = longPress && event.detail > 0; // clic qui suit un appui long (detail vaut 0 au clavier)
         longPress = false;
+        if (!found || ignored) return;
+        if (editing()) changeTile(found.tile, found.kind, 1);
+        else openPair(pairById.get(found.tile.dataset.id));
     });
     grid.addEventListener("contextmenu", event => {
         const found = target(event);
-        if (!found) return;
+        if (!found || !editing()) return;
         event.preventDefault();
-        if (!touch && found.kind !== "owned") quickChange(found.card, found.kind, -1);
+        if (!touch) changeTile(found.tile, found.kind, -1);
+    });
+    grid.addEventListener("keydown", event => {
+        const found = target(event);
+        if (event.key === "Delete" && found && editing()) changeTile(found.tile, found.kind, 0);
     });
     grid.addEventListener("pointerdown", event => {
         cancel();
         touch = event.pointerType !== "mouse";
         longPress = false;
         const found = target(event);
-        if (!touch || !found || found.kind === "owned") return;
+        if (!found || event.button !== 0 || !editing()) return;
+        start = event;
         timer = setTimeout(() => {
             longPress = true;
-            quickChange(found.card, found.kind, -1);
+            changeTile(found.tile, found.kind, 0);
         }, LONG_PRESS_MS);
+    });
+    grid.addEventListener("pointermove", event => {
+        if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > LONG_PRESS_MOVE) cancel();
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(name => grid.addEventListener(name, cancel));
     return grid;
@@ -531,42 +505,48 @@ function addShownPairs() {
     }, false);
 }
 
-function quickCard(pair) {
-    const text = currentPairs()[pair.id];
-    const owned = text !== undefined;
-    const state = owned ? decodePair(text) : null;
-    const control = (kind, label, name, className = "") =>
-        h("button", { type: "button", class: `g-badge g-quick ${className}`, "data-kind": kind, title: name, "aria-label": `${name} : ${label}` }, label);
-
-    const card = h("div", { class: `g-card${owned ? " g-owned" : ""}`, "data-id": pair.id },
-        h("button", { type: "button", class: "g-quick-icon", "data-kind": "owned", "aria-pressed": String(owned), "aria-label": `${pair.name} : ${t("owned")}` }, pairIcon(pair)),
-        h("button", { type: "button", class: "g-quick-name", title: t("details"), onclick: () => openPair(pair) },
-            typeIcon(pair.type), pair.trainer, h("small", {}, pair.monster)),
-        owned && h("span", { class: "g-badges" },
-            control("move", moveText(state.move), t("move_level"), state.move > MAX_MOVE ? "g-awakened" : ""),
-            control("star", state.star === 6 ? "EX" : `${state.star}★`, t("stars"), state.star === 6 ? "g-ex" : ""),
-            pair.exRole >= 0 && control("role", state.role ? "R ✓" : "R –", t("ex_role"), state.role ? "g-role" : ""),
-            control("grid", `${60 + state.grid * 2}E`, t("grid_energy")),
-            control("level", t("level_short", { level: state.level || "?" }), t("pair_level"))));
-    card._state = text;
-    return card;
-}
-
 const currentPairs = () => collections.get(view.collectionUid)?.pairs || {};
 
-function pairCard(pair) {
-    if (view.quick && canEditCollection(view.collectionUid)) return quickCard(pair);
+/* Un duo : son icône en taille réelle et, s'il est possédé, ses capacités, son rôle EX et son niveau par-dessus */
+function pairTile(pair) {
+    const icon = h("img", { class: "g-tile-icon", alt: "", loading: "lazy", draggable: "false", width: 128, height: 128 });
+    const tile = h("div", { class: "g-card", "data-id": pair.id },
+        h("button", { type: "button", class: "g-tile", "data-kind": "star", title: pair.name }, icon));
+    updateTile(tile, pair);
+    return tile;
+}
+
+/* Modifie la tuile sur place : l'icône ne clignote pas et le focus est gardé */
+function updateTile(tile, pair) {
     const text = currentPairs()[pair.id];
-    const owned = text !== undefined;
-    const card = h("button", {
-        type: "button", class: `g-card${owned ? " g-owned" : ""}`, "data-id": pair.id,
-        onclick: () => openPair(pair),
-    },
-    pairIcon(pair),
-    h("span", { class: "g-card-name" }, typeIcon(pair.type), pair.trainer, h("small", {}, pair.monster)),
-    owned && badges(decodePair(text)));
-    card._state = text;
-    return card;
+    const state = text === undefined ? null : decodePair(text);
+    const main = tile.querySelector(".g-tile");
+    const focused = tile.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
+    tile._state = text;
+    tile.classList.toggle("g-owned", state !== null);
+    setStarIcon(main.firstChild, pair, state ? state.star : pair.rarity);
+    main.setAttribute("aria-label", `${pair.name} : ${!state ? t("not_owned") : state.star === 6 ? "6★ EX" : `${state.star}★`}`);
+
+    const image = src => h("img", { src, alt: "", draggable: "false" });
+    const badge = (kind, label, value, className, ...content) => h("button", {
+        type: "button", class: `g-tile-badge g-tile-${kind} ${className}`, "data-kind": kind, title: `${label} : ${value}`, "aria-label": `${pair.name}, ${label} : ${value}`,
+    }, ...content);
+    while (main.nextSibling) main.nextSibling.remove();
+    if (!state) {
+        if (focused) main.focus({ preventScroll: true });
+        return;
+    }
+    const awakened = state.move > MAX_MOVE;
+    tile.append(...[
+        badge("level", t("pair_level"), state.level || t("unknown"), state.level ? "" : "g-tile-hidden",
+            image(levelText(state.level, lng))),
+        pair.exRole >= 0 && badge("role", `${t("ex_role")} (${jData.locale.common.role_name_standard[pair.exRole]})`, t(state.role ? "unlocked" : "locked"), state.role ? "" : "g-tile-hidden",
+            image(`${BADGES_DIR}/ex-role-${standardRole(pair.exRole)}${state.role ? "-on" : ""}.png`)),
+        badge("move", t(awakened ? "awakening" : "move_level"), awakened ? state.move - MAX_MOVE : state.move, "",
+            image(`${BADGES_DIR}/${awakened ? "awakening" : "move"}-level.png`),
+            image(gameText(String(awakened ? state.move - MAX_MOVE : state.move)))),
+    ].filter(Boolean));
+    if (focused) (tile.querySelector(`[data-kind="${focused}"]`) || main).focus({ preventScroll: true });
 }
 
 function updateCollectionCards(rebuild = false) {
@@ -582,10 +562,10 @@ function updateCollectionCards(rebuild = false) {
             && (!type || pair.type === Number(type))
             && (!role || standardRole(pair.role) === Number(role) || standardRole(pair.exRole) === Number(role))
             && (shown === "all" || (pair.id in owned) === (shown === "owned")));
-        grid.replaceChildren(...(pairs.length ? pairs.map(pairCard) : [h("p", { class: "g-lead" }, t("no_result"))]));
+        grid.replaceChildren(...(pairs.length ? pairs.map(pairTile) : [h("p", { class: "g-lead" }, t("no_result"))]));
     } else {
         for (const card of grid.querySelectorAll(".g-card")) {
-            if (card._state !== owned[card.dataset.id]) card.replaceWith(pairCard(pairById.get(card.dataset.id)));
+            if (card._state !== owned[card.dataset.id]) updateTile(card, pairById.get(card.dataset.id));
         }
     }
 
@@ -628,8 +608,10 @@ function openPair(pair) {
             const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
             const focused = document.activeElement?.closest(".g-pair") ? document.activeElement.textContent : null;
             const maxStar = pair.hasEx ? 6 : 5;
+            const icon = pairIcon(pair);
+            setStarIcon(icon, pair, state.star);
             body.replaceChildren(
-                h("div", { class: "g-pair-head" }, pairIcon(pair),
+                h("div", { class: "g-pair-head" }, icon,
                     h("label", { class: "g-check" },
                         h("input", {
                             type: "checkbox", checked: owned, disabled: !editable,
@@ -775,11 +757,13 @@ function renderSearchResults() {
     }).filter(row => search.mode === "all" ? row.count === pairs.length : row.count > 0)
         .sort((a, b) => b.count - a.count || b.score - a.score);
 
+    const gvgReady = gvgTabs.ready(), canPlace = gvgReady && can("plan");
     const unknownLevel = search.minLevel > 0 && rows.some(row => row.states.some((state, i) => row.ok[i] && state.level === 0));
     container.replaceChildren(
         h("p", { class: "g-count" }, rows.length ? t("search_count", { count: rows.length, total: members.size }) : t("search_none")),
         rows.length ? h("div", { class: "g-table" }, h("table", { class: "bipcode" },
-            h("thead", {}, h("tr", {}, h("th", {}, t("member")), pairs.map(pair => h("th", {}, pairIcon(pair), h("span", {}, pair.trainer))))),
+            h("thead", {}, h("tr", {}, h("th", {}, t("member")), pairs.map(pair => h("th", {}, pairIcon(pair), h("span", {}, pair.trainer))),
+                gvgReady && [h("th", {}, t("tickets_left_short")), h("th", {}, t("availability"))], canPlace && h("th", {}, t("tab_plan")))),
             h("tbody", {}, rows.map(row => h("tr", {},
                 h("th", { scope: "row" }, h("button", {
                     type: "button", class: "g-member-link", title: t("see_collection"),
@@ -787,7 +771,9 @@ function renderSearchResults() {
                 }, memberName(row.uid))),
                 row.states.map((state, i) => h("td", { class: row.ok[i] ? "" : "g-weak" }, !state ? "–" : [
                     badges(state),
-                    search.minLevel > 0 && state.level === 0 && h("small", {}, t("level_short", { level: "?" }))].filter(Boolean)))))))) : "",
+                    search.minLevel > 0 && state.level === 0 && h("small", {}, t("level_short", { level: "?" }))].filter(Boolean))),
+                gvgReady && [h("td", {}, String(gvgTabs.remaining(row.uid))), h("td", {}, gvgTabs.availText(row.uid))],
+                canPlace && h("td", {}, button(t("place"), () => gvgTabs.openPlace(row.uid)))))))) : "",
         unknownLevel ? h("p", { class: "g-note" }, t("search_level_note")) : "");
 }
 
@@ -894,9 +880,9 @@ function memberRow(uid, owner, manage) {
             h("strong", {}, member.name), uid === user.uid && ` (${t("me")})`,
             isOwner(uid) && h("span", { class: "g-badge g-ex" }, t("leader")),
             h("small", {}, t("pairs_count", { count }), date && count > 0 && `, ${t("updated", { date })}`),
-            owner && !isOwner(uid) && h("div", { class: "g-perms" }, permBox("members"), permBox("sheets")),
-            !owner && perms.some(perm => perm === "members" || perm === "sheets")
-                && h("small", {}, `${t("rights")} : ${["members", "sheets"].filter(perm => perms.includes(perm)).map(perm => t(`perm_${perm}`)).join(", ")}`)),
+            owner && !isOwner(uid) && h("div", { class: "g-perms" }, PERMS.map(permBox)),
+            !owner && perms.some(perm => PERMS.includes(perm))
+                && h("small", {}, `${t("rights")} : ${PERMS.filter(perm => perms.includes(perm)).map(perm => t(`perm_${perm}`)).join(", ")}`)),
         h("div", { class: "g-member-actions" },
             button(t("see_collection"), () => showCollection(uid)),
             owner && !isOwner(uid) && button(t("transfer"), () => confirmDialog(t("transfer_confirm", { name: member.name }), () => store.transferGuild(gid, uid))),
@@ -910,9 +896,14 @@ async function loadGameData() {
     const localeFile = lang => `./data/locales/${lang}/guild.json`;
     jsonCache.preloadPromise(localeFile(["fr", "en"].includes(lng) ? lng : "en"), "locale", "guild", false);
     jsonCache.preloadSlim("guild/pairs", "guildPairs", true);
-    ["monster_form", "monster_name", "motif_type_name", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
+    jsonCache.preloadSlim("guild/gvg", "guildGvg");
+    jsonCache.preloadSlim("guild/resources", "guildResources");
+    ["champion_battle_rule", "champion_battle_theme", "monster_form", "monster_name", "motif_type_name", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
     await buildHeader();
     buildPairs();
+    gvgTabs = createGvgTabs(tabContext);
+    resourcesTab = createResourcesTab(tabContext);
+    libraryTab = createLibraryTab(tabContext);
     document.title = `${t("title")} - Pokémon Masters EX`;
     document.getElementById("pageTitle").textContent = t("title");
 }
@@ -927,7 +918,6 @@ async function init() {
         history.replaceState(null, "", url);
     }
 
-    view.quick = localGet(QUICK_KEY) === "1";
     await loadGameData();
     if (!store.isConfigured()) return show(h("p", { class: "g-lead" }, t("not_configured")));
     show(h("p", { class: "g-lead" }, t("loading")));

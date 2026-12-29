@@ -7,9 +7,13 @@ rules_version = '2';
 //   guilds/{gid}                     nom, chef (ownerUid), code d'invitation
 //   guilds/{gid}/members/{uid}       pseudo, avatar, droits
 //   guilds/{gid}/collections/{uid}   duos du membre
+//   guilds/{gid}/gvg/{num}           un GvG : plan, circuits terminés, date de début si le jeu ne la donne pas encore
+//   guilds/{gid}/entries/{num_uid}   attaques et dispos d'un membre pour un GvG
+//   guilds/{gid}/resources/{uid}     ressources du membre
+//   guilds/{gid}/library/{id}        vidéos et patterns
 //
 // Le chef est la personne indiquée par ownerUid : il a tous les droits.
-// Les droits « plan », « tickets » et « library » serviront aux prochaines étapes.
+// Sans droit, un membre ne modifie que sa fiche, ses attaques et ses dispos.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -48,6 +52,32 @@ service cloud.firestore {
         && data.pairs is map && data.pairs.size() <= 3000
         && data.extra is map && data.extra.size() <= 3000
         && data.updatedAt == request.time;
+    }
+
+    // Champs modifiés (tous ceux du document, si on le crée)
+    function changed() {
+      return resource == null
+        ? request.resource.data.keys().toSet()
+        : request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function validEntry(eid, data) {
+      return data.keys().hasOnly(['gvg', 'uid', 'attacks', 'avail', 'note'])
+        && data.gvg is int && data.gvg >= 1 && data.gvg <= 999
+        && data.uid is string && eid == string(data.gvg) + '_' + data.uid
+        && data.get('attacks', {}) is map && data.get('attacks', {}).size() <= 100
+        && data.get('avail', {}) is map && data.get('avail', {}).size() <= 28
+        && data.get('note', '') is string && data.get('note', '').size() <= 300;
+    }
+
+    function validLibraryItem(data) {
+      return data.keys().hasOnly(['title', 'url', 'text', 'type', 'round', 'rule', 'author', 'createdAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.url is string && data.url.size() <= 300 && (data.url == '' || data.url.matches('https://[^ ]+'))
+        && data.text is string && data.text.size() <= 2000
+        && data.type is int && data.type >= 0 && data.type <= 18
+        && data.round is int && data.round >= 0 && data.round <= 99
+        && data.rule is int && data.rule >= 0 && data.rule <= 99999;
     }
 
     match /users/{uid} {
@@ -120,6 +150,54 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/guilds/$(gid)/members/$(uid))
           && validCollection(request.resource.data);
         allow delete: if isSelf(uid) || isOwner(gid);
+      }
+
+      match /gvg/{num} {
+        allow read: if isMember(gid);
+        allow create, update: if isMember(gid)
+          && num.matches('[0-9]{1,3}')
+          && request.resource.data.keys().hasOnly(['plan', 'done', 'start'])
+          && request.resource.data.get('plan', {}) is map && request.resource.data.get('plan', {}).size() <= 400
+          && request.resource.data.get('done', {}) is map && request.resource.data.get('done', {}).size() <= 400
+          && request.resource.data.get('start', '') is string && request.resource.data.get('start', '').size() <= 10
+          && (!changed().hasAny(['plan', 'start']) || hasPerm(gid, 'plan'))
+          && (!changed().hasAny(['done']) || hasPerm(gid, 'tickets'));
+        allow delete: if isOwner(gid);
+      }
+
+      match /entries/{eid} {
+        // Une personne exclue peut encore retrouver et supprimer ce qui la concerne
+        allow read: if isMember(gid) || isSelf(resource.data.uid);
+        allow create, update: if isMember(gid)
+          && validEntry(eid, request.resource.data)
+          && exists(/databases/$(database)/documents/guilds/$(gid)/members/$(request.resource.data.uid))
+          && (isSelf(request.resource.data.uid)
+            // le droit « tickets » ne donne accès qu'aux attaques des autres
+            || (hasPerm(gid, 'tickets') && changed().hasOnly(['gvg', 'uid', 'attacks'])));
+        allow delete: if isSelf(resource.data.uid) || isOwner(gid);
+      }
+
+      match /resources/{uid} {
+        allow read: if isMember(gid) || isSelf(uid);
+        allow create, update: if isMember(gid)
+          && (isSelf(uid) || hasPerm(gid, 'sheets'))
+          && exists(/databases/$(database)/documents/guilds/$(gid)/members/$(uid))
+          && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+          && request.resource.data.items is map && request.resource.data.items.size() <= 100
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isSelf(uid) || isOwner(gid);
+      }
+
+      match /library/{id} {
+        allow read: if isMember(gid);
+        allow create: if hasPerm(gid, 'library')
+          && validLibraryItem(request.resource.data)
+          && request.resource.data.author == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow update: if hasPerm(gid, 'library')
+          && validLibraryItem(request.resource.data)
+          && !changed().hasAny(['author', 'createdAt']);
+        allow delete: if hasPerm(gid, 'library');
       }
     }
   }
