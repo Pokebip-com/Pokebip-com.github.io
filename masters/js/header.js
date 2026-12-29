@@ -338,7 +338,6 @@ async function buildHeader(baseDir = ".") {
                 { "title": jData.locale.common.submenu_skill_gear, "url": `${baseDir}/skill-gears.html` },
                 { "title": jData.locale.common.submenu_lucky_skills, "url": `${baseDir}/lucky-skills.html` },
                 { "title": jData.locale.common.submenu_superawakening, "url": `${baseDir}/superawakening.html` },
-                { "title": jData.locale.common.submenu_guild, "url": `${baseDir}/guild.html` },
             ]
         },
         {
@@ -366,6 +365,7 @@ async function buildHeader(baseDir = ".") {
                 { "title": jData.locale.common.adminsubmenu_itemExchange, "url": `${baseDir}/item-exchange.html` },
                 { "title": jData.locale.common.adminsubmenu_bingo, "url": `${baseDir}/bingo.html` },
                 { "title": jData.locale.common.adminsubmenu_lodge, "url": `${baseDir}/lodge.html` },
+                { "title": jData.locale.common.submenu_guild, "url": `${baseDir}/guild.html` },
             ]
         }
     ];

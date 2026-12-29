@@ -56,16 +56,20 @@ export function toTrackerKeys(data) {
     ]);
 }
 
-/* trainerId -> ligne du Tracker. Le Tracker a deux fiches pour le même Charmilly : seule la première compte. */
-function firstRows(trackerKeys) {
+/* Identifiant -> ligne du Tracker. Le jeu a donné deux exemplaires du même Charmilly :
+   le second a l'identifiant « <trainerId>-2 », comme dans data-slim/guild/pairs.json. */
+function rowsById(trackerKeys) {
     const rows = new Map();
-    for (const row of trackerKeys) if (!rows.has(row[1])) rows.set(row[1], row);
+    for (const [key, trainerId, stars] of trackerKeys) {
+        const id = rows.has(trainerId) ? `${trainerId}-2` : trainerId;
+        rows.set(id, [key, id, stars]);
+    }
     return rows;
 }
 
 /* Lit un code exporté par le Tracker.
    - pairs : duos reconnus, avec le niveau déjà connu (current), que le Tracker n'a pas ;
-   - extra : le reste (nouveau duo inconnu du site, 2e Charmilly), conservé tel quel pour l'export. */
+   - extra : le reste (nouveau duo inconnu du site), conservé tel quel pour l'export. */
 export function importTracker(code, trackerKeys, knownIds, current = {}) {
     let data;
     try {
@@ -75,7 +79,7 @@ export function importTracker(code, trackerKeys, knownIds, current = {}) {
     }
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid");
 
-    const byKey = new Map([...firstRows(trackerKeys).values()].map(row => [row[0], row]));
+    const byKey = new Map([...rowsById(trackerKeys).values()].map(row => [row[0], row]));
     const pairs = {}, extra = {}, invalid = [];
     let newer = false; // le Tracker a ajouté des informations que la page ne sait pas encore lire
 
@@ -116,7 +120,7 @@ export function importTracker(code, trackerKeys, knownIds, current = {}) {
 /* Code à coller dans le Tracker (bouton « Import code »).
    missing : duos que le Tracker ne connaît pas encore. */
 export function exportTracker(pairs, extra, trackerKeys) {
-    const byId = firstRows(trackerKeys);
+    const byId = rowsById(trackerKeys);
     const data = { ...extra };
     const missing = [];
     for (const [id, pair] of Object.entries(pairs)) {

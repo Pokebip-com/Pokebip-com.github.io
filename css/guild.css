@@ -424,13 +424,6 @@
     color: #fff;
 }
 
-.g-grid-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 16px;
-}
-
 /* Fenêtres */
 .g-dialog {
     width: min(560px, calc(100vw - 16px));

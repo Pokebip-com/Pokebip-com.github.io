@@ -275,6 +275,7 @@ writeJson(path.join(OUT_DIR, "item-names.json"), {
 //    Dates are timestamps in seconds, 0 when the content has always been available.
 const EGG_SCOUT_METHOD = 3;
 const ALCREMIE_OTHER_FORMS = ["18000020871", "18000020881", "18000020891", "18000020901", "18000020911", "18000020921"];
+const GIVEN_TWICE = "18000020981"; // the game gave two copies of this Alcremie: the second one is "<trainerId>-2"
 const indexBy = (proto, key) => new Map(readEntries(proto).map(row => [String(row[key]), row]));
 const trainerBases = indexBy("TrainerBase", "id"), monsters = indexBy("Monster", "monsterId");
 const monsterBases = indexBy("MonsterBase", "monsterBaseId"), schedules = indexBy("Schedule", "scheduleId");
@@ -302,6 +303,7 @@ for (const trainer of readEntries("Trainer")) {
         startDate(trainer.exScheduleId), exRole ? startDate(exRole.scheduleId) : -1, trainer.weakness, release,
         tb.trainerNameId, tb.altTrainerNameId, mb.monsterNameId, mb.formId || 0,
     ]);
+    if (trainer.trainerId === GIVEN_TWICE) guildPairs.push([`${GIVEN_TWICE}-2`, ...guildPairs.at(-1).slice(1)]);
 }
 const GUILD_DIR = path.join(OUT_DIR, "guild");
 fs.mkdirSync(GUILD_DIR, { recursive: true });

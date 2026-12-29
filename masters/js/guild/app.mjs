@@ -38,7 +38,7 @@ let guild = null, members = null, collections = null;
 
 let gvgTabs, resourcesTab, libraryTab; // créés une fois les données du jeu chargées
 
-let allPairs = [];        // duos sortis, du plus récent au plus ancien
+let allPairs = [];        // tous les duos, à venir compris, du plus récent au plus ancien
 let pairById = new Map();
 let trackerKeysPromise = null;
 
@@ -58,20 +58,24 @@ function buildPairs() {
     allPairs = jData.slim.guildPairs.map(row => {
         const [id, icon, type, role, exRole, awakening, rarity, exDate, exRoleDate, weakness, release,
             nameId, altNameId, monsterId, formId] = row;
-        const trainer = (trainerVerboseName[id] || trainerName[altNameId] || trainerName[nameId]
+        const trainer = (trainerVerboseName[id.split("-")[0]] || trainerName[altNameId] || trainerName[nameId]
             || jData.locale.common.base_trainer_name).replace(/\s+/g, " ");
-        const monster = (monsterName[monsterId] || "") + (formId && monsterForm[formId] ? ` ${monsterForm[formId]}` : "");
+        const monster = (monsterName[monsterId] || "") + (formId && monsterForm[formId] ? ` ${monsterForm[formId]}` : "")
+            + (id.endsWith("-2") ? " (2)" : ""); // 2e exemplaire du même duo
+        // un duo à venir est montré tel qu'il sera le jour de sa sortie
+        const available = date => date >= 0 && date <= Math.max(now, release);
         return {
             id, type, role, rarity, weakness, release,
-            exRole: exRoleDate >= 0 && exRoleDate <= now ? exRole : -1,
-            hasEx: exDate >= 0 && exDate <= now,
+            upcoming: release > now,
+            exRole: available(exRoleDate) ? exRole : -1,
+            hasEx: available(exDate),
             awakening: awakening === 1,
             icon: `./data/icons/trainers/${icon}.png`,
             trainer, monster,
             name: `${trainer} & ${monster}`,
             searchText: normalize(`${trainer} ${monster}`),
         };
-    }).filter(pair => pair.release <= now).sort((a, b) => b.release - a.release || a.name.localeCompare(b.name));
+    }).sort((a, b) => b.release - a.release || a.name.localeCompare(b.name));
     pairById = new Map(allPairs.map(pair => [pair.id, pair]));
 }
 
@@ -376,12 +380,10 @@ function collectionTab() {
             select(roleOptions(), filters.role, setFilter("role"), { "aria-label": t("all_roles") }),
             select([["all", t("show_all")], ["owned", t("show_owned")], ["missing", t("show_missing")]], filters.show, setFilter("show"),
                 { "aria-label": t("show_all") })),
-        h("div", { class: "g-grid-bar" },
-            h("label", { class: "g-check" }, h("input", {
-                type: "checkbox", checked: view.details || !editable, disabled: !editable,
-                onchange: event => { view.details = event.target.checked; },
-            }), t("details_mode")),
-            editable && button(t("quick_add_shown"), addShownPairs)),
+        h("label", { class: "g-check" }, h("input", {
+            type: "checkbox", checked: view.details || !editable, disabled: !editable,
+            onchange: event => { view.details = event.target.checked; },
+        }), t("details_mode")),
         editable && h("p", { class: "g-note" }, t("grid_help")),
         h("p", { class: "g-count", id: "collectionCount", "aria-live": "polite" }),
         gridEvents(h("div", { class: "g-grid", id: "collectionGrid" })));
@@ -495,23 +497,16 @@ function gridEvents(grid) {
     return grid;
 }
 
-function addShownPairs() {
-    const uid = view.collectionUid;
-    const missing = [...document.querySelectorAll("#collectionGrid .g-card:not(.g-owned)")].map(card => pairById.get(card.dataset.id));
-    if (missing.length === 0) return showToast(t("quick_add_none"));
-    confirmDialog(t("quick_add_confirm", { count: missing.length }), () => {
-        missing.forEach(pair => savePair(uid, pair, newPair(pair.rarity)));
-        updateCollectionCards();
-    }, false);
-}
-
 const currentPairs = () => collections.get(view.collectionUid)?.pairs || {};
+
+const tileTitle = pair => pair.upcoming
+    ? `${pair.name} (${t("release_on", { date: new Date(pair.release * 1000).toLocaleDateString(locale) })})` : pair.name;
 
 /* Un duo : son icône en taille réelle et, s'il est possédé, ses capacités, son rôle EX et son niveau par-dessus */
 function pairTile(pair) {
     const icon = h("img", { class: "g-tile-icon", alt: "", loading: "lazy", draggable: "false", width: 128, height: 128 });
     const tile = h("div", { class: "g-card", "data-id": pair.id },
-        h("button", { type: "button", class: "g-tile", "data-kind": "star", title: pair.name }, icon));
+        h("button", { type: "button", class: "g-tile", "data-kind": "star", title: tileTitle(pair) }, icon));
     updateTile(tile, pair);
     return tile;
 }
@@ -525,7 +520,7 @@ function updateTile(tile, pair) {
     tile._state = text;
     tile.classList.toggle("g-owned", state !== null);
     setStarIcon(main.firstChild, pair, state ? state.star : pair.rarity);
-    main.setAttribute("aria-label", `${pair.name} : ${!state ? t("not_owned") : state.star === 6 ? "6★ EX" : `${state.star}★`}`);
+    main.setAttribute("aria-label", `${tileTitle(pair)} : ${!state ? t("not_owned") : state.star === 6 ? "6★ EX" : `${state.star}★`}`);
 
     const image = src => h("img", { src, alt: "", draggable: "false" });
     const badge = (kind, label, value, className, ...content) => h("button", {
