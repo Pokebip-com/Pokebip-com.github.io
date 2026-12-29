@@ -1,0 +1,955 @@
+/*
+ * Page « Mon Arène » : connexion, membres et droits, collection de duos, recherche.
+ * Utilise header.js et utils.js (jData, jsonCache, buildHeader, showToast, removeAccents...).
+ */
+import * as store from "./store.mjs";
+import {
+    newPair, decodePair, encodePair, importTracker, exportTracker, toTrackerKeys,
+    MAX_MOVE, MAX_AWAKENING, MAX_GRID, MAX_LEVEL,
+} from "./tracker.mjs";
+
+const TRACKER_URL = "https://pomasters.github.io/SyncPairsTracker/";
+const INVITE_KEY = "guild-invite";
+const LAST_GUILD_KEY = "guild-last";
+const QUICK_KEY = "guild-quick";
+const LEVELS = [140, 150, 180, 200]; // niveaux proposés d'un clic
+const LONG_PRESS_MS = 450;
+const GAME_MAX_MEMBERS = 20;
+const TYPE_ICONS = ["", "normal", "feu", "eau", "electrik", "plante", "glace", "combat", "poison", "sol", "vol",
+    "psy", "insecte", "roche", "spectre", "dragon", "tenebres", "acier", "fee"];
+const INVITE_FORMAT = /^[\w-]{10,40}\.[\w-]{16,60}$/;
+
+const app = document.getElementById("guildApp");
+
+let user = null;
+let guildIds = [];
+let gid = null;
+let stopWatching = () => {};
+let guild = null, members = null, collections = null;
+
+let allPairs = [];        // duos sortis, du plus récent au plus ancien
+let pairById = new Map();
+let trackerKeysPromise = null;
+
+const view = {
+    tab: "collection",
+    quick: false, // saisie rapide : un clic par changement, comme sur le Tracker
+    collectionUid: null,
+    collection: { text: "", type: "", role: "", show: "all" },
+    search: { ids: [], mode: "all", minMove: 1, minLevel: 0, ex: false, role: false },
+};
+
+/* ---------- Outils ---------- */
+
+function t(key, values = {}) {
+    let text = jData.locale.guild[key] ?? key;
+    for (const [name, value] of Object.entries(values)) text = text.replaceAll(`{${name}}`, () => value);
+    return text;
+}
+
+/* h("div", { class: "x", onclick: f }, "texte", enfant) : le texte n'est jamais interprété comme du HTML */
+function h(tag, props = {}, ...children) {
+    const el = document.createElement(tag);
+    for (const [name, value] of Object.entries(props)) {
+        if (value === undefined || value === null || value === false) continue;
+        if (name.startsWith("on")) el.addEventListener(name.slice(2), value);
+        else if (name === "value" || name === "checked") el[name] = value;
+        else el.setAttribute(name, value === true ? "" : value);
+    }
+    el.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false));
+    return el;
+}
+
+const button = (label, onclick, className = "", props = {}) =>
+    h("button", { type: "button", class: `g-btn ${className}`, onclick, ...props }, label);
+
+const select = (options, value, onchange, props = {}) =>
+    h("select", { onchange: event => onchange(event.target.value), ...props },
+        options.map(([optionValue, label]) => h("option", { value: optionValue, selected: String(optionValue) === String(value) }, label)));
+
+const field = (label, control, className = "") => h("label", { class: `g-field ${className}` }, h("span", {}, label), control);
+
+const normalize = text => removeAccents(text).toLowerCase();
+
+const localGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const localSet = (key, value) => {
+    try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* sans importance */ }
+};
+
+/* Lance une action asynchrone en bloquant son bouton, et affiche une erreur si elle échoue */
+async function run(event, action, errorKey = "error") {
+    const target = event?.currentTarget;
+    if (target) target.disabled = true;
+    try {
+        await action();
+    } catch (error) {
+        console.error(error);
+        showToast(t(errorKey), "error");
+    } finally {
+        if (target) target.disabled = false;
+    }
+}
+
+async function copy(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast(t("copied"));
+    } catch { /* presse-papiers refusé : le texte reste sélectionnable */ }
+}
+
+/* Fenêtre. build(close) renvoie le contenu. */
+function openDialog(title, build) {
+    const dialog = h("dialog", { class: "g-dialog", "aria-label": title });
+    const close = () => dialog.close();
+    dialog.append(
+        h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "g-close", "aria-label": t("close"), onclick: close }, "×")),
+        h("div", { class: "g-dialog-body" }, build(close)),
+    );
+    dialog.addEventListener("close", () => dialog.remove());
+    dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+}
+
+function confirmDialog(message, action, danger = true) {
+    openDialog(t("confirm"), close => [
+        h("p", {}, message),
+        h("div", { class: "g-actions" },
+            button(t("cancel"), close),
+            button(t("confirm"), event => run(event, async () => {
+                await action();
+                close();
+            }), danger ? "g-danger" : "g-primary")),
+    ]);
+}
+
+/* ---------- Données du jeu ---------- */
+
+function buildPairs() {
+    const now = Date.now() / 1000;
+    const { trainerName, trainerVerboseName, monsterName, monsterForm } = jData.lsd;
+    allPairs = jData.slim.guildPairs.map(row => {
+        const [id, icon, type, role, exRole, awakening, rarity, exDate, exRoleDate, weakness, release,
+            nameId, altNameId, monsterId, formId] = row;
+        const trainer = (trainerVerboseName[id] || trainerName[altNameId] || trainerName[nameId]
+            || jData.locale.common.base_trainer_name).replace(/\s+/g, " ");
+        const monster = (monsterName[monsterId] || "") + (formId && monsterForm[formId] ? ` ${monsterForm[formId]}` : "");
+        return {
+            id, type, role, rarity, weakness, release,
+            exRole: exRoleDate >= 0 && exRoleDate <= now ? exRole : -1,
+            hasEx: exDate >= 0 && exDate <= now,
+            awakening: awakening === 1,
+            icon: `./data/icons/trainers/${icon}.png`,
+            trainer, monster,
+            name: `${trainer} & ${monster}`,
+            searchText: normalize(`${trainer} ${monster}`),
+        };
+    }).filter(pair => pair.release <= now).sort((a, b) => b.release - a.release || a.name.localeCompare(b.name));
+    pairById = new Map(allPairs.map(pair => [pair.id, pair]));
+}
+
+/* Liste des identifiants du Tracker : la plus récente sur son site, sinon la copie du dépôt */
+function getTrackerKeys() {
+    trackerKeysPromise ??= (async () => {
+        try {
+            const response = await fetch(`${TRACKER_URL}js/syncpairs.json`, { signal: AbortSignal.timeout(8000) });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return { keys: toTrackerKeys(await response.json()), offline: false };
+        } catch (error) {
+            console.warn("Sync Pairs Tracker:", error);
+            const response = await fetch("./data/custom/tracker-keys.json");
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return { keys: (await response.json()).entries, offline: true };
+        }
+    })();
+    trackerKeysPromise.catch(() => { trackerKeysPromise = null; });
+    return trackerKeysPromise;
+}
+
+const pairIcon = pair => h("img", { class: "g-icon", src: pair.icon, alt: "", loading: "lazy", width: 64, height: 64 });
+const typeIcon = type => TYPE_ICONS[type]
+    ? h("img", { class: "g-type", src: `../images/types/${TYPE_ICONS[type]}-mini.png`, alt: jData.lsd.motifTypeName[type], title: jData.lsd.motifTypeName[type] })
+    : null;
+
+/* "5/5", ou "T3" pour une transcendance de niveau 3 */
+const moveText = move => move > MAX_MOVE ? `T${move - MAX_MOVE}` : `${move}/5`;
+
+function badges(state) {
+    return h("span", { class: "g-badges" },
+        h("b", { class: state.move > MAX_MOVE ? "g-badge g-awakened" : "g-badge" }, moveText(state.move)),
+        h("span", { class: state.star === 6 ? "g-badge g-ex" : "g-badge" }, state.star === 6 ? "EX" : `${state.star}★`),
+        state.role && h("span", { class: "g-badge g-role" }, "R"),
+        state.grid > 0 && h("span", { class: "g-badge" }, `${60 + state.grid * 2}E`),
+        state.level > 0 && h("span", { class: "g-badge" }, t("level_short", { level: state.level })),
+    );
+}
+
+/* ---------- Droits ---------- */
+
+const isOwner = (uid = user.uid) => guild.ownerUid === uid;
+const can = perm => isOwner() || (members.get(user.uid)?.perms || []).includes(perm);
+const memberName = uid => members.get(uid)?.name || "?";
+const sortedMembers = () => [...members.keys()].sort((a, b) => memberName(a).localeCompare(memberName(b)));
+
+function avatar(uid) {
+    const hash = members.get(uid)?.avatar;
+    const discordId = /^discord:(\d+)$/.exec(uid)?.[1];
+    const src = discordId && /^\w{1,64}$/.test(hash || "")
+        ? `https://cdn.discordapp.com/avatars/${discordId}/${hash}.png?size=64`
+        : "https://cdn.discordapp.com/embed/avatars/0.png";
+    return h("img", { class: "g-avatar", src, alt: "", width: 36, height: 36, loading: "lazy", referrerpolicy: "no-referrer" });
+}
+
+/* ---------- Écrans sans Arène ---------- */
+
+function show(...children) {
+    app.replaceChildren(...children);
+}
+
+function showLogin(errorCode) {
+    show(h("section", { class: "g-panel g-center" },
+        h("p", { class: "g-lead" }, localGet(INVITE_KEY) ? t("login_invited") : t("login_intro")),
+        errorCode && h("p", { class: "g-error", role: "alert" }, t(`login_${errorCode}`)),
+        button(t("login"), store.login, "g-discord"),
+        h("p", { class: "g-note" }, t("login_privacy"))));
+}
+
+const logoutButton = () => button(t("logout"), event => run(event, async () => {
+    await store.flush();
+    await store.logout();
+}), "g-link");
+
+/* Accepte un lien complet ou seulement son code */
+function readInvite(text) {
+    const value = text.trim();
+    let invite = value;
+    try {
+        invite = new URL(value).searchParams.get("join") || "";
+    } catch { /* ce n'est pas un lien */ }
+    return INVITE_FORMAT.test(invite) ? invite : null;
+}
+
+async function join(invite) {
+    if (!invite) return showToast(t("join_invalid"), "error");
+    try {
+        const joined = await store.joinGuild(invite);
+        localSet(INVITE_KEY, null);
+        if (!guildIds.includes(joined)) guildIds.push(joined);
+        showToast(t("joined"));
+        openGuild(joined);
+    } catch (error) {
+        console.error(error);
+        localSet(INVITE_KEY, null);
+        showToast(t(error.code === "permission-denied" ? "join_invalid" : "error"), "error");
+        if (!gid) showNoGuild();
+    }
+}
+
+function showNoGuild() {
+    closeGuild();
+    const invite = localGet(INVITE_KEY);
+    if (invite) {
+        show(h("section", { class: "g-panel g-center" },
+            h("p", { class: "g-lead" }, t("join_confirm")),
+            h("div", { class: "g-actions" },
+                button(t("cancel"), () => { localSet(INVITE_KEY, null); openFirstGuild(); }),
+                button(t("join"), event => run(event, () => join(invite)), "g-primary"))));
+        return;
+    }
+
+    const nameInput = h("input", { type: "text", maxlength: 40, required: true });
+    const inviteInput = h("input", { type: "text", required: true, autocomplete: "off" });
+    const form = (title, label, input, submitLabel, action) => h("form", {
+        class: "g-panel",
+        onsubmit: event => {
+            event.preventDefault();
+            const submit = event.currentTarget.querySelector("button");
+            run({ currentTarget: submit }, action);
+        },
+    }, h("h2", {}, title), field(label, input), h("button", { type: "submit", class: "g-btn g-primary" }, submitLabel));
+
+    show(
+        guildIds.length === 0 && h("p", { class: "g-lead" }, t("no_guild")) || "",
+        h("div", { class: "g-columns" },
+            form(t("join_title"), t("join_label"), inviteInput, t("join"), () => join(readInvite(inviteInput.value))),
+            form(t("create_title"), t("guild_name"), nameInput, t("create"), async () => {
+                const name = nameInput.value.trim();
+                if (!name) return;
+                const created = await store.createGuild(name);
+                guildIds.push(created);
+                openGuild(created);
+            })),
+        h("div", { class: "g-actions" },
+            guildIds.length > 0 && button(t("back"), openFirstGuild),
+            guildIds.length === 0 && button(t("delete_data"), () => confirmDialog(t("delete_data_confirm"), async () => {
+                await store.deleteMyData();
+                showToast(t("deleted"));
+            }), "g-link"),
+            logoutButton()));
+}
+
+function openFirstGuild() {
+    const last = localGet(LAST_GUILD_KEY);
+    if (guildIds.length === 0 || localGet(INVITE_KEY)) return showNoGuild();
+    openGuild(guildIds.includes(last) ? last : guildIds[0]);
+}
+
+/* ---------- Arène ouverte ---------- */
+
+function closeGuild() {
+    stopWatching();
+    stopWatching = () => {};
+    gid = guild = members = collections = null;
+}
+
+function openGuild(id) {
+    closeGuild();
+    gid = id;
+    localSet(LAST_GUILD_KEY, id);
+    view.tab = "collection";
+    view.collectionUid = user.uid;
+    show(h("p", { class: "g-lead" }, t("loading")));
+
+    let ready = false;
+    const update = part => {
+        if (!guild || !members || !collections) return;
+        if (!members.has(user.uid)) return; // cache local pas encore à jour
+        if (!members.has(view.collectionUid)) view.collectionUid = user.uid;
+        if (!ready) {
+            ready = true;
+            syncDiscordAvatar();
+            return renderGuild();
+        }
+        refresh(part);
+    };
+    stopWatching = store.watchGuild(id, {
+        onGuild: data => { guild = data; update("guild"); },
+        onMembers: data => { members = data; update("members"); },
+        onCollections: data => { collections = data; update("collections"); },
+        onLost: async removed => {
+            if (gid !== id) return;
+            closeGuild();
+            if (!removed) {
+                show(h("p", { class: "g-error", role: "alert" }, t("error")));
+                return;
+            }
+            document.querySelectorAll(".g-dialog").forEach(dialog => dialog.close());
+            await store.forgetGuild(id).catch(console.error);
+            guildIds = guildIds.filter(other => other !== id);
+            showToast(t("lost"), "error");
+            openFirstGuild();
+        },
+    });
+}
+
+function syncDiscordAvatar() {
+    if (members.get(user.uid).avatar !== user.avatar) store.updateMe(gid, { avatar: user.avatar }).catch(console.error);
+}
+
+/* Mise à jour en temps réel : ne reconstruit que ce qui change, sans perdre la saisie en cours */
+function refresh(part) {
+    if (part !== "collections") {
+        const editing = app.contains(document.activeElement) && document.activeElement.matches("input[type=text]");
+        if (!editing || view.tab !== "members") return renderGuild(true);
+        return;
+    }
+    if (view.tab === "collection") updateCollectionCards();
+    else if (view.tab === "search") renderSearchResults();
+    else renderGuild(true);
+}
+
+function renderGuild(keepScroll = false) {
+    const scroll = window.scrollY;
+    const tabs = [["collection", t("tab_collection")], ["search", t("tab_search")], ["members", t("tab_members")]];
+    const content = { collection: collectionTab, search: searchTab, members: membersTab }[view.tab];
+
+    show(
+        h("div", { class: "g-head" },
+            h("h2", { class: "g-guild-name" }, guild.name),
+            h("nav", { class: "g-tabs" }, tabs.map(([id, label]) =>
+                h("button", {
+                    type: "button", class: "g-tab", "aria-current": view.tab === id ? "page" : null,
+                    onclick: () => { view.tab = id; renderGuild(); },
+                }, label)))),
+        content());
+    if (view.tab === "collection") updateCollectionCards(true);
+    if (view.tab === "search") renderSearchResults();
+    window.scrollTo(0, keepScroll ? scroll : 0);
+}
+
+/* ---------- Collection ---------- */
+
+const typeOptions = () => [["", t("all_types")], ...TYPE_ICONS.map((_, type) => [type, jData.lsd.motifTypeName[type]]).slice(1)];
+const roleOptions = () => [["", t("all_roles")], ...["1", "2", "3", "4", "5", "6"].map(role => [role, jData.locale.common.role_name_standard[role]])];
+const standardRole = role => role === 0 ? 1 : role; // attaquant physique ou spécial
+
+const canEditCollection = uid => uid === user.uid || can("sheets");
+
+function collectionTab() {
+    const uid = view.collectionUid;
+    const filters = view.collection;
+    const setFilter = name => value => { filters[name] = value; updateCollectionCards(true); };
+    const editable = canEditCollection(uid);
+
+    return h("section", {},
+        h("div", { class: "g-panel g-toolbar" },
+            field(t("collection_of"), select(
+                sortedMembers().map(id => [id, id === user.uid ? `${memberName(id)} (${t("me")})` : memberName(id)]),
+                uid, value => { view.collectionUid = value; renderGuild(true); })),
+            h("div", { class: "g-tracker" },
+                h("a", { href: TRACKER_URL, target: "_blank", rel: "noopener" }, t("tracker")),
+                editable && button(t("tracker_import"), () => openImport(uid)),
+                button(t("tracker_export"), event => run(event, () => openExport(uid))))),
+        h("div", { class: "g-panel g-filters" },
+            h("input", {
+                type: "search", placeholder: t("filter_text"), "aria-label": t("filter_text"), value: filters.text,
+                oninput: event => setFilter("text")(event.target.value),
+            }),
+            select(typeOptions(), filters.type, setFilter("type"), { "aria-label": t("all_types") }),
+            select(roleOptions(), filters.role, setFilter("role"), { "aria-label": t("all_roles") }),
+            select([["all", t("show_all")], ["owned", t("show_owned")], ["missing", t("show_missing")]], filters.show, setFilter("show"),
+                { "aria-label": t("show_all") })),
+        editable && h("div", { class: "g-quick-bar" },
+            h("label", { class: "g-check" }, h("input", {
+                type: "checkbox", checked: view.quick,
+                onchange: event => {
+                    view.quick = event.target.checked;
+                    localSet(QUICK_KEY, view.quick ? "1" : "0");
+                    renderGuild(true);
+                },
+            }), t("quick_mode")),
+            view.quick && button(t("quick_add_shown"), addShownPairs)),
+        editable && view.quick && h("p", { class: "g-note" }, t("quick_help")),
+        h("p", { class: "g-count", id: "collectionCount", "aria-live": "polite" }),
+        quickEvents(h("div", { class: `g-grid${editable && view.quick ? " g-grid-quick" : ""}`, id: "collectionGrid" })));
+}
+
+/* ---------- Modification d'un duo ---------- */
+
+/* Enregistre l'état d'un duo (null : non possédé) dans la collection affichée */
+function savePair(uid, pair, state) {
+    const pairs = collections?.get(uid)?.pairs;
+    if (!pairs) return;
+    const text = state ? encodePair(state) : null;
+    if (state) pairs[pair.id] = text;
+    else delete pairs[pair.id];
+    store.savePair(gid, uid, pair.id, text);
+}
+
+/* Le rôle EX demande le 6★ EX : le choisir donne le 6★ EX, et baisser les étoiles le retire */
+function changeState(state, changes) {
+    const next = { ...state, ...changes };
+    if (changes.role) next.star = 6;
+    else if (next.star < 6) next.role = false;
+    return next;
+}
+
+/* ---------- Saisie rapide ---------- */
+
+const removed = new Map(); // dernier état d'un duo décoché par erreur, rendu s'il est recoché
+
+function cycle(values, value, step) {
+    const index = values.indexOf(value);
+    // valeur hors liste (niveau 179) : va à la suivante ou à la précédente
+    if (index === -1) return (step > 0 ? values.find(v => v > value) : values.findLast(v => v < value)) ?? values[0];
+    return values[(index + step + values.length) % values.length];
+}
+
+function quickValues(pair, kind) {
+    const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    switch (kind) {
+        case "move": return range(1, pair.awakening ? MAX_MOVE + MAX_AWAKENING : MAX_MOVE);
+        case "star": return range(pair.rarity, pair.hasEx ? 6 : 5);
+        case "role": return [false, true];
+        case "grid": return range(0, MAX_GRID);
+        case "level": return [0, ...LEVELS];
+    }
+}
+
+function quickChange(card, kind, step) {
+    const uid = view.collectionUid;
+    const pair = pairById.get(card.dataset.id);
+    const text = currentPairs()[pair.id];
+    const removedKey = `${gid} ${uid} ${pair.id}`;
+
+    if (kind === "owned") {
+        if (text !== undefined) removed.set(removedKey, text);
+        savePair(uid, pair, text === undefined ? decodePair(removed.get(removedKey) ?? encodePair(newPair(pair.rarity))) : null);
+    } else {
+        if (text === undefined) return;
+        const state = decodePair(text);
+        savePair(uid, pair, changeState(state, { [kind]: cycle(quickValues(pair, kind), state[kind], step) }));
+    }
+    updateCollectionCards();
+    document.querySelector(`#collectionGrid [data-id="${pair.id}"] [data-kind="${kind}"]`)?.focus({ preventScroll: true });
+}
+
+/* Clic : valeur suivante. Clic droit ou appui long : valeur précédente. */
+function quickEvents(grid) {
+    let timer = null, longPress = false, touch = false;
+    const target = event => {
+        const control = event.target.closest("[data-kind]");
+        return control && { card: control.closest(".g-card"), kind: control.dataset.kind };
+    };
+    const cancel = () => clearTimeout(timer);
+
+    grid.addEventListener("click", event => {
+        const found = target(event);
+        // le clic qui suit un appui long est ignoré (detail vaut 0 au clavier)
+        if (found && !(longPress && event.detail > 0)) quickChange(found.card, found.kind, 1);
+        longPress = false;
+    });
+    grid.addEventListener("contextmenu", event => {
+        const found = target(event);
+        if (!found) return;
+        event.preventDefault();
+        if (!touch && found.kind !== "owned") quickChange(found.card, found.kind, -1);
+    });
+    grid.addEventListener("pointerdown", event => {
+        cancel();
+        touch = event.pointerType !== "mouse";
+        longPress = false;
+        const found = target(event);
+        if (!touch || !found || found.kind === "owned") return;
+        timer = setTimeout(() => {
+            longPress = true;
+            quickChange(found.card, found.kind, -1);
+        }, LONG_PRESS_MS);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(name => grid.addEventListener(name, cancel));
+    return grid;
+}
+
+function addShownPairs() {
+    const uid = view.collectionUid;
+    const missing = [...document.querySelectorAll("#collectionGrid .g-card:not(.g-owned)")].map(card => pairById.get(card.dataset.id));
+    if (missing.length === 0) return showToast(t("quick_add_none"));
+    confirmDialog(t("quick_add_confirm", { count: missing.length }), () => {
+        missing.forEach(pair => savePair(uid, pair, newPair(pair.rarity)));
+        updateCollectionCards();
+    }, false);
+}
+
+function quickCard(pair) {
+    const text = currentPairs()[pair.id];
+    const owned = text !== undefined;
+    const state = owned ? decodePair(text) : null;
+    const control = (kind, label, name, className = "") =>
+        h("button", { type: "button", class: `g-badge g-quick ${className}`, "data-kind": kind, title: name, "aria-label": `${name} : ${label}` }, label);
+
+    const card = h("div", { class: `g-card${owned ? " g-owned" : ""}`, "data-id": pair.id },
+        h("button", { type: "button", class: "g-quick-icon", "data-kind": "owned", "aria-pressed": String(owned), "aria-label": `${pair.name} : ${t("owned")}` }, pairIcon(pair)),
+        h("button", { type: "button", class: "g-quick-name", title: t("details"), onclick: () => openPair(pair) },
+            typeIcon(pair.type), pair.trainer, h("small", {}, pair.monster)),
+        owned && h("span", { class: "g-badges" },
+            control("move", moveText(state.move), t("move_level"), state.move > MAX_MOVE ? "g-awakened" : ""),
+            control("star", state.star === 6 ? "EX" : `${state.star}★`, t("stars"), state.star === 6 ? "g-ex" : ""),
+            pair.exRole >= 0 && control("role", state.role ? "R ✓" : "R –", t("ex_role"), state.role ? "g-role" : ""),
+            control("grid", `${60 + state.grid * 2}E`, t("grid_energy")),
+            control("level", t("level_short", { level: state.level || "?" }), t("pair_level"))));
+    card._state = text;
+    return card;
+}
+
+const currentPairs = () => collections.get(view.collectionUid)?.pairs || {};
+
+function pairCard(pair) {
+    if (view.quick && canEditCollection(view.collectionUid)) return quickCard(pair);
+    const text = currentPairs()[pair.id];
+    const owned = text !== undefined;
+    const card = h("button", {
+        type: "button", class: `g-card${owned ? " g-owned" : ""}`, "data-id": pair.id,
+        onclick: () => openPair(pair),
+    },
+    pairIcon(pair),
+    h("span", { class: "g-card-name" }, typeIcon(pair.type), pair.trainer, h("small", {}, pair.monster)),
+    owned && badges(decodePair(text)));
+    card._state = text;
+    return card;
+}
+
+function updateCollectionCards(rebuild = false) {
+    const grid = document.getElementById("collectionGrid");
+    if (!grid) return;
+    const owned = currentPairs();
+    const { text, type, role, show: shown } = view.collection;
+    const words = normalize(text).split(/\s+/).filter(Boolean);
+
+    // Un duo modifié reste affiché jusqu'au prochain changement de filtre
+    if (rebuild) {
+        const pairs = allPairs.filter(pair => words.every(word => pair.searchText.includes(word))
+            && (!type || pair.type === Number(type))
+            && (!role || standardRole(pair.role) === Number(role) || standardRole(pair.exRole) === Number(role))
+            && (shown === "all" || (pair.id in owned) === (shown === "owned")));
+        grid.replaceChildren(...(pairs.length ? pairs.map(pairCard) : [h("p", { class: "g-lead" }, t("no_result"))]));
+    } else {
+        for (const card of grid.querySelectorAll(".g-card")) {
+            if (card._state !== owned[card.dataset.id]) card.replaceWith(pairCard(pairById.get(card.dataset.id)));
+        }
+    }
+
+    const count = Object.keys(owned).filter(id => pairById.has(id)).length;
+    document.getElementById("collectionCount").textContent =
+        `${t("owned_count", { owned: count, total: allPairs.length })} · ${t("shown_count", { count: grid.querySelectorAll(".g-card").length })}`
+        + (canEditCollection(view.collectionUid) ? "" : ` · ${t("read_only")}`);
+}
+
+/* Fenêtre d'un duo. Chaque changement est enregistré aussitôt. */
+function openPair(pair) {
+    const uid = view.collectionUid, guildId = gid;
+    const editable = canEditCollection(uid);
+    if (!editable && currentPairs()[pair.id] === undefined) return;
+
+    openDialog(pair.name, () => {
+        const body = h("div", { class: "g-pair" });
+        const saved = currentPairs()[pair.id];
+        let owned = saved !== undefined;
+        let state = owned ? decodePair(saved) : newPair(pair.rarity);
+
+        const save = () => {
+            if (gid !== guildId) return;
+            savePair(uid, pair, owned ? state : null);
+            updateCollectionCards();
+        };
+        const set = changes => {
+            state = changeState(state, changes);
+            owned = true;
+            save();
+            render();
+        };
+        const choices = (label, options, value, onselect) => h("fieldset", { disabled: !editable }, h("legend", {}, label),
+            h("div", { class: "g-choices" }, options.map(([optionValue, text]) => h("button", {
+                type: "button", class: "g-choice", "aria-pressed": String(owned && optionValue === value),
+                onclick: () => onselect(optionValue),
+            }, text))));
+
+        const render = () => {
+            const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+            const focused = document.activeElement?.closest(".g-pair") ? document.activeElement.textContent : null;
+            const maxStar = pair.hasEx ? 6 : 5;
+            body.replaceChildren(
+                h("div", { class: "g-pair-head" }, pairIcon(pair),
+                    h("label", { class: "g-check" },
+                        h("input", {
+                            type: "checkbox", checked: owned, disabled: !editable,
+                            onchange: event => { owned = event.target.checked; save(); render(); },
+                        }), t("owned"))),
+                choices(t("move_level"), range(1, MAX_MOVE).map(n => [n, String(n)]), Math.min(state.move, MAX_MOVE), move => set({ move })),
+                ...(pair.awakening ? [choices(t("awakening"),
+                    [[MAX_MOVE, "0"], ...range(1, MAX_AWAKENING).map(n => [MAX_MOVE + n, `T${n}`])],
+                    state.move >= MAX_MOVE ? state.move : null, move => set({ move }))] : []),
+                choices(t("stars"), range(pair.rarity, maxStar).map(n => [n, n === 6 ? "6★ EX" : `${n}★`]), state.star, star => set({ star })),
+                ...(pair.exRole >= 0 ? [choices(`${t("ex_role")} (${jData.locale.common.role_name_standard[pair.exRole]})`,
+                    [[false, t("locked")], [true, t("unlocked")]], state.role, role => set({ role }))] : []),
+                choices(t("grid_energy"), range(0, MAX_GRID).map(n => [n, String(60 + n * 2)]), state.grid, grid => set({ grid })),
+                choices(t("pair_level"), [[0, t("unknown")], ...LEVELS.map(n => [n, String(n)])], state.level, level => set({ level })),
+                h("input", {
+                    type: "number", min: 1, max: MAX_LEVEL, value: state.level || "", disabled: !editable, "aria-label": t("pair_level"),
+                    onchange: event => set({ level: Math.min(MAX_LEVEL, Math.max(0, Math.trunc(Number(event.target.value)) || 0)) }),
+                }));
+            // garde le focus sur le même bouton (navigation au clavier)
+            if (focused) [...body.querySelectorAll("button")].find(el => el.textContent === focused)?.focus();
+        };
+        render();
+        return body;
+    });
+}
+
+/* ---------- Sync Pairs Tracker ---------- */
+
+function openImport(uid) {
+    const guildId = gid;
+    openDialog(`${t("tracker")} : ${t("tracker_import")}`, close => {
+        const input = h("textarea", { rows: 6, spellcheck: "false", "aria-label": t("tracker_code"), placeholder: '{"001|0025":"0|1|0|000|0|0"...' });
+        const message = h("p", { class: "g-error", role: "alert" });
+        return [
+            h("p", {}, t("tracker_import_help")),
+            input,
+            h("p", { class: "g-note" }, t("tracker_import_warning")),
+            message,
+            h("div", { class: "g-actions" },
+                button(t("cancel"), close),
+                button(t("tracker_import"), event => run(event, async () => {
+                    message.textContent = "";
+                    const { keys } = await getTrackerKeys();
+                    const current = Object.fromEntries(Object.entries(collections.get(uid)?.pairs || {}).map(([id, text]) => [id, decodePair(text)]));
+                    let result;
+                    try {
+                        result = importTracker(input.value.trim(), keys, new Set(pairById.keys()), current);
+                    } catch (error) {
+                        message.textContent = t(`tracker_${error.message}`);
+                        return;
+                    }
+                    const pairs = Object.fromEntries(Object.entries(result.pairs).map(([id, pair]) => [id, encodePair(pair)]));
+                    await store.replaceCollection(guildId, uid, pairs, result.extra);
+                    close();
+                    if (result.newer) openDialog(t("tracker"), () => h("p", {}, t("tracker_newer")));
+                    showToast([t("tracker_imported", { count: Object.keys(pairs).length }),
+                        result.invalid.length && t("tracker_ignored", { count: result.invalid.length })].filter(Boolean).join(" "));
+                }), "g-primary")),
+        ];
+    });
+}
+
+async function openExport(uid) {
+    const { keys, offline } = await getTrackerKeys();
+    const { pairs = {}, extra = {} } = collections.get(uid) || {};
+    const decoded = Object.fromEntries(Object.entries(pairs).map(([id, text]) => [id, decodePair(text)]));
+    const { code, missing } = exportTracker(decoded, extra, keys);
+    openDialog(`${t("tracker")} : ${t("tracker_export")}`, close => [
+        h("p", {}, t("tracker_export_help")),
+        h("textarea", { rows: 6, readonly: true, "aria-label": t("tracker_code"), onfocus: event => event.target.select() }, code),
+        h("p", { class: "g-note" }, t("tracker_export_level")),
+        offline && h("p", { class: "g-note" }, t("tracker_offline")),
+        missing.length > 0 && h("p", { class: "g-note" }, t("tracker_missing", { names: missing.map(id => pairById.get(id)?.name || id).join(", ") })),
+        h("div", { class: "g-actions" }, button(t("close"), close), button(t("copy"), () => copy(code), "g-primary")),
+    ].filter(Boolean));
+}
+
+/* ---------- Recherche ---------- */
+
+function searchTab() {
+    const search = view.search;
+    const update = changes => { Object.assign(search, changes); renderSearchResults(); };
+
+    const suggestions = h("ul", { class: "g-suggestions" });
+    const input = h("input", {
+        type: "search", "aria-label": t("search_add"), placeholder: t("filter_text"), autocomplete: "off",
+        oninput: () => {
+            const words = normalize(input.value).split(/\s+/).filter(Boolean);
+            const found = words.length === 0 ? [] : allPairs
+                .filter(pair => !search.ids.includes(pair.id) && words.every(word => pair.searchText.includes(word))).slice(0, 12);
+            suggestions.replaceChildren(...found.map(pair => h("li", {}, h("button", {
+                type: "button",
+                onclick: () => { search.ids.push(pair.id); renderGuild(true); document.querySelector(".g-search input[type=search]").focus({ preventScroll: true }); },
+            }, pairIcon(pair), typeIcon(pair.type), pair.name))));
+        },
+        onkeydown: event => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            suggestions.querySelector("button")?.click();
+        },
+    });
+
+    return h("section", { class: "g-search" },
+        h("div", { class: "g-panel" },
+            h("p", {}, t("search_help")),
+            h("div", { class: "g-chips" }, search.ids.map(id => pairById.get(id)).map(pair => h("span", { class: "g-chip" },
+                pairIcon(pair), pair.name,
+                h("button", {
+                    type: "button", "aria-label": `${t("remove")} ${pair.name}`,
+                    onclick: () => { search.ids = search.ids.filter(id => id !== pair.id); renderGuild(true); },
+                }, "×")))),
+            field(t("search_add"), input),
+            suggestions,
+            h("div", { class: "g-filters" },
+                select([["all", t("mode_all")], ["any", t("mode_any")]], search.mode, mode => update({ mode }), { "aria-label": t("tab_search") }),
+                field(t("min_move"), select([[1, t("any")], ...[2, 3, 4, 5].map(n => [n, `${n}/5`]), ...[6, 7, 8, 9, 10].map(n => [n, moveText(n)])],
+                    search.minMove, value => update({ minMove: Number(value) }))),
+                field(t("min_level"), select([[0, t("any")], ...[140, 150, 180, 200].map(n => [n, String(n)])],
+                    search.minLevel, value => update({ minLevel: Number(value) }))),
+                h("label", { class: "g-check" }, h("input", { type: "checkbox", checked: search.ex, onchange: e => update({ ex: e.target.checked }) }), t("need_ex")),
+                h("label", { class: "g-check" }, h("input", { type: "checkbox", checked: search.role, onchange: e => update({ role: e.target.checked }) }), t("need_role")))),
+        h("div", { id: "searchResults", "aria-live": "polite" }));
+}
+
+function renderSearchResults() {
+    const container = document.getElementById("searchResults");
+    if (!container) return;
+    const search = view.search;
+    const pairs = search.ids.map(id => pairById.get(id));
+    if (pairs.length === 0) return container.replaceChildren();
+
+    // Un niveau inconnu (0) n'écarte pas le membre : le Tracker ne donne pas cette information
+    const matches = state => state && state.move >= search.minMove
+        && (state.level === 0 || state.level >= search.minLevel)
+        && (!search.ex || state.star === 6) && (!search.role || state.role);
+    const score = state => state.move * 1000 + (state.star === 6 ? 500 : 0) + (state.role ? 300 : 0) + state.grid * 20 + state.level;
+
+    const rows = sortedMembers().map(uid => {
+        const owned = collections.get(uid)?.pairs || {};
+        const states = pairs.map(pair => owned[pair.id] === undefined ? null : decodePair(owned[pair.id]));
+        const ok = states.map(matches);
+        return { uid, states, ok, count: ok.filter(Boolean).length, score: states.reduce((sum, state, i) => sum + (ok[i] ? score(state) : 0), 0) };
+    }).filter(row => search.mode === "all" ? row.count === pairs.length : row.count > 0)
+        .sort((a, b) => b.count - a.count || b.score - a.score);
+
+    const unknownLevel = search.minLevel > 0 && rows.some(row => row.states.some((state, i) => row.ok[i] && state.level === 0));
+    container.replaceChildren(
+        h("p", { class: "g-count" }, rows.length ? t("search_count", { count: rows.length, total: members.size }) : t("search_none")),
+        rows.length ? h("div", { class: "g-table" }, h("table", { class: "bipcode" },
+            h("thead", {}, h("tr", {}, h("th", {}, t("member")), pairs.map(pair => h("th", {}, pairIcon(pair), h("span", {}, pair.trainer))))),
+            h("tbody", {}, rows.map(row => h("tr", {},
+                h("th", { scope: "row" }, h("button", {
+                    type: "button", class: "g-member-link", title: t("see_collection"),
+                    onclick: () => showCollection(row.uid),
+                }, memberName(row.uid))),
+                row.states.map((state, i) => h("td", { class: row.ok[i] ? "" : "g-weak" }, !state ? "–" : [
+                    badges(state),
+                    search.minLevel > 0 && state.level === 0 && h("small", {}, t("level_short", { level: "?" }))].filter(Boolean)))))))) : "",
+        unknownLevel ? h("p", { class: "g-note" }, t("search_level_note")) : "");
+}
+
+function showCollection(uid) {
+    view.collectionUid = uid;
+    view.tab = "collection";
+    view.collection.show = "owned";
+    renderGuild();
+}
+
+/* ---------- Membres ---------- */
+
+const inviteLink = () => {
+    const url = new URL("./guild.html", location.href);
+    url.search = new URLSearchParams({ join: `${gid}.${guild.inviteCode}` });
+    url.hash = "";
+    return url.href;
+};
+
+function membersTab() {
+    const owner = isOwner(), manage = can("members");
+    const nameForm = (label, value, action) => {
+        const input = h("input", { type: "text", maxlength: 40, required: true, value });
+        return h("form", {
+            class: "g-inline",
+            onsubmit: event => {
+                event.preventDefault();
+                const name = input.value.trim();
+                if (name) run({ currentTarget: event.currentTarget.querySelector("button") }, async () => {
+                    document.activeElement?.blur();
+                    await action(name);
+                    showToast(t("saved"));
+                });
+            },
+        }, field(label, input), h("button", { type: "submit", class: "g-btn" }, t("save")));
+    };
+
+    return h("section", {},
+        h("p", { class: "g-count" }, t("members_count", { count: members.size }),
+            members.size > GAME_MAX_MEMBERS && h("span", { class: "g-error" }, ` ${t("members_over")}`)),
+        h("ul", { class: "g-members" }, sortedMembers().map(uid => memberRow(uid, owner, manage))),
+
+        manage && h("div", { class: "g-panel" },
+            h("h3", {}, t("invite")),
+            h("p", {}, t("invite_help")),
+            h("input", { type: "url", readonly: true, value: inviteLink(), "aria-label": t("invite"), onfocus: event => event.target.select() }),
+            h("div", { class: "g-actions" },
+                button(t("invite_renew"), event => run(event, async () => {
+                    await store.renewInvite(gid);
+                    showToast(t("invite_renewed"));
+                })),
+                button(t("invite_copy"), () => copy(inviteLink()), "g-primary"))),
+
+        h("div", { class: "g-panel" },
+            h("h3", {}, t("settings")),
+            nameForm(t("my_name"), memberName(user.uid), name => store.updateMe(gid, { name })),
+            owner && nameForm(t("guild_name"), guild.name, name => store.renameGuild(gid, name)),
+            guildIds.length > 1 && h("div", { class: "g-field" }, h("span", {}, t("my_guilds")), guildSwitcher()),
+            h("div", { class: "g-actions" },
+                button(t("other_guild"), showNoGuild),
+                owner
+                    ? button(t("delete_guild"), () => confirmDialog(t("delete_guild_confirm"), () => quit(store.deleteGuild)), "g-danger")
+                    : button(t("leave"), () => confirmDialog(t("leave_confirm"), () => quit(store.leaveGuild)), "g-danger"),
+                logoutButton()),
+            owner && members.size > 1 && h("p", { class: "g-note" }, t("leave_owner"))));
+}
+
+/* Le nom des autres Arènes n'est pas chargé : un simple bouton passe à la suivante */
+function guildSwitcher() {
+    return h("span", { class: "g-actions g-start" }, guildIds.map((id, i) =>
+        button(id === gid ? guild.name : `#${i + 1}`, () => openGuild(id), id === gid ? "g-primary" : "")));
+}
+
+async function quit(action) {
+    const leaving = gid;
+    stopWatching(); // sinon la perte d'accès serait prise pour une exclusion
+    try {
+        await action(leaving);
+    } catch (error) {
+        openGuild(leaving);
+        throw error;
+    }
+    closeGuild();
+    guildIds = guildIds.filter(id => id !== leaving);
+    openFirstGuild();
+}
+
+function memberRow(uid, owner, manage) {
+    const member = members.get(uid);
+    const collection = collections.get(uid);
+    const count = Object.keys(collection?.pairs || {}).filter(id => pairById.has(id)).length;
+    const date = collection?.updatedAt?.toDate?.().toLocaleDateString(locale);
+    const perms = member.perms || [];
+
+    const permBox = perm => h("label", { class: "g-check" }, h("input", {
+        type: "checkbox", checked: perms.includes(perm),
+        onchange: event => run(event, () => store.setPerms(gid, uid,
+            event.target.checked ? [...perms, perm] : perms.filter(other => other !== perm))),
+    }), t(`perm_${perm}`));
+
+    return h("li", { class: "g-panel g-member" },
+        avatar(uid),
+        h("div", { class: "g-member-main" },
+            h("strong", {}, member.name), uid === user.uid && ` (${t("me")})`,
+            isOwner(uid) && h("span", { class: "g-badge g-ex" }, t("leader")),
+            h("small", {}, t("pairs_count", { count }), date && count > 0 && `, ${t("updated", { date })}`),
+            owner && !isOwner(uid) && h("div", { class: "g-perms" }, permBox("members"), permBox("sheets")),
+            !owner && perms.some(perm => perm === "members" || perm === "sheets")
+                && h("small", {}, `${t("rights")} : ${["members", "sheets"].filter(perm => perms.includes(perm)).map(perm => t(`perm_${perm}`)).join(", ")}`)),
+        h("div", { class: "g-member-actions" },
+            button(t("see_collection"), () => showCollection(uid)),
+            owner && !isOwner(uid) && button(t("transfer"), () => confirmDialog(t("transfer_confirm", { name: member.name }), () => store.transferGuild(gid, uid))),
+            manage && !isOwner(uid) && uid !== user.uid
+                && button(t("kick"), () => confirmDialog(t("kick_confirm", { name: member.name }), () => store.removeMember(gid, uid)), "g-danger")));
+}
+
+/* ---------- Démarrage ---------- */
+
+async function loadGameData() {
+    const localeFile = lang => `./data/locales/${lang}/guild.json`;
+    jsonCache.preloadPromise(localeFile(["fr", "en"].includes(lng) ? lng : "en"), "locale", "guild", false);
+    jsonCache.preloadSlim("guild/pairs", "guildPairs", true);
+    ["monster_form", "monster_name", "motif_type_name", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
+    await buildHeader();
+    buildPairs();
+    document.title = `${t("title")} - Pokémon Masters EX`;
+    document.getElementById("pageTitle").textContent = t("title");
+}
+
+async function init() {
+    // Une invitation est gardée pendant la connexion Discord
+    const invite = new URLSearchParams(location.search).get("join");
+    if (invite !== null) {
+        if (INVITE_FORMAT.test(invite)) localSet(INVITE_KEY, invite);
+        const url = new URL(location.href);
+        url.searchParams.delete("join");
+        history.replaceState(null, "", url);
+    }
+
+    view.quick = localGet(QUICK_KEY) === "1";
+    await loadGameData();
+    if (!store.isConfigured()) return show(h("p", { class: "g-lead" }, t("not_configured")));
+    show(h("p", { class: "g-lead" }, t("loading")));
+    store.setSaveErrorHandler(() => showToast(t("save_error"), "error"));
+
+    let current;
+    const onUser = async (nextUser, loginError) => {
+        current = nextUser;
+        user = nextUser;
+        closeGuild();
+        if (!user) return showLogin(loginError);
+        guildIds = await store.getGuildIds();
+        if (current !== nextUser) return; // une autre connexion a eu lieu entre-temps
+        openFirstGuild();
+    };
+    await store.start((nextUser, loginError) => onUser(nextUser, loginError).catch(fail));
+}
+
+function fail(error) {
+    console.error(error);
+    const text = jData.locale.guild ? t("error") : "Error";
+    show(h("p", { class: "g-error", role: "alert" }, text));
+}
+
+init().catch(fail);

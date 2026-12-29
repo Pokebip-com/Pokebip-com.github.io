@@ -19,6 +19,8 @@
  *       (and only the referenced rows of ItemSet). See PAGES below.
  *   - item-names.json
  *       What getItemName() needs to build the names that are not directly in the lsd files (see step 5).
+ *   - guild/pairs.json
+ *       The list of the sync pairs used by the guild page (see step 6).
  *   - abbr/<lang>.json
  *       Abbreviated names of the sync grid tiles, from masters/tools/abbr/<lang>.json (see build-abbr.js).
  *
@@ -260,6 +262,47 @@ writeJson(path.join(OUT_DIR, "item-names.json"), {
     193: sharedNames("193"),
     250: sharedNames("25"),
 });
+
+// 6. Sync pairs of the guild page (js/guild/): guild/pairs.json
+//    One row per sync pair, without the eggs and the other forms of the player's Alcremie:
+//    [trainerId, icon, type, role, EX role (-1: none), superawakening (0/1), lowest rarity,
+//     6★ EX date (-1: none), EX role date (-1: none), weakness, release date,
+//     trainer name id, alternative trainer name id, Pokémon name id, Pokémon form id]
+//    Dates are timestamps in seconds, 0 when the content has always been available.
+const EGG_SCOUT_METHOD = 3;
+const ALCREMIE_OTHER_FORMS = ["18000020871", "18000020881", "18000020891", "18000020901", "18000020911", "18000020921"];
+const indexBy = (proto, key) => new Map(readEntries(proto).map(row => [String(row[key]), row]));
+const trainerBases = indexBy("TrainerBase", "id"), monsters = indexBy("Monster", "monsterId");
+const monsterBases = indexBy("MonsterBase", "monsterBaseId"), schedules = indexBy("Schedule", "scheduleId");
+const exRoles = indexBy("TrainerExRole", "trainerId"), superawakenings = indexBy("TrainerSpecialAwaking", "trainerId");
+const startDate = scheduleId => {
+    if (!scheduleId || scheduleId.startsWith("NEVER")) return -1;
+    return parseInt(schedules.get(scheduleId)?.startDate) || 0;
+};
+
+const guildPairs = [];
+for (const trainer of readEntries("Trainer")) {
+    const release = startDate(trainer.scheduleId);
+    if (release === -1 || trainer.scoutMethod === EGG_SCOUT_METHOD || ALCREMIE_OTHER_FORMS.includes(trainer.trainerId)) continue;
+
+    const tb = trainerBases.get(String(trainer.trainerBaseId));
+    const mb = monsterBases.get(String(monsters.get(trainer.monsterId).monsterBaseId));
+    const exRole = exRoles.get(trainer.trainerId);
+    // Same name as getUID() in utils.js
+    const icon = `${tb.actorId === "hero" ? "8000_00" : tb.actorId.substring(2, 9)}-` +
+        `${String(mb.dexNumber).padStart(4, "0")}_${String(mb.actorVariant).padStart(2, "0")}${mb.isShiny ? "s" : ""}`;
+
+    guildPairs.push([
+        trainer.trainerId, icon, trainer.type, trainer.role, exRole ? exRole.role : -1,
+        superawakenings.has(trainer.trainerId) ? 1 : 0, trainer.rarity,
+        startDate(trainer.exScheduleId), exRole ? startDate(exRole.scheduleId) : -1, trainer.weakness, release,
+        tb.trainerNameId, tb.altTrainerNameId, mb.monsterNameId, mb.formId || 0,
+    ]);
+}
+const GUILD_DIR = path.join(OUT_DIR, "guild");
+fs.mkdirSync(GUILD_DIR, { recursive: true });
+writeJson(path.join(GUILD_DIR, "pairs.json"), { entries: guildPairs });
+console.log(`data-slim/guild: ${guildPairs.length} sync pairs.`);
 
 console.log(`data-slim: ${written} file(s) written, ${unchanged} unchanged, ${removed} removed ` +
     `(${Object.keys(digits).length} digit ids, ${panelsByTrainer.size} sync pairs).`);

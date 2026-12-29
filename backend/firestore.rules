@@ -1,0 +1,126 @@
+rules_version = '2';
+
+// Règles de la page « Mon Arène » : à coller dans la console Firebase (Firestore Database > Règles).
+//
+//   users/{uid}                      liste des Arènes de la personne (elle seule y accède)
+//   users/{uid}/backup/collection    copie de sa collection quand elle n'est dans aucune Arène
+//   guilds/{gid}                     nom, chef (ownerUid), code d'invitation
+//   guilds/{gid}/members/{uid}       pseudo, avatar, droits
+//   guilds/{gid}/collections/{uid}   duos du membre
+//
+// Le chef est la personne indiquée par ownerUid : il a tous les droits.
+// Les droits « plan », « tickets » et « library » serviront aux prochaines étapes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function guild(gid) {
+      return get(/databases/$(database)/documents/guilds/$(gid)).data;
+    }
+
+    function isMember(gid) {
+      return signedIn() && exists(/databases/$(database)/documents/guilds/$(gid)/members/$(request.auth.uid));
+    }
+
+    function isOwner(gid) {
+      return signedIn() && guild(gid).ownerUid == request.auth.uid;
+    }
+
+    function hasPerm(gid, perm) {
+      return isMember(gid) && (isOwner(gid)
+        || perm in get(/databases/$(database)/documents/guilds/$(gid)/members/$(request.auth.uid)).data.perms);
+    }
+
+    function validName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 40;
+    }
+
+    function validCollection(data) {
+      return data.keys().hasOnly(['pairs', 'extra', 'updatedAt'])
+        && data.keys().hasAll(['pairs', 'extra', 'updatedAt'])
+        && data.pairs is map && data.pairs.size() <= 3000
+        && data.extra is map && data.extra.size() <= 3000
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['guilds'])
+        && request.resource.data.guilds is list
+        && request.resource.data.guilds.size() <= 10;
+
+      match /backup/collection {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid) && validCollection(request.resource.data);
+      }
+    }
+
+    match /guilds/{gid} {
+      allow get: if isMember(gid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'inviteCode', 'createdAt'])
+        && validName(request.resource.data.name)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.inviteCode is string && request.resource.data.inviteCode.size() >= 16
+        && request.resource.data.createdAt == request.time;
+      // Le chef peut renommer l'Arène ou la confier à un autre membre
+      allow update: if (isOwner(gid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'ownerUid', 'inviteCode'])
+          && validName(request.resource.data.name)
+          && request.resource.data.inviteCode is string && request.resource.data.inviteCode.size() >= 16
+          && exists(/databases/$(database)/documents/guilds/$(gid)/members/$(request.resource.data.ownerUid)))
+        // Le droit « membres » permet de changer le lien d'invitation
+        || (hasPerm(gid, 'members')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteCode'])
+          && request.resource.data.inviteCode is string && request.resource.data.inviteCode.size() >= 16);
+      allow delete: if isOwner(gid);
+
+      match /members/{uid} {
+        allow read: if isMember(gid) || isSelf(uid);
+        allow create: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['name', 'avatar', 'perms', 'joinedAt', 'inviteCode'])
+          && validName(request.resource.data.name)
+          && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 64
+          && request.resource.data.perms == []
+          && request.resource.data.joinedAt == request.time
+          && ( // création de l'Arène, dans la même opération
+            (!exists(/databases/$(database)/documents/guilds/$(gid))
+              && getAfter(/databases/$(database)/documents/guilds/$(gid)).data.ownerUid == uid)
+            // ou lien d'invitation valide
+            || (exists(/databases/$(database)/documents/guilds/$(gid))
+              && request.resource.data.inviteCode == guild(gid).inviteCode));
+        allow update: if
+          // chacun change son pseudo et son avatar
+          (isSelf(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatar'])
+            && validName(request.resource.data.name)
+            && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 64)
+          // seul le chef donne des droits
+          || (isOwner(gid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['perms'])
+            && request.resource.data.perms is list
+            && request.resource.data.perms.hasOnly(['plan', 'tickets', 'members', 'sheets', 'library']));
+        // On ne peut pas retirer le chef : il doit d'abord confier l'Arène, ou la supprimer
+        allow delete: if (isSelf(uid) || hasPerm(gid, 'members'))
+          && (guild(gid).ownerUid != uid || !existsAfter(/databases/$(database)/documents/guilds/$(gid)));
+      }
+
+      match /collections/{uid} {
+        allow read: if isMember(gid) || isSelf(uid);
+        allow create, update: if isMember(gid)
+          && (isSelf(uid) || hasPerm(gid, 'sheets'))
+          && exists(/databases/$(database)/documents/guilds/$(gid)/members/$(uid))
+          && validCollection(request.resource.data);
+        allow delete: if isSelf(uid) || isOwner(gid);
+      }
+    }
+  }
+}
