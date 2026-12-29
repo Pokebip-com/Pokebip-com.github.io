@@ -391,14 +391,6 @@
     margin-right: 3px;
 }
 
-.g-badges {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 3px;
-    margin-top: auto;
-}
-
 .g-badge {
     padding: 0 5px;
     border-radius: 3px;
@@ -412,16 +404,6 @@
 .g-ex {
     background: #ffe08a;
     color: #4a3500;
-}
-
-.g-role {
-    background: #cfe9d3;
-    color: #14401d;
-}
-
-.g-awakened {
-    background: #5b3f9e;
-    color: #fff;
 }
 
 /* Fenêtres */
@@ -534,14 +516,21 @@
 }
 
 /* Filtres de la collection */
+.g-filter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.g-filter-head strong {
+    margin-right: auto;
+}
+
 .g-filter-panel summary {
     min-height: 28px;
     font-weight: 600;
     cursor: pointer;
-}
-
-.g-filter-panel h3 {
-    margin-top: 14px;
 }
 
 .g-filter-panel fieldset {
@@ -556,14 +545,42 @@
     font-weight: 600;
 }
 
+.g-filter-section {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid #c9d6e4;
+}
+
+.g-filter-section > fieldset:first-of-type {
+    margin-top: 6px;
+}
+
 .g-choice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 6px;
+}
+
+/* « 3 » puis l'étoile */
+.g-choices-star .g-choice-icon, .g-choices-rarity .g-choice-icon {
+    flex-direction: row-reverse;
+    gap: 2px;
+}
+
+.g-choice-image {
     display: inline-grid;
     place-items: center;
-    padding: 4px 6px;
+}
+
+.g-choice-image img {
+    grid-area: 1 / 1;
 }
 
 .g-choice-icon[aria-pressed=true] {
     background: #cfe3f7;
+    color: #222;
     box-shadow: inset 0 0 0 2px var(--g-blue);
 }
 
@@ -572,22 +589,56 @@
     height: 26px;
 }
 
+.g-choices-star img, .g-choices-rarity img {
+    height: 20px;
+}
+
+.g-choices-move .g-choice-image img {
+    height: 32px;
+}
+
+.g-choices-move .g-choice-image .g-choice-overlay {
+    height: 18px;
+}
+
+/* « ET » / « OU » à côté du nom d'un groupe */
+legend .g-mode {
+    min-height: 0;
+    margin-left: 8px;
+    padding: 2px 8px;
+    font-size: 12px;
+}
+
 /* Recherche */
 .g-found-pairs {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, 96px);
+    gap: 6px;
     margin: 8px 0;
     padding: 0;
     list-style: none;
 }
 
-.g-found-pairs li {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    text-align: center;
+/* Tuile de la recherche : 96 pixels au lieu de 128, avec un rôle EX un peu agrandi pour rester lisible */
+.g-still {
+    width: 96px;
+    margin: 0 auto;
+}
+
+.g-still .g-tile-icon {
+    display: block;
+}
+
+.g-still .g-tile-badge {
+    cursor: default;
+}
+
+.g-still .g-tile-role {
+    top: calc(46 * var(--u));
+}
+
+.g-still .g-tile-role img {
+    width: calc(32 * var(--u));
 }
 
 .g-chips {
@@ -673,8 +724,8 @@
     color: #5c6670;
 }
 
-.g-weak .g-badges {
-    opacity: .6;
+.g-weak .g-still {
+    opacity: .4;
 }
 
 .g-member-link {

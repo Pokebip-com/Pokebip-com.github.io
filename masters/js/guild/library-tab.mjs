@@ -4,12 +4,14 @@
  */
 import * as store from "./store.mjs";
 import { t, h, button, select, field, run, openDialog, confirmDialog, normalize } from "./ui.mjs";
+import { modeButton } from "./filters.mjs";
 
 const MAX_LISTED_ROUND = 30;
 
 export function createLibraryTab(ctx) {
     let items = null, failed = false, stop = null;
     const filters = { text: "", type: 0, round: 0, rule: 0 };
+    const modes = {}; // { between: "or" } : un seul des filtres suffit
 
     const ruleName = rule => {
         const [nameKey, descriptionKey] = jData.slim.guildGvg.rules[rule] || [];
@@ -96,7 +98,12 @@ export function createLibraryTab(ctx) {
     function results() {
         const words = normalize(filters.text).split(/\s+/).filter(Boolean);
         // Une fiche « tous » convient à chaque valeur du filtre
-        const shown = items.filter(item => ["type", "round", "rule"].every(key => !filters[key] || !item[key] || item[key] === filters[key])
+        const used = ["type", "round", "rule"].filter(key => filters[key]);
+        const matches = item => {
+            const suits = key => !item[key] || item[key] === filters[key];
+            return used.length === 0 || (modes.between === "or" ? used.some(suits) : used.every(suits));
+        };
+        const shown = items.filter(item => matches(item)
             && words.every(word => normalize(`${item.title} ${item.text}`).includes(word)))
             .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         return shown.length ? shown.map(itemRow) : [h("li", { class: "g-lead" }, t(items.length ? "library_none" : "library_empty"))];
@@ -119,7 +126,8 @@ export function createLibraryTab(ctx) {
                 }),
                 select(types(t("all_types")), filters.type, set("type"), { "aria-label": t("library_type") }),
                 select(rounds(t("all_rounds")), filters.round, set("round"), { "aria-label": t("round") }),
-                select(rules(t("all_rules")), filters.rule, set("rule"), { "aria-label": t("rule") })),
+                select(rules(t("all_rules")), filters.rule, set("rule"), { "aria-label": t("rule") }),
+                modeButton(modes, "between", "and", "filters_between", "filters_between", () => container.replaceChildren(...results()))),
             ctx.can("library") && h("div", { class: "g-actions g-start" }, button(t("library_add"), () => openItem(), "g-primary", { "data-key": "library-add" })),
             container);
     }

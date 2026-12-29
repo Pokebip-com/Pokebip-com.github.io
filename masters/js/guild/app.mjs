@@ -47,8 +47,8 @@ const view = {
     tab: "collection",
     details: false, // un clic sur un duo ouvre sa fiche au lieu de le modifier
     collectionUid: null,
-    collection: { text: "", show: "all", sort: "newest", selected: {}, open: false },
-    search: { ids: [], mode: "all", minMove: 1, minLevel: 0, ex: false, role: false, selected: {}, open: false },
+    collection: { text: "", show: "all", sort: "newest", selected: {}, modes: {}, unfolded: {} },
+    search: { ids: [], mode: "all", minMove: 1, minLevel: 0, ex: false, role: false, selected: {}, modes: {}, unfolded: {} },
 };
 
 /* ---------- Données du jeu ---------- */
@@ -58,7 +58,7 @@ function buildPairs() {
     const { trainerName, trainerVerboseName, monsterName, monsterForm } = jData.lsd;
     allPairs = jData.slim.guildPairs.map(row => {
         const [id, icon, type, role, exRole, awakening, rarity, exDate, exRoleDate, weakness, release,
-            nameId, altNameId, monsterId, formId, region, origin] = row;
+            nameId, altNameId, monsterId, formId, region, origin, effects, themes] = row;
         const trainer = (trainerVerboseName[id.split("-")[0]] || trainerName[altNameId] || trainerName[nameId]
             || jData.locale.common.base_trainer_name).replace(/\s+/g, " ");
         const monster = (monsterName[monsterId] || "") + (formId && monsterForm[formId] ? ` ${monsterForm[formId]}` : "")
@@ -66,7 +66,7 @@ function buildPairs() {
         // un duo à venir est montré tel qu'il sera le jour de sa sortie
         const available = date => date >= 0 && date <= Math.max(now, release);
         return {
-            id, type, role, rarity, weakness, release, region, origin,
+            id, type, role, rarity, weakness, release, region, origin, effects, themes,
             upcoming: release > now,
             exRole: available(exRoleDate) ? exRole : -1,
             hasEx: available(exDate),
@@ -115,16 +115,6 @@ const typeIcon = type => TYPE_ICONS[type]
 
 /* "5/5", ou "T3" pour une transcendance de niveau 3 */
 const moveText = move => move > MAX_MOVE ? `T${move - MAX_MOVE}` : `${move}/5`;
-
-function badges(state) {
-    return h("span", { class: "g-badges" },
-        h("b", { class: state.move > MAX_MOVE ? "g-badge g-awakened" : "g-badge" }, moveText(state.move)),
-        h("span", { class: state.star === 6 ? "g-badge g-ex" : "g-badge" }, state.star === 6 ? "EX" : `${state.star}★`),
-        state.role && h("span", { class: "g-badge g-role" }, "R"),
-        state.grid > 0 && h("span", { class: "g-badge" }, `${60 + state.grid * 2}E`),
-        state.level > 0 && h("span", { class: "g-badge" }, t("level_short", { level: state.level })),
-    );
-}
 
 /* ---------- Droits ---------- */
 
@@ -377,7 +367,7 @@ function collectionTab() {
             select([["all", t("show_all")], ["owned", t("show_owned")], ["missing", t("show_missing")]], filters.show, setFilter("show"),
                 { "aria-label": t("show_all") }),
             select(Object.keys(SORTS).map(id => [id, t(`sort_${id}`)]), filters.sort, setFilter("sort"), { "aria-label": t("sort") })),
-        filterPanel(filters.selected, () => updateCollectionCards(true), { open: filters.open, ontoggle: open => { filters.open = open; } }),
+        filterPanel(filters.selected, filters.modes, () => updateCollectionCards(true), { unfolded: filters.unfolded, pairs: allPairs }),
         h("label", { class: "g-check" }, h("input", {
             type: "checkbox", checked: view.details || !editable, disabled: !editable,
             onchange: event => { view.details = event.target.checked; },
@@ -509,6 +499,35 @@ function pairTile(pair) {
     return tile;
 }
 
+const tileImage = src => h("img", { src, alt: "", draggable: "false" });
+
+/* Ce qui se pose sur l'icône d'un duo possédé. hidden : valeur absente, montrée seulement au survol. */
+function tileBadges(pair, state) {
+    const awakened = state.move > MAX_MOVE, move = awakened ? state.move - MAX_MOVE : state.move;
+    return [
+        { kind: "level", label: t("pair_level"), value: state.level || t("unknown"), hidden: !state.level, images: [levelText(state.level, lng)] },
+        pair.exRole >= 0 && {
+            kind: "role", label: `${t("ex_role")} (${jData.locale.common.role_name_standard[pair.exRole]})`, value: t(state.role ? "unlocked" : "locked"),
+            hidden: !state.role, images: [`${BADGES_DIR}/ex-role-${standardRole(pair.exRole)}${state.role ? "-on" : ""}.png`],
+        },
+        { kind: "move", label: t(awakened ? "awakening" : "move_level"), value: move, images: [`${BADGES_DIR}/${awakened ? "awakening" : "move"}-level.png`, gameText(String(move))] },
+    ].filter(Boolean);
+}
+
+/* Duo d'un membre dans la recherche : la même tuile, plus petite et sans clic. Les valeurs absentes ne sont pas
+   dessinées, sauf le niveau inconnu si showUnknown ; tout le détail, énergie comprise, est dans l'infobulle. */
+function stillTile(pair, state, showUnknown) {
+    const icon = h("img", { class: "g-tile-icon", alt: "", loading: "lazy", width: 96, height: 96 });
+    setStarIcon(icon, pair, state.star);
+    const details = tileBadges(pair, state);
+    const title = [tileTitle(pair), state.star === 6 ? "6★ EX" : `${state.star}★`, ...details.map(({ label, value }) => `${label} : ${value}`),
+        state.grid > 0 && `${t("grid_energy")} : ${60 + state.grid * 2}`].filter(Boolean).join("\n");
+    return h("div", { class: "g-card g-owned g-still", role: "img", title, "aria-label": title.replaceAll("\n", ", ") }, icon,
+        ...details.filter(({ kind, hidden }) => !hidden || (kind === "level" && showUnknown))
+            .map(({ kind, images }) => h("span", { class: `g-tile-badge g-tile-${kind}` },
+                images.map(tileImage))));
+}
+
 /* Modifie la tuile sur place : l'icône ne clignote pas et le focus est gardé */
 function updateTile(tile, pair) {
     const text = currentPairs()[pair.id];
@@ -520,25 +539,15 @@ function updateTile(tile, pair) {
     setStarIcon(main.firstChild, pair, state ? state.star : pair.rarity);
     main.setAttribute("aria-label", `${tileTitle(pair)} : ${!state ? t("not_owned") : state.star === 6 ? "6★ EX" : `${state.star}★`}`);
 
-    const image = src => h("img", { src, alt: "", draggable: "false" });
-    const badge = (kind, label, value, className, ...content) => h("button", {
-        type: "button", class: `g-tile-badge g-tile-${kind} ${className}`, "data-kind": kind, title: `${label} : ${value}`, "aria-label": `${pair.name}, ${label} : ${value}`,
-    }, ...content);
     while (main.nextSibling) main.nextSibling.remove();
     if (!state) {
         if (focused) main.focus({ preventScroll: true });
         return;
     }
-    const awakened = state.move > MAX_MOVE;
-    tile.append(...[
-        badge("level", t("pair_level"), state.level || t("unknown"), state.level ? "" : "g-tile-hidden",
-            image(levelText(state.level, lng))),
-        pair.exRole >= 0 && badge("role", `${t("ex_role")} (${jData.locale.common.role_name_standard[pair.exRole]})`, t(state.role ? "unlocked" : "locked"), state.role ? "" : "g-tile-hidden",
-            image(`${BADGES_DIR}/ex-role-${standardRole(pair.exRole)}${state.role ? "-on" : ""}.png`)),
-        badge("move", t(awakened ? "awakening" : "move_level"), awakened ? state.move - MAX_MOVE : state.move, "",
-            image(`${BADGES_DIR}/${awakened ? "awakening" : "move"}-level.png`),
-            image(gameText(String(awakened ? state.move - MAX_MOVE : state.move)))),
-    ].filter(Boolean));
+    tile.append(...tileBadges(pair, state).map(({ kind, label, value, hidden, images }) => h("button", {
+        type: "button", class: `g-tile-badge g-tile-${kind} ${hidden ? "g-tile-hidden" : ""}`, "data-kind": kind,
+        title: `${label} : ${value}`, "aria-label": `${pair.name}, ${label} : ${value}`,
+    }, images.map(tileImage))));
     if (focused) (tile.querySelector(`[data-kind="${focused}"]`) || main).focus({ preventScroll: true });
 }
 
@@ -546,7 +555,7 @@ function updateCollectionCards(rebuild = false) {
     const grid = document.getElementById("collectionGrid");
     if (!grid) return;
     const owned = currentPairs();
-    const { text, show: shown, sort, selected } = view.collection;
+    const { text, show: shown, sort, selected, modes } = view.collection;
     const words = normalize(text).split(/\s+/).filter(Boolean);
 
     // Un duo modifié reste affiché jusqu'au prochain changement de filtre
@@ -554,7 +563,7 @@ function updateCollectionCards(rebuild = false) {
         const pairs = allPairs.map(pair => ({ pair, state: pair.id in owned ? decodePair(owned[pair.id]) : null }))
             .filter(({ pair, state }) => words.every(word => pair.searchText.includes(word))
                 && (shown === "all" || Boolean(state) === (shown === "owned"))
-                && matchesFilters(selected, pair, state))
+                && matchesFilters(selected, modes, pair, state))
             .sort(SORTS[sort]).map(({ pair }) => pair);
         grid.replaceChildren(...(pairs.length ? pairs.map(pairTile) : [h("p", { class: "g-lead" }, t("no_result"))]));
     } else {
@@ -727,14 +736,15 @@ function searchTab() {
                     search.minLevel, value => update({ minLevel: Number(value) }))),
                 h("label", { class: "g-check" }, h("input", { type: "checkbox", checked: search.ex, onchange: e => update({ ex: e.target.checked }) }), t("need_ex")),
                 h("label", { class: "g-check" }, h("input", { type: "checkbox", checked: search.role, onchange: e => update({ role: e.target.checked }) }), t("need_role")))),
-        filterPanel(search.selected, renderSearchResults, {
-            open: search.open, ontoggle: open => { search.open = open; }, sections: ["pair", "origin"],
+        filterPanel(search.selected, search.modes, renderSearchResults, {
+            sections: ["pair", "origin", "effects", "themes"], unfolded: search.unfolded, pairs: allPairs,
         }),
         h("div", { id: "searchResults", "aria-live": "polite" }));
 }
 
 function renderSearchResults() {
     const container = document.getElementById("searchResults");
+    foundObserver?.disconnect();
     if (!container) return;
     const search = view.search;
     const pairs = search.ids.map(id => pairById.get(id));
@@ -742,12 +752,15 @@ function renderSearchResults() {
     if (pairs.length === 0 && !filtered) return container.replaceChildren();
 
     // Un niveau inconnu (0) n'écarte pas le membre : le Tracker ne donne pas cette information
-    const matches = (state, pair) => state && matchesFilters(search.selected, pair, state) && state.move >= search.minMove
+    const matches = (state, pair) => state && matchesFilters(search.selected, search.modes, pair, state) && state.move >= search.minMove
         && (state.level === 0 || state.level >= search.minLevel)
         && (!search.ex || state.star === 6) && (!search.role || state.role);
     const score = state => state.move * 1000 + (state.star === 6 ? 500 : 0) + (state.role ? 300 : 0) + state.grid * 20 + state.level;
 
-    if (pairs.length === 0) return container.replaceChildren(...filteredResults(matches, score));
+    if (pairs.length === 0) {
+        container.replaceChildren(...filteredResults(matches, score));
+        return fillWhenVisible(container);
+    }
 
     const rows = sortedMembers().map(uid => {
         const owned = collections.get(uid)?.pairs || {};
@@ -762,23 +775,51 @@ function renderSearchResults() {
     container.replaceChildren(
         h("p", { class: "g-count" }, rows.length ? t("search_count", { count: rows.length, total: members.size }) : t("search_none")),
         rows.length ? h("div", { class: "g-table" }, h("table", { class: "bipcode" },
-            h("thead", {}, h("tr", {}, h("th", {}, t("member")), pairs.map(pair => h("th", {}, pairIcon(pair), h("span", {}, pair.trainer))),
+            h("thead", {}, h("tr", {}, h("th", {}, t("member")), pairs.map(pair => h("th", {}, pair.name)),
                 gvgReady && [h("th", {}, t("tickets_left_short")), h("th", {}, t("availability"))], canPlace && h("th", {}, t("tab_plan")))),
             h("tbody", {}, rows.map(row => h("tr", {},
                 h("th", { scope: "row" }, h("button", {
                     type: "button", class: "g-member-link", title: t("see_collection"),
                     onclick: () => showCollection(row.uid),
                 }, memberName(row.uid))),
-                row.states.map((state, i) => h("td", { class: row.ok[i] ? "" : "g-weak" }, !state ? "–" : [
-                    badges(state),
-                    search.minLevel > 0 && state.level === 0 && h("small", {}, t("level_short", { level: "?" }))].filter(Boolean))),
+                row.states.map((state, i) => h("td", { class: row.ok[i] ? "" : "g-weak" }, state ? stillTile(pairs[i], state, search.minLevel > 0) : "–")),
                 gvgReady && [h("td", {}, String(gvgTabs.remaining(row.uid))), h("td", {}, gvgTabs.availText(row.uid))],
                 canPlace && h("td", {}, button(t("place"), () => gvgTabs.openPlace(row.uid)))))))) : "",
         unknownLevel ? h("p", { class: "g-note" }, t("search_level_note")) : "");
 }
 
 /* Recherche par filtres, sans duo précis : les duos de chaque membre qui conviennent, les plus investis d'abord */
-const MAX_FOUND = 12;
+const FOUND_SIZE = 96, FOUND_GAP = 6; // comme .g-found-pairs
+const foundPairs = new WeakMap(); // liste vide -> ses duos
+let foundObserver = null;
+
+function foundList(found) {
+    const list = h("ul", { class: "g-found-pairs" });
+    foundPairs.set(list, found);
+    return list;
+}
+
+/* Toute l'Arène peut donner des milliers de tuiles : celles d'un membre ne sont dessinées qu'à l'approche de l'écran.
+   La place est réservée avant, pour que la page ne bouge pas. */
+function fillWhenVisible(container) {
+    const lists = [...container.querySelectorAll(".g-found-pairs")];
+    if (lists.length === 0) return;
+    const columns = Math.max(1, Math.floor((lists[0].clientWidth + FOUND_GAP) / (FOUND_SIZE + FOUND_GAP)));
+    const showUnknown = view.search.minLevel > 0;
+    foundObserver = new IntersectionObserver((entries, observer) => {
+        for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            target.replaceChildren(...foundPairs.get(target).map(({ pair, state }) => h("li", {}, stillTile(pair, state, showUnknown))));
+            target.style.minHeight = "";
+        }
+    }, { rootMargin: "800px 0px" });
+    for (const list of lists) {
+        list.style.minHeight = `${Math.ceil(foundPairs.get(list).length / columns) * (FOUND_SIZE + FOUND_GAP) - FOUND_GAP}px`;
+        foundObserver.observe(list);
+    }
+}
+
 function filteredResults(matches, score) {
     const rows = sortedMembers().map(uid => {
         const owned = collections.get(uid)?.pairs || {};
@@ -793,23 +834,20 @@ function filteredResults(matches, score) {
         h("p", { class: "g-count" }, rows.length ? t("search_count", { count: rows.length, total: members.size }) : t("search_none")),
         ...rows.map(({ uid, found }) => h("section", { class: "g-panel g-found" },
             h("h3", {},
-                h("button", { type: "button", class: "g-member-link", title: t("see_collection"), onclick: () => showCollection(uid, view.search.selected) }, memberName(uid)),
+                h("button", { type: "button", class: "g-member-link", title: t("see_collection"), onclick: () => showCollection(uid, view.search.selected, view.search.modes) }, memberName(uid)),
                 ` (${found.length})`),
             gvgReady && h("p", { class: "g-note" }, `${t("tickets_left_short")} : ${gvgTabs.remaining(uid)} · ${gvgTabs.availText(uid)}`),
-            h("ul", { class: "g-found-pairs" }, found.slice(0, MAX_FOUND).map(({ pair, state }) => h("li", { title: pair.name },
-                pairIcon(pair), h("span", {}, pair.trainer), badges(state),
-                view.search.minLevel > 0 && state.level === 0 && h("small", {}, t("level_short", { level: "?" }))))),
-            found.length > MAX_FOUND && h("p", { class: "g-note" }, t("search_more", { count: found.length - MAX_FOUND })),
+            foundList(found),
             canPlace && button(t("place"), () => gvgTabs.openPlace(uid)))),
         unknownLevel ? h("p", { class: "g-note" }, t("search_level_note")) : "",
     ];
 }
 
-/* selected : filtres à reprendre dans la collection */
-function showCollection(uid, selected = {}) {
+/* selected et modes : filtres à reprendre dans la collection */
+function showCollection(uid, selected = {}, modes = {}) {
     view.collectionUid = uid;
     view.tab = "collection";
-    Object.assign(view.collection, { text: "", show: "owned",
+    Object.assign(view.collection, { text: "", show: "owned", modes: { ...modes },
         selected: Object.fromEntries(Object.entries(selected).map(([id, values]) => [id, new Set(values)])),
     });
     renderGuild();
@@ -929,7 +967,7 @@ async function loadGameData() {
     jsonCache.preloadSlim("guild/pairs", "guildPairs", true);
     jsonCache.preloadSlim("guild/gvg", "guildGvg");
     jsonCache.preloadSlim("guild/resources", "guildResources");
-    ["champion_battle_rule", "champion_battle_theme", "monster_form", "monster_name", "motif_type_name", "team_skill_tag", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
+    ["abnormal_state", "champion_battle_rule", "champion_battle_theme", "monster_form", "monster_name", "motif_type_name", "team_skill_tag", "trainer_name", "trainer_verbose_name"].forEach(name => jsonCache.preloadLsd(name));
     await buildHeader();
     buildPairs();
     gvgTabs = createGvgTabs(tabContext);

@@ -272,7 +272,8 @@ writeJson(path.join(OUT_DIR, "item-names.json"), {
 //    [trainerId, icon, type, role, EX role (-1: none), superawakening (0/1), lowest rarity,
 //     6★ EX date (-1: none), EX role date (-1: none), weakness, release date,
 //     trainer name id, alternative trainer name id, Pokémon name id, Pokémon form id,
-//     region (last two digits of its team skill tag), origin (how to get the pair, see originOf)]
+//     region (last two digits of its team skill tag), origin (how to get the pair, see originOf),
+//     battle effects (codes, see effectsOf), trainer themes (team skill tags)]
 //    Dates are timestamps in seconds, 0 when the content has always been available.
 const EGG_SCOUT_METHOD = 3;
 const ALCREMIE_OTHER_FORMS = ["18000020871", "18000020881", "18000020891", "18000020901", "18000020911", "18000020921"];
@@ -324,6 +325,146 @@ const originOf = trainer => {
     return exchangeOrigins.get(id) || (storyPairs.has(id) ? "story" : "event");
 };
 
+// Trainer themes (tags of the team skills), without the types and the regions, which have their own filters.
+const skillThemes = new Map();
+for (const { teamSkillId, teamSkillPropNum, teamSkillPropValue } of readEntries("TeamSkill")) {
+    if (teamSkillPropNum === 1 && teamSkillPropValue >= 20030000 && teamSkillPropValue < 30000000)
+        skillThemes.set(String(teamSkillId), teamSkillPropValue);
+}
+const themesOf = trainer => [...new Set([1, 2, 3, 4, 5].map(i => skillThemes.get(String(trainer[`teamSkill${i}Id`]))).filter(Boolean))].sort((a, b) => a - b);
+
+// Battle effects of a sync pair: moves, passive skills, superawakening and sync grid.
+// Codes: those of the effect filters of the game (MoveEffectFilterButton.u5), plus:
+//   510 to 539: EX weather, terrain and zones (keys of abnormal_state); 901 to 903: physical, special and defensive circles;
+//   1000 + type: lowers the Rebuff of this type;
+//   1100, 1200, 1300 + stat: raises a stat of the user, of an ally, of the whole team;
+//   1400, 1500 + stat: lowers a stat of one opponent, of all opponents. Lowering its own stats does not count.
+// The game gives the codes of the moves. It has none for the passive skills: they are read in the English descriptions,
+// whose sentences are standardised.
+const effectTexts = (() => {
+    const lsd = {};
+    for (const name of ["move_name", "move_description", "move_description_parts", "passive_skill_name", "passive_skill_name_parts",
+        "passive_skill_description", "passive_skill_description_parts", "passive_skill_and_move_number", "tag_name_with_prepositions"])
+        lsd[name.replace(/_(\w)/g, (_, c) => c.toUpperCase())] = JSON.parse(fs.readFileSync(path.join(MASTERS_DIR, "data", "lsd", `${name}_en.json`), "utf8"));
+    const context = require("vm").createContext({ jData: { lsd, slim: { moveAndPassiveSkillDigit: digits }, proto: {} } });
+    require("vm").runInContext(fs.readFileSync(path.join(MASTERS_DIR, "js", "moves-passive-skills.js"), "utf8"), context);
+    const clean = (texts, id, describe) => texts[id] === undefined ? "" : describe(id).replace(/<[^>]+>|\n/g, " ").replace(/\s+/g, " ");
+    return {
+        move: id => clean(lsd.moveDescription, id, context.getMoveDescr),
+        passive: id => clean(lsd.passiveSkillDescription, id, context.getPassiveSkillDescr),
+    };
+})();
+
+const TYPE_NAMES = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug",
+    "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy"];
+const STATS = ["Attack", "Defense", "Sp\\. Atk", "Sp\\. Def", "Speed", "accuracy", "evasiveness", "critical-hit rate"];
+const TERRAIN_CODES = { Electric: 604, Psychic: 605, Grassy: 650 };
+const ZONE_CODES = { Normal: 614, Ice: 619, Fighting: 620, Poison: 621, Ground: 622, Flying: 623, Bug: 625, Rock: 626, Ghost: 627, Dragon: 628, Dark: 629, Steel: 630, Fairy: 631 };
+const EX_CODES = { 600: 510, 601: 511, 604: 522, 650: 523, 605: 524 }; // normal field effect: EX one
+Object.values(ZONE_CODES).forEach((code, i) => { EX_CODES[code] = i === 0 ? 525 : 527 + i; }); // Normal, then Ice to Fairy
+const WEATHER_TEXTS = [[/\b(?:mak|turn)\w* the weather (EX )?sunny/i, 600], [/\bmak\w* the weather (EX )?rainy/i, 601], [/\bcaus\w* a hailstorm/i, 602], [/\bcaus\w* a sandstorm/i, 603]];
+const CIRCLE_TEXTS = [["Physical", 901], ["Special", 902], ["Defensive", 903]];
+const STATUS_TEXTS = [[/(?<!badly )poisoned/, 300], [/badly poisoned/, 301], [/paralyzed/, 302], [/asleep|to sleep/, 303], [/burned/, 304],
+    [/frozen/, 305], [/flinch/, 400], [/confused/, 401], [/trapped/, 402]];
+// syncMoveFieldEffect of the Field pairs: their sync move sets this weather, terrain (22 to 24) or zone (25 + type)
+const SYNC_FIELD_CODES = { 10: 600, 11: 601, 12: 602, 13: 603, 22: 604, 23: 650, 24: 605 };
+TYPE_NAMES.forEach((type, i) => { if (ZONE_CODES[type]) SYNC_FIELD_CODES[26 + i] = ZONE_CODES[type]; });
+
+// Who gets the change of a stat: first digits of its code, or 0 when it does not count. target: Move.target
+function statScope(raised, text, target = "") {
+    if (raised) {
+        if (/all allied|all allies/i.test(text)) return 1300;
+        if (/the user\b|\bits |this sync pair/i.test(text)) return 1100;
+        if (/\bally\b|allied sync pair/i.test(text)) return 1200;
+        return { AllyAll: 1300, AllySingle: 1200, Self: 1100 }[target] || 0;
+    }
+    if (/all oppos|all opponents/i.test(text)) return 1500;
+    if (/target|opponent|attacker/i.test(text)) return /^(?:Ally|Self)/.test(target) ? 0 : target === "OpponentAll" ? 1500 : 1400;
+    return 0;
+}
+
+// Effects of a description. The conditions ("when the target is burned", "while the weather is sunny") are ignored.
+function effectsOfText(text, target) {
+    const codes = new Set();
+    for (const sentence of text.split(/(?<=(?<!Sp)\.)\s|Condition: /)) {
+        const main = sentence.replace(/^(?:when|while|if|whenever)\b[^:]*?,(?! (?:badly|paralyzed|confused|or|and)\b)/i, "").replace(/\b(?:when|while|if|whenever|the more|each time)\b[^:]*/i, "");
+        for (const [regexp, code] of WEATHER_TEXTS) {
+            const found = regexp.exec(main);
+            if (found) codes.add(found[1] ? EX_CODES[code] : code);
+        }
+        const field = /turn\w* the field of play’s (?:terrain|zone) into (?:an? )?(EX )?(\w+) (Terrain|Zone)/i.exec(main);
+        if (field) {
+            const code = (field[3] === "Terrain" ? TERRAIN_CODES : ZONE_CODES)[field[2]];
+            codes.add(field[1] ? EX_CODES[code] : code);
+        }
+        for (const [kind, code] of CIRCLE_TEXTS) if (new RegExp(`appl\\w+ .*Circle \\(${kind}\\)`, "i").test(main)) codes.add(code);
+
+        for (const [, verb, rest] of main.matchAll(/\b(rais(?:es?|ing)|lower(?:s|ing)?) ((?:(?!\b(?:rais(?:es?|ing)|lower(?:s|ing)?)\b).)*)/gi)) {
+            if (/Rebuff/.test(rest) || /^(?:the chance|the rate|damage)/i.test(rest)) continue;
+            const scope = statScope(/^r/i.test(verb), rest, target);
+            if (scope) STATS.forEach((stat, i) => { if (new RegExp(`\\b${stat}`).test(rest)) codes.add(scope + i); });
+        }
+
+        const rebuff = /\blower\w* ([^.]*?)Type Rebuff(.*)/i.exec(sentence);
+        if (rebuff) {
+            const types = /following $/.test(rebuff[1]) ? rebuff[2] : /of that type/.test(rebuff[2])
+                ? sentence.slice(0, rebuff.index) : rebuff[1];
+            TYPE_NAMES.forEach((type, i) => { if (new RegExp(`\\b${type}\\b`).test(types)) codes.add(1001 + i); });
+        }
+
+        if (/\bleav\w+\b/i.test(main) || (/\b(?:inflict|mak|caus|put|appl)\w*\b.*\b(?:target|opponents?|opposing|attacker)/i.test(main) && !/target’s passive/.test(main))) {
+            if (!/condition with the additional effects/.test(main))
+                for (const [regexp, code] of STATUS_TEXTS) if (regexp.test(main)) codes.add(code);
+        }
+    }
+    codes.delete(undefined);
+    return codes;
+}
+
+const KEPT_CODES = new Set([...STATUS_TEXTS.map(([, code]) => code),
+    ...WEATHER_TEXTS.map(([, code]) => code), ...Object.values(TERRAIN_CODES), ...Object.values(ZONE_CODES)]);
+const moveCodes = new Map(readEntries("MoveEffectFilter").map(row => [String(row.moveEffectFilterId), row.u2]));
+const moveTargets = new Map(readEntries("Move").map(row => [String(row.moveId), row.target]));
+const passiveChildren = new Map(readEntries("PassiveSkillChild").map(row => [String(row.passiveSkillId), row.passiveSkillChildIds]));
+const memo = compute => { const known = new Map(); return id => { id = String(id); if (!known.has(id)) known.set(id, compute(id)); return known.get(id); }; };
+const moveEffects = memo(id => {
+    // 10600 and more: sync move of a Field pair (or of a pair with the Field EX role), which sets a field effect
+    const codes = (moveCodes.get(id) || []).map(code => code >= 10600 ? code - 10000 : code).filter(code => KEPT_CODES.has(code));
+    const text = effectTexts.move(id);
+    CIRCLE_TEXTS.forEach(([kind, code]) => { if (text.includes(`Circle (${kind}`)) codes.push(code); });
+    const fromText = [...effectsOfText(text, moveTargets.get(id))].filter(code => code > 1000 || (code >= 510 && code < 600));
+    return [...codes, ...fromText];
+});
+const passiveEffects = memo(id => [...effectsOfText(effectTexts.passive(id)), ...(passiveChildren.get(id) || []).flatMap(child => passiveEffects(child))]);
+
+const groupBy = (proto, key) => Map.groupBy ? Map.groupBy(readEntries(proto), row => String(row[key]))
+    : readEntries(proto).reduce((map, row) => map.set(String(row[key]), [...(map.get(String(row[key])) || []), row]), new Map());
+const variationsOf = groupBy("MonsterVariation", "monsterId"), evolutionsOf = groupBy("MonsterEvolution", "trainerId");
+const panelsOf = groupBy("AbilityPanel", "trainerId"), awakeningsOf = groupBy("TrainerSpecialAwaking", "trainerId");
+const abilities = indexBy("Ability", "abilityId"), allMonsters = indexBy("Monster", "monsterId");
+const valuesOf = (row, regexp) => Object.entries(row || {}).filter(([key, value]) => regexp.test(key) && Number(value) > 0).map(([, value]) => value);
+
+function effectsOf(trainer) {
+    const id = String(trainer.trainerId);
+    const monsterIds = [trainer.monsterId, ...(evolutionsOf.get(id) || []).map(row => row.monsterIdNext)].map(String);
+    const forms = monsterIds.flatMap(monsterId => variationsOf.get(monsterId) || []);
+    const gridAbilities = (panelsOf.get(id) || []).map(panel => abilities.get(String(panel.abilityId))).filter(Boolean);
+    const moves = [trainer, ...monsterIds.map(monsterId => allMonsters.get(monsterId)), ...forms]
+        .flatMap(row => valuesOf(row, /^(?:move\w*|syncMove|terastalMove)Id$/));
+    const passives = [trainer, ...forms].flatMap(row => valuesOf(row, /^passive\dId$/));
+    gridAbilities.forEach(ability => {
+        if (ability.type === 11) moves.push(ability.moveId);
+        if ((ability.type === 7 || ability.type === 8) && ability.passiveId > 0) passives.push(ability.passiveId);
+    });
+    (awakeningsOf.get(id) || []).forEach(row => passives.push(row.passiveSkillId));
+    const codes = new Set([...moves.flatMap(moveEffects), ...passives.flatMap(passiveEffects)]);
+    const syncField = SYNC_FIELD_CODES[trainer.syncMoveFieldEffect];
+    if (syncField) codes.add(syncField);
+    // only the best version of a field effect counts (the game gives the same code to a move that sets the EX one)
+    for (const [normal, ex] of Object.entries(EX_CODES)) if (codes.has(ex)) codes.delete(Number(normal));
+    return [...codes].sort((a, b) => a - b);
+}
+
 const guildPairs = [];
 for (const trainer of readEntries("Trainer")) {
     const release = startDate(trainer.scheduleId);
@@ -341,7 +482,7 @@ for (const trainer of readEntries("Trainer")) {
         superawakenings.has(trainer.trainerId) ? 1 : 0, trainer.rarity,
         startDate(trainer.exScheduleId), exRole ? startDate(exRole.scheduleId) : -1, trainer.weakness, release,
         tb.trainerNameId, tb.altTrainerNameId, mb.monsterNameId, mb.formId || 0,
-        regionOf(trainer), originOf(trainer),
+        regionOf(trainer), originOf(trainer), effectsOf(trainer), themesOf(trainer),
     ]);
     if (trainer.trainerId === GIVEN_TWICE) guildPairs.push([`${GIVEN_TWICE}-2`, ...guildPairs.at(-1).slice(1)]);
 }

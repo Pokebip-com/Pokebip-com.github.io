@@ -73,12 +73,20 @@ totaux qui oublient les circuits 16, 15+6 et 15+7, pseudos différents d'un ongl
 
 `masters/js/guild/filters.mjs`, utilisé par la collection et par la recherche.
 
-- « Ou » dans un groupe (Feu, Eau), « et » entre les groupes (Eau + Soutien).
+- Au départ : « ou » dans un groupe (Feu, Eau), « et » entre les groupes (Eau + Soutien).
+- Bouton « Entre les filtres : ET / OU » (aussi dans la bibliothèque), et bouton « ET / OU » dans chaque groupe où un duo peut avoir
+  plusieurs valeurs (effets, thèmes). Pas dans les autres : aucun duo n'a deux types. Le texte et les minimums restent toujours obligatoires.
 - Toutes les valeurs viennent des données du jeu, jamais du Tracker. La région (étiquette des compétences d'équipe) et le mode
   d'obtention sont calculés par `build-slim-data.js` (`regionOf`, `originOf`).
 - Un duo modifié reste affiché jusqu'au prochain changement de filtre.
-- Recherche sans duo précis : les duos de chaque membre qui conviennent, 12 au plus. L'investissement s'y règle avec les minimums.
-- À faire (lot 2) : effets de combat (météo, terrains, zones, cercles, statuts, statistiques, baisses de résistance), puis thèmes de Dresseurs.
+- Recherche sans duo précis : les duos de chaque membre qui conviennent, sans limite ; ceux d'un membre ne sont dessinés qu'à l'approche de l'écran. L'investissement s'y règle avec les minimums.
+- Effets en combat (`effectsOf`) : capacités, talents, transcendance et plateau du duo.
+  - Capacités : codes que le jeu donne à ses propres filtres (`MoveEffectFilter`), dont ceux de l'attaque duo des Régisseurs.
+  - Talents : aucun code dans le jeu, donc lecture de leur description anglaise (`effectsOfText`). Une nouvelle tournure de phrase peut demander d'y ajouter une règle.
+  - Un effet trouvé seulement sur le plateau compte aussi.
+  - Versions EX des climats, champs et zones à part. Statistiques séparées par cible (lanceur, allié, équipe ; un adversaire, tous).
+  - Icônes tirées du jeu dans `masters/data/custom/guild/filters/`, nommées par code d'effet.
+- Thèmes : étiquettes des compétences d'équipe, sans les types ni les régions.
 
 ## Grille de la collection
 
