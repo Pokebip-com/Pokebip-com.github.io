@@ -9,6 +9,8 @@ import {
     ticketsReceived, encodeAttack, listAttacks, ticketsUsed, totals, lastRound, roundInfo, planCell,
 } from "./gvg.mjs";
 
+const DATE_DELAY_MS = 400;
+
 const nowSeconds = () => Date.now() / 1000;
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -88,6 +90,42 @@ export function createGvgTabs(ctx) {
     const roundOptions = () => range(1, Math.min(MAX_ROUND, lastRound(gvg(), usedKeys()) + 10)).map(round => [round, String(round)]);
     const isDone = key => Boolean(plan.done?.[key]);
 
+    /* Champ date. Le navigateur signale un changement à chaque chiffre tapé (« 2 » donne déjà l'an 0002) :
+       une date tapée n'est enregistrée qu'en quittant le champ ou avec Entrée, une date choisie dans le calendrier aussitôt.
+       data-editing empêche la page de redessiner le champ pendant la saisie (voir renderGuild). */
+    function dateInput(value, save) {
+        let typing = false, timer = null;
+        const finish = () => {
+            clearTimeout(timer);
+            typing = false;
+            delete input.dataset.editing;
+            // une date incomplète ou hors limites n'est pas enregistrée
+            if (input.value !== value && input.validity.valid) {
+                value = input.value;
+                save(value).catch(error => { console.error(error); showToast(t("save_error"), "error"); });
+            }
+            ctx.render();
+        };
+        const later = delay => { clearTimeout(timer); timer = setTimeout(finish, delay); };
+        const input = h("input", {
+            type: "date", value, min: "2020-01-01", max: "2099-12-31", "data-key": "gvg-start",
+            onkeydown: event => {
+                if (event.key === "Enter") return finish();
+                if (event.key === "Tab") return;
+                clearTimeout(timer);
+                typing = true;
+                input.dataset.editing = "";
+            },
+            onchange: () => {
+                input.dataset.editing = "";
+                if (!typing) later(DATE_DELAY_MS);
+            },
+            // un court délai laisse le clic qui fait quitter le champ atteindre son bouton
+            onblur: () => { if ("editing" in input.dataset) later(DATE_DELAY_MS); },
+        });
+        return input;
+    }
+
     /* ---------- Cadre commun ---------- */
 
     function frame(content) {
@@ -95,10 +133,8 @@ export function createGvgTabs(ctx) {
         const date = seconds => new Date(seconds * 1000).toLocaleDateString(locale);
         const status = current.start === null ? t("gvg_no_date")
             : `${date(current.start)} – ${date(current.end)}${day >= 1 && day <= DAYS ? ` · ${t("day_number", { number: day })}` : ""}`;
-        const startInput = !current.known && ctx.can("plan") && plan && h("input", {
-            type: "date", value: plan.start || "",
-            onchange: event => run(event, () => store.saveStart(ctx.gid, num, event.target.value)),
-        });
+        const gid = ctx.gid, gvgNum = num; // la date tapée va au GvG affiché à ce moment-là, même si on en change aussitôt
+        const startInput = !current.known && ctx.can("plan") && plan && dateInput(plan.start || "", start => store.saveStart(gid, gvgNum, start));
         return h("section", {},
             h("div", { class: "g-panel g-toolbar" },
                 field("GvG", select(list.map(item => [item.num, `GvG ${item.num}`]).reverse(), num, value => { watch(Number(value)); ctx.render(); })),

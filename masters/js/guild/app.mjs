@@ -320,6 +320,7 @@ function renderGuild(keepScroll = false) {
     const scroll = window.scrollY;
     const scrollLeft = [...app.querySelectorAll(".g-table")].map(table => table.scrollLeft);
     const active = app.contains(document.activeElement) ? document.activeElement : null;
+    if (keepScroll && active && "editing" in active.dataset) return; // date en cours de saisie : redessiné juste après
     const focused = active?.dataset.key, typed = active?.matches("input[type=number], input[type=search]") ? active.value : null;
     const tabs = ["collection", "search", "tickets", "plan", "avail", "resources", "library", "members"].map(id => [id, t(`tab_${id}`)]);
     const content = {
