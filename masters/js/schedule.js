@@ -26,6 +26,15 @@ let latestCyclicRankingSchedule = {};
 
 const scrollTopBtn = document.getElementById('scrollTop');
 const nextContentBtn = document.getElementById('nextContent');
+const filterBtn = document.getElementById('filterButton');
+
+// Categories of the schedule: keys of their names in the locale files
+const CATEGORIES = ["scouts", "champion_stadium", "events", "gem_specials", "trainer_lodge", "pair_addition_update", "mission", "jukebox", "login_bonus"];
+const HIDDEN_CATEGORIES_KEY = "scheduleHiddenCategories";
+let hiddenCategories = new Set();
+
+// Days displayed on the page: { date, dayDiv, calDay (cell of the calendar) }
+let days = [];
 
 const salonBannerPath = `./data/banner/event/update_4090_0W_Regular_01.png`;
 const gymStartScheduleId = "7010_1W_Gym_start";
@@ -73,6 +82,7 @@ async function getData() {
     jsonCache.preloadProto("ScoutPickup");
     jsonCache.preloadProto("ShopPurchasableItem");
     jsonCache.preloadProto("StoryQuest");
+    jsonCache.preloadProto("TicketScout");
     jsonCache.preloadProto("Trainer");
     jsonCache.preloadProto("TrainerBase");
     jsonCache.preloadProto("TrainerExRole");
@@ -668,9 +678,19 @@ function getPairIconHtml(trainerId) {
         + `<img src="${getPairIconUrl(trainerId)}" onerror="this.onerror = null; this.src = './data/icons/trainers/unknown.png';" width="80" height="80" alt="${name}" loading="lazy" decoding="async" /></a>`;
 }
 
+// Name of an item. The gems of the paid login bonuses (sub-category 42) are paid gems.
+function getGiftName(itemId) {
+    const name = getItemName(itemId);
+
+    if(getItemSubCategory(itemId) === 42)
+        return name.replace(getItemName(GEMS_ITEM_ID), jData.locale.schedule.paid_gems);
+
+    return name;
+}
+
 // Picture of an item with its quantity in the corner. The name is shown by the tooltip (see initIconTooltip).
 function getGiftItemHtml({ itemId, quantity }) {
-    const name = escapeAttribute(getItemName(itemId));
+    const name = escapeAttribute(getGiftName(itemId));
     const info = getItemImageInfo(itemId);
 
     if(!info)
@@ -738,6 +758,105 @@ function initIconTooltip() {
     window.addEventListener("pagehide", hide);
 }
 
+const GEMS_ITEM_ID = "410000000001";
+// ScoutEp.gemType
+const PAID_GEMS = 2;
+const TUTORIAL_CURRENCY = 4;
+const SERVER_TICKET = 5;
+
+// What one pull option costs: { itemId, quantity, paid }. No itemId if it is free.
+function getScoutPrice(ep) {
+    // Super / master tickets: the schedule of the ticket is the id of its scout
+    if(ep.gemType === SERVER_TICKET) {
+        const ticket = findBy(jData.proto.scoutServerTicketItem, "scheduleId", ep.scoutId);
+        return { itemId: ticket?.scoutServerTicketItemNameId, quantity: ep.cost, paid: false };
+    }
+
+    if(ep.cost > 0)
+        return { itemId: GEMS_ITEM_ID, quantity: ep.cost, paid: ep.gemType === PAID_GEMS };
+
+    // TicketScout.pb: u2 = number of pulls, u4 = number of tickets
+    const ticketScout = jData.proto.ticketScout.find(ts => ts.scoutId === ep.scoutId && ts.u2 === ep.scoutQuantity);
+    return { itemId: ticketScout?.itemId, quantity: ticketScout?.u4 || 0, paid: false };
+}
+
+function getScoutLimitText(option) {
+    const texts = jData.locale.schedule;
+
+    if(option.unlimited)
+        return "";
+    if(option.once > 0)
+        return option.once === 1 ? texts.scout_limit_once : texts.scout_limit_times.replace("{{count}}", option.once);
+    if(option.restriction === "OncePerDay")
+        return texts.scout_limit_once_per_day;
+    if(option.restriction === "LimitedPerDay")
+        return texts.scout_limit_per_day;
+
+    // The meaning of the other values is unknown
+    return "";
+}
+
+// Prices of a scout: one card per pull option, the identical ones being grouped.
+// Step-up scouts keep their order, with the number of the steps (same numbers as the list of gifts).
+function getScoutPricesHtml(scoutId) {
+    const eps = jData.proto.scoutEp
+        .filter(ep => ep.scoutId === scoutId && ep.gemType !== TUTORIAL_CURRENCY)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    const getKey = ep => `${ep.gemType}/${ep.cost}/${ep.scoutQuantity}`;
+    const isOnce = ep => ["Once", "OnceGuaranteed5Stars"].includes(ep.restriction);
+    const isStepUp = eps.every(isOnce) && new Set(eps.map(getKey)).size > 1;
+
+    const options = [];
+    eps.forEach((ep, i) => {
+        const key = getKey(ep);
+        let option = isStepUp ? options.at(-1) : options.find(o => o.key === key);
+
+        if(!option || option.key !== key) {
+            option = { key, ep, once: 0, unlimited: false, restriction: ep.restriction, firstStep: i + 1 };
+            options.push(option);
+        }
+
+        option.lastStep = i + 1;
+        if(isOnce(ep))
+            option.once++;
+        else if(ep.restriction === "None")
+            option.unlimited = true;
+    });
+
+    if(options.length === 0)
+        return "";
+
+    // No imposed order: free gems (or tickets) then paid gems, from the lowest to the highest price
+    if(!isStepUp) {
+        const isPaid = option => Number(option.ep.gemType === PAID_GEMS);
+        options.sort((a, b) => isPaid(a) - isPaid(b) || a.ep.cost - b.ep.cost || a.ep.scoutQuantity - b.ep.scoutQuantity);
+    }
+
+    const texts = jData.locale.schedule;
+    const rows = options.map(option => {
+        const { itemId, quantity, paid } = getScoutPrice(option.ep);
+        const info = itemId && getItemImageInfo(itemId === GEMS_ITEM_ID ? "420000000001" : itemId);
+        const name = !itemId ? "" : paid ? texts.paid_gems : getItemName(itemId).replace(/\s+/g, " ");
+        const picture = info
+            ? `<img src="./data/item/${info.imageId}/${info.imageId}_128.png" style="background-image: url(./data/item/Frame/128/if01_0${info.rarity}_128.png);" width="32" height="32" alt="" loading="lazy" decoding="async" />`
+            : "";
+        const price = itemId
+            ? `<b>${itemId === GEMS_ITEM_ID ? "" : "×"}${Number(quantity).toLocaleString(locale)}</b> <span class="priceName">${name}</span>`
+            : `<b>${texts.scout_free}</b>`;
+        const steps = option.firstStep === option.lastStep ? option.firstStep : `${option.firstStep}-${option.lastStep}`;
+        const limit = isStepUp ? "" : getScoutLimitText(option);
+
+        return `<li${paid ? ' class="paidPrice"' : ""}>`
+            + (isStepUp ? `<b class="giftStep">${steps}</b>` : "")
+            + `<span class="priceBody"><span class="pricePulls">${texts.scout_pulls.replace("{{count}}", option.ep.scoutQuantity)}`
+            + (limit ? ` <span class="priceLimit">(${limit})</span>` : "")
+            + `</span> <span class="priceCost">${picture}<span class="priceText">${price}</span></span></span></li>`;
+    });
+
+    return `<div class="giftTitle"><b>${texts.scout_prices}</b></div>\n<ul class="priceList">${rows.join("")}</ul>\n`;
+}
+
 function printScouts(schedule, printDiv) {
     let scheduleScouts = filterBy(jData.proto.scout, "scheduleId", schedule.scheduleId);
 
@@ -773,6 +892,8 @@ function printScouts(schedule, printDiv) {
             printDiv.innerHTML += `<div class="pairIcons">${sPickups.map(sp => getPairIconHtml(sp.trainerId)).join("")}</div>\n`;
         }
 
+        printDiv.innerHTML += getScoutPricesHtml(schedScout.scoutId);
+
         let scoutEps = jData.proto.scoutEp.filter(sep => sep.scoutId === schedScout.scoutId && sep.restriction === "Once");
 
         if (scoutEps.length > 0) {
@@ -785,6 +906,32 @@ function printScouts(schedule, printDiv) {
     }
 
     scoutQty++;
+}
+
+// Card of a gem pack: gems (always paid ones, "paidvc" = paid virtual currency) and pictures of the other items, then the price and the purchase limit
+function getGemPackHtml(pack) {
+    const matches = pack.internalName.match(/paidvc_[a-zA-Z]+([0-9]+)_([0-9]+)/i);
+
+    // Not a gem pack (weekly pack, subscription...)
+    if(!matches)
+        return "";
+
+    const texts = jData.locale.schedule;
+    const tier = jData.custom.shopTierPrices.find(stp => stp.tier.toString() === matches[1]);
+    const price = tier?.euros === undefined ? "??,?? €" : tier.euros.toLocaleString(locale, { style: "currency", currency: "EUR" });
+
+    // 0: no limit
+    const limit = Number(pack.limit);
+    const limitText = limit === 0 ? "" : limit === 1 ? texts.scout_limit_once : texts.scout_limit_times.replace("{{count}}", limit);
+
+    const itemSet = pack.itemSetId1 > 0 && findBy(jData.proto.itemSet, "itemSetId", pack.itemSetId1);
+    const items = itemSet ? getItemSetItems(itemSet) : [];
+
+    return `<li><span class="packContent">`
+        + `<span class="packGems"><img src="./data/item/i041_0001_00/i041_0001_00_128.png" style="background-image: url(./data/item/Frame/128/if01_00_128.png);" width="48" height="48" alt="" loading="lazy" decoding="async" />`
+        + `<span class="priceText"><b>${Number(matches[2]).toLocaleString(locale)}</b> <span class="priceName">${texts.paid_gems}</span></span></span>`
+        + (items.length > 0 ? ` <b class="packPlus">+</b> ${items.map(getGiftItemHtml).join("")}` : "")
+        + `</span> <span class="packPrice"><b>${price}</b>${limitText ? ` <span>${limitText}</span>` : ""}</span></li>`;
 }
 
 function printShopBanner(shopBanner, schedule, printDiv) {
@@ -802,55 +949,12 @@ function printShopBanner(shopBanner, schedule, printDiv) {
         printDiv.innerHTML += `<img src="./data/banner/event/${shopBanner.bannerIdString}.png" onerror="this.src = './data/banner/scout/${shopBanner.bannerIdString}.png';" class="bannerImg" />\n`;
     }
 
-    let purchasableItems = filterBy(jData.proto.shopPurchasableItem, "scheduleId", schedule.scheduleId);
-
-    if(purchasableItems.length > 0) {
-
-        let packs = "";
-
-        purchasableItems.forEach(pi => {
-            let additionnalText = "";
-
-            if(pi.itemSetId1 > 0) {
-                let is = findBy(jData.proto.itemSet, "itemSetId", pi.itemSetId1);
-
-                if(is)
-                    for(let i = 1; i <= 10; i++) {
-                        if(is["item" + i] === "0")
-                            continue;
-
-                        if(i > 1)
-                            additionnalText += " + ";
-
-                        additionnalText += `${getItemName(is["item" + i])} (x${is["item" + i + "Quantity"]})`;
-                    }
-
-                if(additionnalText !== "")
-                    additionnalText += " + ";
-            }
-
-            let matches = pi.internalName.match(/paidvc_[a-zA-Z]+([0-9]+)_([0-9]+)/i);
-
-            // Not a gem pack (weekly pack, subscription...)
-            if(!matches) return;
-
-            let price = jData.custom.shopTierPrices.find(stp => stp.tier.toString() === matches[1]);
-
-            if(!price)
-                console.log(pi.internalName);
-
-            price = price?.euros || "??.??";
-
-            packs += `<li><b>${additionnalText}${matches[2]} ${jData.locale.schedule.gems}</b> ${price}€ (${pi.limit}x)</li>\n`;
-        });
-
-        if(packs !== "") {
-            printDiv.innerHTML += `<br /><br /><b>${jData.locale.schedule.gem_packs}</b>\n`;
-            printDiv.innerHTML += `<ul>\n${packs}</ul>`;
-        }
-    }
-
     printEndDate(schedule.endDate, printDiv);
+
+    const packs = filterBy(jData.proto.shopPurchasableItem, "scheduleId", schedule.scheduleId).map(getGemPackHtml).join("");
+
+    if(packs !== "")
+        printDiv.innerHTML += `<div class="giftTitle"><b>${jData.locale.schedule.gem_packs}</b></div>\n<ul class="packList">${packs}</ul>\n`;
 }
 
 function printEventBanner(eventBanner, lastSchedule, printDiv) {
@@ -996,28 +1100,25 @@ function printPairChanges(sched, printDiv) {
 }
 
 function printSalonGuest(scheduleId, printDiv) {
-    let salonGuestList = [...new Set(filterBy(jData.proto.salonGuest, "scheduleId", scheduleId).map(sg => sg.trainerId))].map(tid => {
-        return {"trainerId": tid, "type": "add", "text": jData.locale.schedule.lodge_addition};
-    });
+    const trainerIds = [...new Set(filterBy(jData.proto.salonGuest, "scheduleId", scheduleId).map(sg => sg.trainerId))];
 
-    if(salonGuestList.length === 0)
+    if(trainerIds.length === 0)
         return;
 
-    let lastTID = "";
+    // One card per sync pair, in a list shared by all the schedules of the day
+    let cards = printDiv.querySelector(".pairChanges");
+    if(!cards) {
+        cards = document.createElement("div");
+        cards.className = "pairChanges";
+        printDiv.appendChild(cards);
+    }
 
-    printDiv.innerHTML += "<ul>";
-
-    for (let index in salonGuestList) {
-        if (lastTID !== salonGuestList[index].trainerId) {
-            if (lastTID !== "") {
-                printDiv.innerHTML += "<br />";
-            }
-
-            lastTID = salonGuestList[index].trainerId;
-
-        }
-
-        printDiv.innerHTML += `<li><b>${getPairPrettyPrintWithUrl(salonGuestList[index].trainerId)} : </b> ${salonGuestList[index].text}</li>`;
+    for(const trainerId of trainerIds) {
+        const card = document.createElement("div");
+        card.className = "pairChange";
+        card.innerHTML = `${getPairIconHtml(trainerId)}<span class="pairText">${jData.locale.schedule.lodge_addition}</span>`
+            + `<a class="pairName" href="./duo.html?pair=${trainerId}"><b>${escapeAttribute(getPairName(trainerId))}</b></a>`;
+        cards.appendChild(card);
     }
 
     salonQty++;
@@ -1362,6 +1463,28 @@ function printCalendars(startDates) {
     } while(date <= endDate && (date.getMonth() <= endDate.getMonth() || date.getFullYear() <= endDate.getFullYear()));
 }
 
+// Groups each title (h3) of a section with what follows it: on wide screens, the groups are laid out in columns
+function groupSectionEntries(sectionDiv) {
+    if(!sectionDiv.querySelector(":scope > h3"))
+        return;
+
+    const entries = document.createElement("div");
+    entries.className = "entries";
+    let entry = null;
+
+    for(const node of [...sectionDiv.childNodes]) {
+        if(node.nodeName === "H3") {
+            entry = document.createElement("div");
+            entry.className = "entry";
+            entries.appendChild(entry);
+        }
+
+        entry?.appendChild(node);
+    }
+
+    sectionDiv.appendChild(entries);
+}
+
 function setVersionInfos(id) {
     let version = jData.custom.versionReleaseDates.find(v => v.version === id);
 
@@ -1378,6 +1501,7 @@ function setVersionInfos(id) {
     let dayDiv, scoutDiv, eventDiv, shopDiv, salonDiv, charaDiv, musicDiv, loginBonusDiv, championBattleDiv, missionDiv;
 
     printCalendars(startDates.map(t => new Date(t * 1000)));
+    days = [];
 
     for (const timestamp of startDates) {
 
@@ -1501,59 +1625,186 @@ function setVersionInfos(id) {
             }
         }
 
-        if(scoutQty > 0)
-            dayDiv.appendChild(scoutDiv);
-        if(cbQty > 0)
-            dayDiv.appendChild(championBattleDiv);
-        if(eventQty > 0)
-            dayDiv.appendChild(eventDiv);
-        if(shopQty > 0)
-            dayDiv.appendChild(shopDiv);
-        if(salonQty > 0)
-            dayDiv.appendChild(salonDiv);
-        if(charaQty > 0)
-            dayDiv.appendChild(charaDiv);
-        if(missionQty > 0)
-            dayDiv.appendChild(missionDiv);
-        if(musicQty > 0)
-            dayDiv.appendChild(musicDiv);
-        if(loginBonusQty > 0)
-            dayDiv.appendChild(loginBonusDiv);
+        const sections = [
+            ["scouts", scoutQty, scoutDiv],
+            ["champion_stadium", cbQty, championBattleDiv],
+            ["events", eventQty, eventDiv],
+            ["gem_specials", shopQty, shopDiv],
+            ["trainer_lodge", salonQty, salonDiv],
+            ["pair_addition_update", charaQty, charaDiv],
+            ["mission", missionQty, missionDiv],
+            ["jukebox", musicQty, musicDiv],
+            ["login_bonus", loginBonusQty, loginBonusDiv],
+        ];
+
+        for(const [category, quantity, sectionDiv] of sections) {
+            if(quantity === 0)
+                continue;
+
+            sectionDiv.dataset.category = category;
+            dayDiv.appendChild(sectionDiv);
+        }
 
         if(scoutQty + cbQty + eventQty + shopQty + salonQty + charaQty + missionQty + musicQty + loginBonusQty > 0) {
+            [...dayDiv.children].forEach(groupSectionEntries);
             scheduleDiv.appendChild(dayDiv);
 
-            let date = new Date(timestamp*1000);
-            let today = new Date();
-            let YMDDate = getYMDDate(date);
-
-            let calDay = document.getElementById(`calDay${YMDDate}`);
-
-            let link = document.createElement("a");
-            link.href = `#${YMDDate}`;
-            link.innerHTML = `<b>${date.getDate().toString()}</b>`;
-
-            calDay.innerHTML = "";
-            calDay.classList.add("calClick");
-            calDay.onclick = () => link.click();
-            calDay.appendChild(link);
-
-            if(nextContentBtn.getAttribute("href") === "#" && today < date) {
-                nextContentBtn.href = `#${YMDDate}`;
-                nextContentBtn.style.display = "inline-flex";
-            }
+            const calDay = document.getElementById(`calDay${getYMDDate(date)}`);
+            days.push({ date, dayDiv, calDay });
         }
     }
 }
 
+// Shows the selected categories only. A day without any of them is hidden, and has no link in the calendar.
+function applyCategoryFilter() {
+    const today = new Date();
+    // The same date can have several blocks (different hours): its link goes to the first one displayed
+    const linkedDates = new Set();
+    let nextDay = null;
+
+    for(const { date, dayDiv, calDay } of days) {
+        let isEmpty = true;
+
+        for(const sectionDiv of dayDiv.querySelectorAll(":scope > [data-category]")) {
+            sectionDiv.hidden = hiddenCategories.has(sectionDiv.dataset.category);
+            isEmpty &&= sectionDiv.hidden;
+        }
+
+        dayDiv.hidden = isEmpty;
+
+        const dateId = getYMDDate(date);
+        const title = dayDiv.querySelector("h1");
+        title.removeAttribute("id");
+
+        if(!isEmpty && !nextDay && today < date)
+            nextDay = date;
+
+        if(linkedDates.has(dateId))
+            continue;
+
+        calDay.classList.toggle("calClick", !isEmpty);
+
+        if(isEmpty) {
+            calDay.textContent = date.getDate();
+            calDay.onclick = null;
+            continue;
+        }
+
+        linkedDates.add(dateId);
+        title.id = dateId;
+
+        const link = document.createElement("a");
+        link.href = `#${dateId}`;
+        link.innerHTML = `<b>${date.getDate()}</b>`;
+        calDay.replaceChildren(link);
+        calDay.onclick = () => link.click();
+    }
+
+    nextContentBtn.href = nextDay ? `#${getYMDDate(nextDay)}` : "#";
+    nextContentBtn.style.display = nextDay ? "inline-flex" : "none";
+
+    document.getElementById("filterEmpty").hidden = days.some(({ dayDiv }) => !dayDiv.hidden);
+    filterBtn.classList.toggle("filterActive", hiddenCategories.size > 0);
+}
+
+// Applies the choice of the user, and keeps the day being read at the same place on the screen
+function changeCategoryFilter() {
+    const headerHeight = 70;
+    const isBelowHeader = ({ dayDiv }) => !dayDiv.hidden && dayDiv.getBoundingClientRect().bottom > headerHeight;
+    const index = days.findIndex(isBelowHeader);
+    const top = index === -1 ? 0 : days[index].dayDiv.getBoundingClientRect().top;
+
+    applyCategoryFilter();
+
+    // Nothing to keep while the calendar is still on the screen
+    if(index !== -1 && top < headerHeight) {
+        const isSameDay = !days[index].dayDiv.hidden;
+        const target = days.slice(index).find(({ dayDiv }) => !dayDiv.hidden) || days.findLast(({ dayDiv }) => !dayDiv.hidden);
+
+        if(target) {
+            const rect = target.dayDiv.getBoundingClientRect();
+            const wantedTop = isSameDay ? Math.max(top, headerHeight + 100 - rect.height) : headerHeight;
+            window.scrollBy({ top: rect.top - wantedTop, behavior: "instant" });
+        }
+    }
+
+    try {
+        localStorage.setItem(HIDDEN_CATEGORIES_KEY, JSON.stringify([...hiddenCategories]));
+    } catch {
+        // Storage not available: the choice is only kept until the page is closed
+    }
+}
+
+function initCategoryFilter() {
+    const texts = jData.locale.schedule;
+    const menu = document.getElementById("filterMenu");
+    const list = document.getElementById("filterList");
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(HIDDEN_CATEGORIES_KEY)) || [];
+        hiddenCategories = new Set(CATEGORIES.filter(category => saved.includes(category)));
+    } catch {
+        hiddenCategories = new Set();
+    }
+
+    document.getElementById("filterTitle").innerText = texts.filter_title;
+    document.getElementById("filterEmpty").innerText = texts.filter_empty;
+    filterBtn.title = texts.filter_title;
+    filterBtn.setAttribute("aria-label", texts.filter_title);
+
+    const inputs = CATEGORIES.map(category => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = !hiddenCategories.has(category);
+        input.onchange = () => {
+            input.checked ? hiddenCategories.delete(category) : hiddenCategories.add(category);
+            changeCategoryFilter();
+        };
+        label.append(input, texts[category]);
+        list.appendChild(label);
+        return input;
+    });
+
+    const setAll = checked => {
+        inputs.forEach(input => input.checked = checked);
+        hiddenCategories = new Set(checked ? [] : CATEGORIES);
+        changeCategoryFilter();
+    };
+
+    const showAllBtn = document.getElementById("filterShowAll");
+    const hideAllBtn = document.getElementById("filterHideAll");
+    showAllBtn.innerText = texts.filter_show_all;
+    hideAllBtn.innerText = texts.filter_hide_all;
+    showAllBtn.onclick = () => setAll(true);
+    hideAllBtn.onclick = () => setAll(false);
+
+    const toggleMenu = isOpen => {
+        menu.hidden = !isOpen;
+        filterBtn.setAttribute("aria-expanded", isOpen);
+    };
+
+    filterBtn.onclick = () => toggleMenu(menu.hidden);
+    document.addEventListener("pointerdown", event => {
+        if(!menu.hidden && !menu.contains(event.target) && !filterBtn.contains(event.target))
+            toggleMenu(false);
+    }, { passive: true });
+    document.addEventListener("keydown", event => {
+        if(event.key === "Escape" && !menu.hidden) {
+            toggleMenu(false);
+            filterBtn.focus();
+        }
+    });
+
+    filterBtn.hidden = false;
+}
+
 function setVersion(id, setUrl = true) {
     versionSelect.value = id;
-    nextContentBtn.href = "#"
-    nextContentBtn.style.display = "none";
-
     getVersionSchedule(id);
 
     setVersionInfos(id);
+    applyCategoryFilter();
 
     if (setUrl)
         setUrlEventID(versionSelect.value);
@@ -1608,6 +1859,7 @@ async function init() {
     }
 
     scheduleByVersion();
+    initCategoryFilter();
 
     versionSelect.onchange = function() {
         setVersion(versionSelect.value);

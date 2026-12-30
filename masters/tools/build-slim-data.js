@@ -122,6 +122,8 @@ const JS_DIR = path.join(MASTERS_DIR, "js");
 const PAGES = {
     programme: {
         scripts: ["header.js", "utils.js", "schedule.js"],
+        // Columns without a known name (u2, u4...) exist in many protos: kept only where they are read
+        unnamedFields: { TicketScout: ["u2", "u4"] },
         rowFilters: {
             // schedule.js only reads the item sets referenced by these columns
             ItemSet: {
@@ -166,7 +168,9 @@ for (const [page, config] of Object.entries(PAGES)) {
         ...[...source.matchAll(/`([A-Za-z_]\w*)\$\{/g)].map(m => m[1]),
         ...[...source.matchAll(/["']([A-Za-z_]\w*)["']\s*\+/g)].map(m => m[1]),
     ]);
-    const keepField = field => names.has(field) || [...prefixes].some(p => field.startsWith(p));
+    const keepField = (proto, field) => /^u\d+$/.test(field)
+        ? Boolean(config.unnamedFields?.[proto]?.includes(field))
+        : names.has(field) || [...prefixes].some(p => field.startsWith(p));
     const protos = [...new Set([...source.matchAll(/preloadProto\(\s*["'`](\w+)["'`]/g)].map(m => m[1]))].sort();
 
     let before = 0, after = 0;
@@ -189,7 +193,7 @@ for (const [page, config] of Object.entries(PAGES)) {
             rows = rows.filter(row => referenced.has(row[filter.key]));
         }
 
-        rows = rows.map(row => Object.fromEntries(Object.entries(row).filter(([field]) => keepField(field))));
+        rows = rows.map(row => Object.fromEntries(Object.entries(row).filter(([field]) => keepField(proto, field))));
         const output = path.join(pageDir, `${proto}.json`);
         writeJson(output, { entries: rows });
         before += raw.length;
