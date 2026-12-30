@@ -69,7 +69,7 @@ class JsonCache {
     }
 
     async fetchData(url, hasEntries = false, dataType = null, variableName = null) {
-        const requestPromise = fetch(url)
+        return fetch(url)
             .then(async (response) => {
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status} while loading ${url}`);
@@ -83,8 +83,6 @@ class JsonCache {
             .catch((error) => {
                 throw error;
             });
-
-        return requestPromise;
     }
 
     preloadPromise(url, dataType, variableName, hasEntries = true, fallbackUrl = null) {
@@ -387,8 +385,6 @@ async function buildHeader(baseDir = ".") {
     let headerBody = document.createElement('div');
     headerBody.setAttribute('id', 'headerBody');
     headerBody.classList.add("navbar");
-
-    let ul = document.createElement('ul');
 
     headerData.forEach(hd => headerBody.appendChild(getSubnav(hd)));
 

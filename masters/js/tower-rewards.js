@@ -7,6 +7,11 @@ async function getData() {
     jsonCache.preloadProto("PassioTowerRandomBox");
     jsonCache.preloadProto("PassioTowerRandomReward");
 
+    // PROTO: pictures of the rewards (see getItemImageInfo)
+    jsonCache.preloadProto("BreakThroughItem");
+    jsonCache.preloadProto("SkillDeckItemSkillFeatherItem");
+    jsonCache.preloadProto("TrainingItem");
+
     // LSD
     jsonCache.preloadLsd("passio_tower_random_reward_box_name");
 
@@ -122,8 +127,6 @@ function setContent() {
 
         let img = getItemImage(chest.imageId, chest.rarity, "../data");
 
-        console.log(img);
-
         let h2 = document.createElement("h3");
         h2.appendChild(img);
         h2.innerHTML += ` ${getItemName(chest.itemId)}`;
@@ -171,8 +174,12 @@ function getRewardsDetails(chest, boxesWeight) {
         let tr = document.createElement("tr");
 
         let imgTd = document.createElement("td");
-        let img = getItemImage(reward.imageId, reward.rarity, "../data");
-        imgTd.appendChild(img);
+        const imageInfo = getItemImageInfo(reward.rewardId);
+        if(imageInfo) {
+            let img = getItemImage(imageInfo.imageId, imageInfo.rarity, "../data");
+            img.loading = "lazy";
+            imgTd.appendChild(img);
+        }
         tr.appendChild(imgTd);
 
         let itemTd = document.createElement("td");
