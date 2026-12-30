@@ -535,30 +535,39 @@
                 margin: 0 auto;
             }
 
-            /* Wide screens: the entries of a section are cards, in 2 or 3 columns */
+            /* The entries of a section are cards: one column, then 2 or 3 on wide screens */
+            .entries {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+
+            /* isolation: the banners have a negative z-index, they must stay above the background */
+            .entry {
+                isolation: isolate;
+                min-width: 0;
+                padding: 10px 10px 12px;
+                border: 1px solid #a9c0da;
+                border-radius: 10px;
+                background-color: #e6edf7;
+            }
+
+            .entry > h3 {
+                margin-top: 0 !important;
+            }
+
             @media (min-width: 1280px) {
                 #scheduleDiv {
                     max-width: 1220px;
                 }
 
                 .entries {
-                    display: grid;
                     grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 16px;
                 }
 
-                /* isolation: the banners have a negative z-index, they must stay above the background */
                 .entry {
-                    isolation: isolate;
-                    min-width: 0;
                     padding: 10px 14px 14px;
-                    border: 1px solid #a9c0da;
-                    border-radius: 10px;
-                    background-color: #e6edf7;
-                }
-
-                .entry > h3 {
-                    margin-top: 0 !important;
                 }
             }
 
