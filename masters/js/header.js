@@ -293,6 +293,10 @@ function getSubnav(data) {
     let subnavContent = document.createElement('div');
     subnavContent.classList.add("subnav-content");
 
+    const links = document.createElement('div');
+    links.classList.add("navScroll");
+    subnavContent.appendChild(links);
+
     for (let i = 0; i < data["drop"].length; i++) {
         let a = createNavEntry(data["drop"][i].url, data["drop"][i].title);
 
@@ -304,13 +308,59 @@ function getSubnav(data) {
             subnav.classList.add("active");
         }
 
-        subnavContent.appendChild(a);
+        links.appendChild(a);
     }
+
+    addScrollArrows(subnavContent, links);
 
     subnav.appendChild(subnavContent);
 
     return subnav;
 
+}
+
+/**
+ * Adds the arrows showing that a menu (or a submenu) can be scrolled.
+ */
+function addScrollArrows(container, navScroll) {
+    // Only for the mouse and touch: with the keyboard, the browser scrolls to the focused menu
+    const createArrow = (className, direction) => {
+        const arrow = document.createElement("button");
+        arrow.type = "button";
+        arrow.className = `navArrow ${className}`;
+        arrow.tabIndex = -1;
+        arrow.ariaHidden = "true";
+        arrow.hidden = true;
+        arrow.onclick = () => navScroll.scrollBy({ left: direction * navScroll.clientWidth * 0.6, behavior: "smooth" });
+        container.appendChild(arrow);
+        return arrow;
+    };
+
+    const leftArrow = createArrow("navArrowLeft", -1);
+    const rightArrow = createArrow("navArrowRight", 1);
+
+    const updateArrows = () => {
+        const maxScroll = navScroll.scrollWidth - navScroll.clientWidth;
+        leftArrow.hidden = navScroll.scrollLeft <= 2;
+        rightArrow.hidden = navScroll.scrollLeft >= maxScroll - 2;
+    };
+
+    navScroll.addEventListener("scroll", updateArrows, { passive: true });
+
+    // The entries are observed too: their width changes when the font is loaded.
+    // A submenu has no size while it is closed: this also runs each time it opens
+    const observer = new ResizeObserver(updateArrows);
+    [navScroll, ...navScroll.children].forEach(element => observer.observe(element));
+}
+
+/**
+ * Keeps the page below the header, whatever its height.
+ */
+function keepPageBelowHeader(headerBody) {
+    const updateMargin = () => body.style.marginTop = headerBody.offsetHeight + "px";
+
+    new ResizeObserver(updateMargin).observe(headerBody);
+    updateMargin();
 }
 
 async function getLocale() {
@@ -386,11 +436,15 @@ async function buildHeader(baseDir = ".") {
     headerBody.setAttribute('id', 'headerBody');
     headerBody.classList.add("navbar");
 
-    headerData.forEach(hd => headerBody.appendChild(getSubnav(hd)));
+    const navScroll = document.createElement('div');
+    navScroll.classList.add("navScroll");
+    headerData.forEach(hd => navScroll.appendChild(getSubnav(hd)));
+    headerBody.appendChild(navScroll);
 
     body.appendChild(headerBody);
 
-    body.style.marginTop = headerBody.offsetHeight + "px";
+    addScrollArrows(headerBody, navScroll);
+    keepPageBelowHeader(headerBody);
 
     let toastRegion = document.createElement('div');
     toastRegion.classList.add('toast-region');

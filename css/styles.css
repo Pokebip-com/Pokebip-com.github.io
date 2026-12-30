@@ -58,39 +58,6 @@
         border-style: solid;
         border-color: transparent transparent black transparent;
     }
-
-    /* Mobile header navigation */
-    .navbar {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        overflow-y: visible;
-    }
-
-    .subnav {
-        position: relative;
-        overflow: visible;
-    }
-
-    .subnav-content {
-        position: fixed;
-        left: 0 !important;
-        top: auto !important;
-        margin-top: 0;
-    }
-
-    .navbar a,
-    .subnav .subnavbtn {
-        font-size: 14px;
-        padding: 10px 8px;
-        float: none;
-        display: inline-block;
-        white-space: nowrap;
-    }
-
-    #contentDiv {
-        margin-top: 50px;
-    }
 }
 
 .toast-region {

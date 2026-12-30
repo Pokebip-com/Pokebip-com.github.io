@@ -15,18 +15,34 @@ body {
     background-color: #367ec9;
 }
 
-/* The navigation menu */
+/* The navigation menu: the menu and the submenus are always on one line, .navScroll scrolls when it is too wide */
 .navbar {
-    background-color: #333;
+    --menu-color: #333;
+    background-color: var(--menu-color);
     position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
     border-bottom: solid black 1px;
 }
 
+/* Not positioned: the submenus are placed from .navbar, so the scroll area does not cut them */
+.navScroll {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.navScroll::-webkit-scrollbar {
+    display: none;
+}
+
 /* Navigation links */
 .navbar a {
-    float: left;
+    flex: none;
+    white-space: nowrap;
     font-size: 28px;
     color: white;
     text-align: center;
@@ -36,12 +52,13 @@ body {
 
 /* The subnavigation menu */
 .subnav {
-    float: left;
-    overflow: hidden;
+    flex: none;
 }
 
 /* Subnav button */
 .subnav .subnavbtn {
+    display: flex;
+    align-items: center;
     font-size: 28px;
     border: none;
     outline: none;
@@ -50,6 +67,14 @@ body {
     background-color: inherit;
     font-family: inherit;
     margin: 0;
+    white-space: nowrap;
+}
+
+/* Fixed width: the name of the icon must not widen the menu while the font loads */
+.subnavbtn .material-symbols-outlined {
+    width: 1em;
+    margin-left: 0.25em;
+    overflow: hidden;
 }
 
 /* Add a red background color to navigation links on hover */
@@ -61,17 +86,12 @@ body {
 .subnav-content {
     display: none;
     position: absolute;
+    top: 100%;
     left: 0;
-    background-color: #1f5c9b;
+    --menu-color: #1f5c9b;
+    background-color: var(--menu-color);
     width: 100%;
     z-index: 1;
-}
-
-/* Style the subnav links */
-.subnav-content a {
-    float: left;
-    color: white;
-    text-decoration: none;
 }
 
 /* Add a grey background color on hover */
@@ -82,4 +102,62 @@ body {
 /* When you move the mouse over the subnav container, open the subnav content */
 .subnav:hover .subnav-content {
     display: block;
+}
+
+/* Arrows over the ends of the menu, displayed only when there is more to see on that side */
+.navArrow {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 52px;
+    padding: 0 10px;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.navArrow[hidden] {
+    display: none;
+}
+
+.navArrow::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border: solid currentColor;
+    border-width: 3px 3px 0 0;
+}
+
+.navArrowLeft {
+    left: 0;
+    background: linear-gradient(to right, var(--menu-color) 60%, transparent);
+}
+
+.navArrowLeft::before {
+    transform: rotate(-135deg);
+}
+
+.navArrowRight {
+    right: 0;
+    justify-content: flex-end;
+    background: linear-gradient(to left, var(--menu-color) 60%, transparent);
+}
+
+.navArrowRight::before {
+    transform: rotate(45deg);
+}
+
+/* Small screens */
+@media (max-width: 900px) {
+    .navbar a,
+    .subnav .subnavbtn {
+        font-size: 18px;
+        padding: 11px 10px;
+    }
+
+    #contentDiv {
+        margin-top: 50px;
+    }
 }
