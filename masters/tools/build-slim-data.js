@@ -162,6 +162,23 @@ const PAGES = {
             },
         },
     },
+    bingo: {
+        scripts: ["header.js", "utils.js", "bingo.js"],
+        rowFilters: {
+            // bingo.js only looks for the missions of the cards, and for the item sets given as rewards
+            Mission: {
+                key: "missionId",
+                referencedBy: [["BingoMissionCard", "missionId"]],
+            },
+            ItemSet: {
+                key: "itemSetId",
+                referencedBy: [
+                    ["Mission", "itemSetIds"],
+                    ["BingoMissionReward", "itemSetId"],
+                ],
+            },
+        },
+    },
     "item-exchange": {
         scripts: ["header.js", "utils.js", "item-exchange.js"],
         // Picture of the clothes (see getItemImageInfo)

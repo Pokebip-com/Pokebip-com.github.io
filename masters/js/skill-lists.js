@@ -1,5 +1,6 @@
 /*
- * Tiles and tables of the pages Skill Gears, Lucky Skills and Superawakening (with css/skill-lists.css).
+ * Tiles and tables of the pages Skill Gears, Lucky Skills and Superawakening, and items of the pages
+ * Item Exchange and Bingo (with css/skill-lists.css).
  */
 
 /**
@@ -114,4 +115,66 @@ function createSubSkillList(childIds) {
         return li;
     }));
     return ul;
+}
+
+// Picture of an item with its quantity in the corner, and its name.
+// A sync pair is always given once: no quantity, it would hide the Pokémon.
+function createItemElement(itemId, quantity) {
+    const subCategory = getItemSubCategory(itemId);
+    // Enhancement of a sync pair: icon of the pair with an arrow, as in the game
+    const enhancement = subCategory === 92 ? findBy(jData.proto.monsterEnhancement, "monsterEnhancementId", itemId) : null;
+    const pairId = subCategory === 1 ? itemId : enhancement?.trainerId;
+    const info = pairId ? null : getItemImageInfo(itemId);
+
+    const item = document.createElement("div");
+    item.classList.add("item");
+
+    const name = document.createElement("span");
+    name.innerText = getItemName(itemId);
+
+    const qty = document.createElement("b");
+    qty.innerText = `×${quantity}`;
+
+    if(!pairId && !info) {
+        name.append(" ", qty);
+        item.appendChild(name);
+        return item;
+    }
+
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.width = image.height = 48;
+    image.alt = "";
+
+    if(pairId) {
+        image.onerror = () => {
+            image.onerror = null;
+            image.src = "./data/icons/trainers/unknown.png";
+        };
+        image.src = getPairIconUrl(pairId);
+    } else {
+        image.style.backgroundImage = `url(./data/item/Frame/128/if01_0${info.rarity}_128.png)`;
+        image.src = `./data/item/${info.imageId}/${info.imageId}_128.png`;
+    }
+
+    const picture = document.createElement("span");
+    picture.classList.add("itemPicture");
+    picture.appendChild(image);
+
+    if(!pairId || quantity > 1) {
+        qty.innerText = quantity;
+        picture.appendChild(qty);
+    }
+
+    if(enhancement) {
+        const arrow = document.createElement("img");
+        arrow.classList.add("enhancementArrow");
+        arrow.alt = "";
+        arrow.src = "./data/icons/enhancement.png";
+        picture.appendChild(arrow);
+    }
+
+    item.append(picture, name);
+    return item;
 }
