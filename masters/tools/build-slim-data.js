@@ -162,6 +162,18 @@ const PAGES = {
             },
         },
     },
+    "progress-events": {
+        scripts: ["header.js", "utils.js", "progress-events.js"],
+        // Main rewards of an event (isGrandPrix)
+        unnamedFields: { ProgressEventRewardGroup: ["u1"] },
+        rowFilters: {
+            // progress-events.js only looks for the item sets given by the progress events
+            ItemSet: {
+                key: "itemSetId",
+                referencedBy: [["ProgressEventRewardGroup", "itemSetId"]],
+            },
+        },
+    },
     gems: {
         scripts: ["header.js", "utils.js", "gems-count.js"],
         // Group of ranks of a season (GymSeason.u3 = GymRank.u1), and item set of the group log-in bonus

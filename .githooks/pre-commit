@@ -15,7 +15,7 @@ ABBR_AGENT_PROMPT=".claude/abbr-agent.md"
 
 # Proto files, the generator, the page scripts whose field names are read by the generator,
 # and the sources of the abbreviated tile names (names of the game, website code, abbreviations).
-SOURCES='^masters/(data/proto/[^/]+\.json|tools/build-slim-data\.js|js/(header|utils|schedule|gems-count|skill-gears|lucky-skills|superawakening|moves-passive-skills)\.js|data/lsd/(ability_name|passive_skill_name|passive_skill_name_parts|passive_skill_and_move_number|tag_name_with_prepositions|move_name)_[^/]+\.json|tools/build-abbr\.js|tools/tile-label-widths\.json|tools/abbr/[^/]+\.json)$'
+SOURCES='^masters/(data/proto/[^/]+\.json|tools/build-slim-data\.js|js/(header|utils|schedule|gems-count|skill-gears|lucky-skills|superawakening|progress-events|moves-passive-skills)\.js|data/lsd/(ability_name|passive_skill_name|passive_skill_name_parts|passive_skill_and_move_number|tag_name_with_prepositions|move_name)_[^/]+\.json|tools/build-abbr\.js|tools/tile-label-widths\.json|tools/abbr/[^/]+\.json)$'
 
 # Sources of the sync pair icons of masters/data/icons/trainers/ (see masters/tools/build-icons.js).
 # Set ICONS=0 to skip them. Only the missing icons are built: existing ones are never overwritten.
