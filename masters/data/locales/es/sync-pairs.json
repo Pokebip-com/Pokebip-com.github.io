@@ -38,6 +38,7 @@
   "sync_grid_ability_type_title": {
     "AdditionalMoveEffect": "Additional Move Effect",
     "LearnMove": "Learn Move",
+    "MaxMove": "Max Move upgrade",
     "MovePowerAccuracyBoost": "Move Boost",
     "Passive": "Passive",
     "StatsBoost": "Stat Boost",

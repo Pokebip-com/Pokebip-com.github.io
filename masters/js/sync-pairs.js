@@ -16,6 +16,18 @@ let abilityTypeBGColor = {
     "LearnMove": "#FF80BF"
 };
 
+// Categories of the tiles, in their order, with the colors of the tile pictures.
+// On the page only: the BBCode keeps the categories and the colors above.
+const tileCategoryBackground = {
+    "StatsBoost": "#568dd1",
+    "Passive": "#e6ce5e",
+    "AdditionalMoveEffect": "#ce5d72",
+    "MovePowerAccuracyBoost": "#3eae8d",
+    "MaxMove": "linear-gradient(135deg, #ffbf2b, #fc5484)",
+    "SyncMove": "linear-gradient(135deg, #65d0f8, #bd84f1)",
+    "LearnMove": "linear-gradient(135deg, #65d0f8, #86e4d9)"
+};
+
 const gymStartScheduleId = "7010_1W_Gym_start";
 
 let dataArea;
@@ -33,6 +45,13 @@ let allPairs = [];
 let landingPairId;
 
 let syncLevel = 5;
+
+// Selected tiles of the grid, and functions that display the stats of each tab again when they change
+let selectedPanels = [];
+let statsUpdaters = [];
+
+// Stat improved by each type of tile (Ability.type)
+const tileStats = { 1: "hp", 2: "atk", 3: "def", 4: "spa", 5: "spd", 6: "spe" };
 let maxEnergy = 60;
 
 const NOT_IMPLEMENTED = [];
@@ -307,179 +326,118 @@ function switchTab(monsterId, monsterBaseId, formId, pushstate = true) {
     document.getElementById(`btn-${monsterId}-${monsterBaseId}-${formId}`).classList.add("active");
 }
 
-function setPairOverview(contentDiv, monsterName, monsterId, monsterBaseId, variation = null) {
-    let table = document.createElement("table");
-    let firstRow = document.createElement("tr");
-    let trainerName = document.createElement("th");
-    let pokemonName = document.createElement("th");
-
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-    table.style.maxWidth = "512px";
-
-    trainerName.colSpan = 5;
-    trainerName.innerText = getTrainerName(syncPairSelect.value);
-
-    pokemonName.colSpan = 5;
-    pokemonName.innerText = monsterName;
-
-    firstRow.appendChild(trainerName);
-    firstRow.appendChild(pokemonName);
-    table.appendChild(firstRow);
-
-    let secondRow = document.createElement("tr");
-
-    let trainerActorId = getTrainerActorId(syncPairSelect.value);
-    let trainerActorDress = getActorDressFromTrainerId(syncPairSelect.value);
-    let trainerImageCell = document.createElement("td");
-    let trainerImg = document.createElement("img");
-    trainerImg.src = `./data/actor/Trainer/${trainerActorId}/${trainerActorId}_1024.png`;
-    trainerImg.style.maxWidth = "256px";
-    trainerImageCell.appendChild(trainerImg);
-
-    let pokemonActorId = getMonsterActorIdFromBaseId(monsterBaseId);
-    let pokemonImageCell = document.createElement("td");
-    let pokemonImg = document.createElement("img");
-    pokemonImg.src = `./data/actor/Monster/${pokemonActorId}/${pokemonActorId}_256.png`;
-
-    pokemonImageCell.appendChild(pokemonImg);
-
-    trainerImageCell.colSpan = 5;
-    pokemonImageCell.colSpan = 5;
-    secondRow.appendChild(trainerImageCell);
-    secondRow.appendChild(pokemonImageCell);
-    table.appendChild(secondRow);
-
-    let exTitleRow, exImageRow;
-
-    let mindscapeCell = trainerImageCell;
-
-    if (hasExUnlocked(syncPairSelect.value) && trainerActorDress) {
-        pokemonImageCell.rowSpan = 3;
-
-        exTitleRow = document.createElement("tr");
-        let exTitle = document.createElement("th");
-        exTitle.innerText = jData.locale.syncPairs.ex_clothing;
-        exTitle.colSpan = 5;
-        exTitleRow.appendChild(exTitle);
-
-        exImageRow = document.createElement("tr");
-        let exImageCell = document.createElement("td");
-
-        mindscapeCell = exImageCell;
-        exImageCell.colSpan = 5;
-
-        let exImg = document.createElement("img");
-
-        exImg.src = `./data/actor/Trainer/${trainerActorDress.actorDress}_expose/${trainerActorDress.actorDress}_expose_1024.png`;
-        exImg.style.maxWidth = "256px";
-
-        exImageCell.appendChild(exImg);
-        exImageRow.appendChild(exImageCell);
-
-        table.appendChild(exTitleRow);
-        table.appendChild(exImageRow);
-    }
-
-    mindscapeCell.style.backgroundImage = `url("./data/actor/mindscape/Tx_${trainerActorId}_mindscape00.png")`;
-    mindscapeCell.style.backgroundPosition = "center";
-    mindscapeCell.style.backgroundSize = "cover";
-    mindscapeCell.style.backgroundRepeat = "no-repeat";
-
-
-    let infosTitleRow = document.createElement("tr");
-    let roleTitle = document.createElement("th");
-    roleTitle.innerText = jData.locale.syncPairs.role;
-    roleTitle.colSpan = 2;
-
-    let exRoleTitle = document.createElement("th");
-    exRoleTitle.innerText = jData.locale.syncPairs.ex_role;
-    exRoleTitle.colSpan = 2;
-
-    let potentielTitle = document.createElement("th");
-    potentielTitle.innerText = jData.locale.syncPairs.potential_base;
-    potentielTitle.colSpan = 2;
-
-    let typeTitle = document.createElement("th");
-    typeTitle.innerText = jData.locale.syncPairs.type;
-    typeTitle.colSpan = 2;
-
-    let weaknessTitle = document.createElement("th");
-    weaknessTitle.innerText = jData.locale.syncPairs.weakness;
-    weaknessTitle.colSpan = 2;
-
-    infosTitleRow.appendChild(roleTitle);
-    infosTitleRow.appendChild(exRoleTitle);
-    infosTitleRow.appendChild(potentielTitle);
-    infosTitleRow.appendChild(typeTitle);
-    infosTitleRow.appendChild(weaknessTitle);
-    table.appendChild(infosTitleRow);
-
-    let infosRow = document.createElement("tr");
-
-    let roleCell = document.createElement("td");
-    roleCell.innerText = getRoleByTrainerId(syncPairSelect.value);
-    roleCell.colSpan = 2;
-
-    let exRoleCell = document.createElement("td");
-    exRoleCell.innerText = getExRoleText(syncPairSelect.value);
-    exRoleCell.colSpan = 2;
-
-    let potentielCell = document.createElement("td");
-    potentielCell.innerHTML = getStarsRarityString(syncPairSelect.value);
-    potentielCell.colSpan = 2;
-
-    let typeCell = document.createElement("td");
-    typeCell.innerText = variation && variation.type > 0 ? jData.lsd.motifTypeName[variation.type] : getTrainerTypeName(syncPairSelect.value);
-    typeCell.colSpan = 2;
-
-    let weaknessCell = document.createElement("td");
-    weaknessCell.innerText = variation && variation.weakness > 0 ? jData.lsd.motifTypeName[variation.weakness] : getTrainerWeaknessName(syncPairSelect.value);
-    weaknessCell.colSpan = 2;
-
-    infosRow.appendChild(roleCell);
-    infosRow.appendChild(exRoleCell);
-    infosRow.appendChild(potentielCell);
-    infosRow.appendChild(typeCell);
-    infosRow.appendChild(weaknessCell);
-    table.appendChild(infosRow);
-
-    let descrTitleRow = document.createElement("tr");
-    let descrTitle = document.createElement("th");
-    descrTitle.innerText = jData.locale.syncPairs.descriptions;
-    descrTitle.colSpan = 10;
-    descrTitleRow.appendChild(descrTitle);
-    table.appendChild(descrTitleRow);
-
-    let descrTrainerTxt = agenderDescription(jData.lsd.trainerDescription[syncPairSelect.value]);
-
-    if (descrTrainerTxt) {
-        let descrTrainerRow = document.createElement("tr");
-        let descrTrainer = document.createElement("td");
-        descrTrainer.innerText = descrTrainerTxt.replaceAll("\n", " ");
-        descrTrainer.colSpan = 10;
-        descrTrainerRow.appendChild(descrTrainer);
-        table.appendChild(descrTrainerRow);
-    }
-
-    let descrMonsterTxt = jData.lsd.monsterDescription[monsterBaseId];
-
-    if (descrMonsterTxt) {
-        let descrMonsterRow = document.createElement("tr");
-        let descrMonster = document.createElement("td");
-        descrMonster.innerText = descrMonsterTxt.replaceAll("\n", " ");
-        descrMonster.colSpan = 10;
-        descrMonsterRow.appendChild(descrMonster);
-        table.appendChild(descrMonsterRow);
-    }
-
-    let tableWrapperOverview = document.createElement("div");
-    tableWrapperOverview.style.overflowX = "auto";
-    tableWrapperOverview.appendChild(table);
-    contentDiv.appendChild(tableWrapperOverview);
+/**
+ * Creates an element from its tag, its classes and its HTML content.
+ */
+function createNode(tag, className = "", html = "") {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.innerHTML = html;
+    return node;
 }
 
-function getStatRow(name, statValues, rarity, level, exRoleBonus, scale = 1) {
+function createCard(titleHtml, className = "") {
+    const card = createNode("div", `card ${className}`.trim());
+    card.appendChild(createNode("h4", "cardTitle", titleHtml));
+    return card;
+}
+
+/**
+ * Adds a paragraph of plain text to a card, with an optional title above it.
+ */
+function addCardText(card, text, title = "") {
+    const paragraph = createNode("div", "cardText");
+    paragraph.innerText = text;
+    if (title) {
+        const titleNode = document.createElement("b");
+        titleNode.innerText = title;
+        paragraph.prepend(titleNode);
+    }
+    card.appendChild(paragraph);
+}
+
+/**
+ * List of [label, HTML value], displayed on one line when there is enough room.
+ */
+function createValues(values) {
+    return createNode("dl", "values", values.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join(""));
+}
+
+function addSectionTitle(contentDiv, text) {
+    const title = createNode("h3", "pairSection");
+    title.innerText = text;
+    contentDiv.appendChild(title);
+}
+
+function createPicture(title, src, background = "") {
+    const card = createCard(title);
+    const picture = createNode("div", "pairPicture");
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = title;
+    picture.appendChild(img);
+
+    if (background) {
+        picture.style.backgroundImage = `url("${background}")`;
+    }
+
+    card.appendChild(picture);
+    return card;
+}
+
+/**
+ * Pictures of the pair and its main information. Returns the block of the information,
+ * where the stats and the superawakening are added.
+ */
+function setPairOverview(contentDiv, monsterName, monsterId, monsterBaseId, variation = null) {
+    const trainerId = syncPairSelect.value;
+    const trainerActorId = getTrainerActorId(trainerId);
+    const trainerActorDress = getActorDressFromTrainerId(trainerId);
+    const pokemonActorId = getMonsterActorIdFromBaseId(monsterBaseId);
+    const mindscape = `./data/actor/mindscape/Tx_${trainerActorId}_mindscape00.png`;
+    const hasExDress = hasExUnlocked(trainerId) && trainerActorDress;
+
+    const pictures = createNode("div", "pairPictures");
+    pictures.appendChild(createPicture(getTrainerName(trainerId), `./data/actor/Trainer/${trainerActorId}/${trainerActorId}_1024.png`, hasExDress ? "" : mindscape));
+
+    if (hasExDress) {
+        pictures.appendChild(createPicture(jData.locale.syncPairs.ex_clothing, `./data/actor/Trainer/${trainerActorDress.actorDress}_expose/${trainerActorDress.actorDress}_expose_1024.png`, mindscape));
+    }
+
+    pictures.appendChild(createPicture(monsterName, `./data/actor/Monster/${pokemonActorId}/${pokemonActorId}_256.png`));
+
+    const infos = createNode("div", "card");
+    infos.appendChild(createValues([
+        [jData.locale.syncPairs.role, getRoleByTrainerId(trainerId)],
+        [jData.locale.syncPairs.ex_role, getExRoleText(trainerId)],
+        [jData.locale.syncPairs.potential_base, getStarsRarityString(trainerId)],
+        [jData.locale.syncPairs.type, variation && variation.type > 0 ? jData.lsd.motifTypeName[variation.type] : getTrainerTypeName(trainerId)],
+        [jData.locale.syncPairs.weakness, variation && variation.weakness > 0 ? jData.lsd.motifTypeName[variation.weakness] : getTrainerWeaknessName(trainerId)]
+    ]));
+
+    const summary = createNode("div", "pairSummary");
+    summary.appendChild(infos);
+
+    const descriptions = [agenderDescription(jData.lsd.trainerDescription[trainerId]), jData.lsd.monsterDescription[monsterBaseId]].filter(text => text);
+
+    if (descriptions.length > 0) {
+        const card = createCard(jData.locale.syncPairs.descriptions);
+        descriptions.forEach(text => addCardText(card, text.replaceAll("\n", " ")));
+        summary.appendChild(card);
+    }
+
+    const top = createNode("div", "pairTop");
+    top.append(pictures, summary);
+    contentDiv.appendChild(top);
+
+    return summary;
+}
+
+function getTileBonusHtml(bonus) {
+    return bonus > 0 ? ` <small class="tileBonus">+${bonus}</small>` : "";
+}
+
+function getStatRow(name, statValues, rarity, level, exRoleBonus, scale = 1, tileBonus = 0) {
     const breakPointLevels = [1, 30, 45, 100, 120, 140, 200];
 
     let tr = document.createElement("tr");
@@ -507,7 +465,8 @@ function getStatRow(name, statValues, rarity, level, exRoleBonus, scale = 1) {
 
         statValue = Math.trunc(statValue * scale);
 
-        statValue += exRoleBonus;
+        // The bonus of the tiles is not multiplied by the scale of the form
+        statValue += exRoleBonus + tileBonus;
 
         let td = document.createElement("td");
 
@@ -521,6 +480,7 @@ function getStatRow(name, statValues, rarity, level, exRoleBonus, scale = 1) {
             td.innerText = statValue;
         }
 
+        td.insertAdjacentHTML("beforeend", getTileBonusHtml(tileBonus));
         tr.appendChild(td);
     }
 
@@ -538,8 +498,7 @@ function setStatsTable(input, statsDiv, monsterData, variation = null, hasExRole
     let exRoleStats = hasExRole && exRoleCheckbox && exRoleCheckbox.checked;
 
     let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
+    table.classList.add("bipcode", "cardTable", "statsTable");
 
     let headRow = document.createElement("tr");
 
@@ -561,12 +520,15 @@ function setStatsTable(input, statsDiv, monsterData, variation = null, hasExRole
     }
 
     table.appendChild(headRow);
-    table.appendChild(getStatRow("hp", monsterData.hpValues, rarity, input.value, exRoleBonus.hp));
-    table.appendChild(getStatRow("atk", monsterData.atkValues, rarity, input.value, exRoleBonus.atk, (variation ? variation.atkScale / 100 : 1)));
-    table.appendChild(getStatRow("def", monsterData.defValues, rarity, input.value, exRoleBonus.def, (variation ? variation.defScale / 100 : 1)));
-    table.appendChild(getStatRow("spa", monsterData.spaValues, rarity, input.value, exRoleBonus.spa, (variation ? variation.spaScale / 100 : 1)));
-    table.appendChild(getStatRow("spd", monsterData.spdValues, rarity, input.value, exRoleBonus.spd, (variation ? variation.spdScale / 100 : 1)));
-    table.appendChild(getStatRow("spe", monsterData.speValues, rarity, input.value, exRoleBonus.spe, (variation ? variation.speScale / 100 : 1)));
+
+    const tileBonus = { "hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0 };
+    selectedPanels.filter(({ ability }) => tileStats[ability.type]).forEach(({ ability }) => tileBonus[tileStats[ability.type]] += ability.value);
+
+    Object.keys(tileBonus).forEach(stat => {
+        const scale = variation && stat !== "hp" ? variation[`${stat}Scale`] / 100 : 1;
+        table.appendChild(getStatRow(stat, monsterData[`${stat}Values`], rarity, input.value, exRoleBonus[stat], scale, tileBonus[stat]));
+    });
+
     statsDiv.appendChild(table);
 }
 
@@ -578,112 +540,48 @@ function setPairStats(contentDiv, monsterName, monsterId, monsterBaseId, formId,
     statsH2.innerText = jData.locale.syncPairs.stats;
     contentDiv.appendChild(statsH2);
 
-    let statContainer = document.createElement("div");
-    statContainer.style.textAlign = "center";
+    const hasExRole = hasExRoleUnlocked(syncPairSelect.value);
+    const exRoleCheckboxId = `exRoleCheckbox-${monsterBaseId}-${formId}`;
+    const levelsId = `defaultLevels-${monsterId}-${monsterBaseId}-${formId}`;
 
-    let toolFieldset = document.createElement("fieldset");
-    toolFieldset.style.width = "fit-content";
-    toolFieldset.style.borderRadius = "8px";
-    toolFieldset.style.lineHeight = "1.6rem";
-    toolFieldset.style.display = "inline-block";
-    toolFieldset.style.verticalAlign = "middle";
-    toolFieldset.style.margin = "5px";
-    toolFieldset.innerHTML = `<legend><b>${jData.locale.syncPairs.stats_settings}</b></legend>`;
+    const settings = createNode("fieldset", "statSettings", `<legend><b>${jData.locale.syncPairs.stats_settings}</b></legend>`
+        + `<datalist id="${levelsId}">${[1, 110, 120, 125, 130, 135, 140, 150, 200].map(level => `<option value="${level}"></option>`).join("")}</datalist>`
+        + `<label>${jData.locale.syncPairs.level}: <input type="number" class="levelInput" value="200" min="1" max="200" list="${levelsId}" /></label>`
+        + (hasExRole ? `<label>${jData.locale.syncPairs.ex_role_unlocked}: <input type="checkbox" id="${exRoleCheckboxId}" /></label>` : ""));
 
-    let defaultLevels = document.createElement("dataList");
-    defaultLevels.id = "defaultLevels";
-    defaultLevels.appendChild(new Option("", "1"));
-    defaultLevels.appendChild(new Option("", "110"));
-    defaultLevels.appendChild(new Option("", "120"));
-    defaultLevels.appendChild(new Option("", "125"));
-    defaultLevels.appendChild(new Option("", "130"));
-    defaultLevels.appendChild(new Option("", "135"));
-    defaultLevels.appendChild(new Option("", "140"));
-    defaultLevels.appendChild(new Option("", "150"));
-    defaultLevels.appendChild(new Option("", "200"));
-    toolFieldset.appendChild(defaultLevels);
+    const lvlInput = settings.querySelector(".levelInput");
+    const statsDiv = document.createElement("div");
+    const updateStats = () => setStatsTable(lvlInput, statsDiv, monsterData, variation, hasExRole, exRoleCheckboxId);
 
-    let lvlP = document.createElement("p");
-    lvlP.style.display = "table-row";
+    settings.querySelectorAll("input").forEach(input => input.addEventListener("change", updateStats));
 
-    let lvlLabel = document.createElement("label");
-    lvlLabel.setAttribute("for", "levelInput");
-    lvlLabel.innerHTML = `<b>${jData.locale.syncPairs.level}: </b>`;
-    lvlLabel.style.display = "table-cell";
-    lvlLabel.style.textAlign = "right";
-    lvlP.appendChild(lvlLabel);
+    const statContainer = document.createElement("div");
+    statContainer.append(settings, statsDiv);
+    contentDiv.appendChild(statContainer);
 
-    let lvlInput = document.createElement("input");
-    lvlInput.type = "number";
-    lvlInput.value = "200";
-    lvlInput.min = "1";
-    lvlInput.max = "200";
-    lvlInput.id = "levelInput";
-    lvlInput.style.display = "table-cell";
-    lvlInput.style.marginLeft = "5px";
-    lvlInput.setAttribute("list", "defaultLevels");
-    lvlP.appendChild(lvlInput);
-    toolFieldset.appendChild(lvlP);
-
-    if (hasExRoleUnlocked(syncPairSelect.value)) {
-        let exRoleP = document.createElement("p");
-        exRoleP.style.display = "table-row";
-
-        let exRoleLabel = document.createElement("label");
-        exRoleLabel.setAttribute("for", "exRoleCheckbox");
-        exRoleLabel.style.display = "table-cell";
-        exRoleLabel.style.textAlign = "right";
-        exRoleLabel.innerHTML = `<b>${jData.locale.syncPairs.ex_role_unlocked}: </b>`;
-        exRoleP.appendChild(exRoleLabel)
-
-
-        let exRoleCheckbox = document.createElement("input");
-        exRoleCheckbox.type = "checkbox";
-        exRoleCheckbox.id = `exRoleCheckbox-${monsterBaseId}-${formId}`;
-        exRoleCheckbox.style.display = "table-cell";
-        exRoleCheckbox.style.marginLeft = "5px";
-        exRoleCheckbox.addEventListener("change", (_) => setStatsTable(lvlInput, statsDiv, monsterData, variation, hasExRoleUnlocked(syncPairSelect.value), `exRoleCheckbox-${monsterBaseId}-${formId}`));
-        exRoleP.appendChild(exRoleCheckbox)
-        toolFieldset.appendChild(exRoleP);
-    }
-
-    let statsDiv = document.createElement("div");
-    statsDiv.id = "statsDiv";
-    statsDiv.style.display = "inline-block";
-    statsDiv.style.verticalAlign = "middle";
-    statsDiv.style.margin = "5px";
-
-    statContainer.appendChild(toolFieldset);
-    statContainer.appendChild(statsDiv);
-    contentDiv.appendChild(statContainer)
-
-    lvlInput.addEventListener("change", (e) => setStatsTable(e.currentTarget, statsDiv, monsterData, variation, hasExRoleUnlocked(syncPairSelect.value), `exRoleCheckbox-${monsterBaseId}-${formId}`));
-    setStatsTable(lvlInput, statsDiv, monsterData, variation);
+    statsUpdaters.push(updateStats);
+    updateStats();
 }
 
-function addPassiveRow(table, passiveId, isSpecialAwaking = false) {
-    const name = getDetailedPassiveSkillName(passiveId);
+/**
+ * Name of a passive skill, followed by the skills it contains.
+ */
+function getPassiveNameHtml(passiveId) {
+    const children = jData.proto.passiveSkillChild.find(psc => psc.passiveSkillId.toString() === passiveId.toString());
+    const childrenNames = (children?.passiveSkillChildIds ?? []).map(id => getPassiveSkillName(id)).filter(name => name);
+
+    return `<span>${getPassiveSkillName(passiveId)}</span>` + childrenNames.map(name => `<span class="subSkill">${name}</span>`).join("");
+}
+
+function addPassiveCard(cards, passiveId, isSpecialAwaking = false) {
     const descr = getPassiveSkillDescr(passiveId);
 
-    if(name === undefined || descr === undefined) return;
+    if(getPassiveSkillName(passiveId) === undefined || descr === undefined) return;
 
-    let row = document.createElement("tr");
-
-    let nameCell = document.createElement("td");
-
-    if(isSpecialAwaking) {
-        nameCell.innerHTML += `<img src="./data/sync-grids/icons/transcendance.png" style="width: 25px; vertical-align: top;" /> `;
-    }
-
-    nameCell.innerHTML += getDetailedPassiveSkillName(passiveId);
-
-    row.appendChild(nameCell);
-
-    let descrCell = document.createElement("td");
-    descrCell.innerText = getPassiveSkillDescr(passiveId);
-    row.appendChild(descrCell);
-
-    table.appendChild(row);
+    const icon = isSpecialAwaking ? `<img src="./data/sync-grids/icons/transcendance.png" width="25" height="25" alt="" />` : "";
+    const card = createCard(icon + getPassiveNameHtml(passiveId));
+    addCardText(card, descr);
+    cards.appendChild(card);
 }
 
 function setPairPassives(contentDiv, monsterId, variation = null) {
@@ -694,36 +592,17 @@ function setPairPassives(contentDiv, monsterId, variation = null) {
     skillsH2.innerText = jData.locale.syncPairs.skills_title;
     contentDiv.appendChild(skillsH2);
 
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
+    addSectionTitle(contentDiv, jData.locale.syncPairs.passive_skills);
 
-    let headRow = document.createElement("tr");
-    let headTitle = document.createElement("th");
-    headTitle.colSpan = 2;
-    headTitle.innerText = jData.locale.syncPairs.passive_skills;
-    headRow.appendChild(headTitle);
-    table.appendChild(headRow);
-
-    let titleRow = document.createElement("tr");
-    let nameTitle = document.createElement("th");
-    nameTitle.innerText = jData.locale.syncPairs.passive_skill_name;
-    titleRow.appendChild(nameTitle);
-
-    let descrTitle = document.createElement("th");
-    descrTitle.innerText = jData.locale.syncPairs.passive_skill_description;
-    titleRow.appendChild(descrTitle);
-
-    table.appendChild(titleRow);
-
+    const cards = createNode("div", "cards");
     let specialAwaking = findBy(jData.proto.trainerSpecialAwaking, "trainerId", syncPairSelect.value);
 
     if (specialAwaking) {
-        addPassiveRow(table, specialAwaking["passiveSkillId"], true);
+        addPassiveCard(cards, specialAwaking["passiveSkillId"], true);
     }
 
     if(mb.formPassiveId > 0) {
-        addPassiveRow(table, mb.formPassiveId);
+        addPassiveCard(cards, mb.formPassiveId);
     }
 
     for (let i = 1; i <= 5; i++) {
@@ -732,13 +611,10 @@ function setPairPassives(contentDiv, monsterId, variation = null) {
         if (passiveId === 0)
             continue;
 
-        addPassiveRow(table, passiveId);
+        addPassiveCard(cards, passiveId);
     }
 
-    let tableWrapper = document.createElement("div");
-    tableWrapper.style.overflowX = "auto";
-    tableWrapper.appendChild(table);
-    contentDiv.appendChild(tableWrapper);
+    contentDiv.appendChild(cards);
 }
 
 function setPairSuperAwakening(contentDiv) {
@@ -755,30 +631,11 @@ function setPairSuperAwakening(contentDiv) {
     specialAwakingH2.innerText = jData.locale.syncPairs.superawakening;
     contentDiv.appendChild(specialAwakingH2);
 
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-
-    let headRow = document.createElement("tr");
-
-    let headLevel = document.createElement("th");
-    headLevel.innerText = jData.locale.syncPairs.superawakening_level;
-    headRow.appendChild(headLevel);
-
-    let headEffect = document.createElement("th");
-    headEffect.innerText = jData.locale.syncPairs.superawakening_effect;
-    headRow.appendChild(headEffect);
-
-    table.appendChild(headRow);
+    const list = createNode("ol", "card awakening");
 
     for (let i = 1; i <= Object.keys(saEffect).length; i++) {
-        let row = document.createElement("tr");
-
-        let levelCell = document.createElement("th");
-        levelCell.innerText = i;
-        row.appendChild(levelCell);
-
-        let effectCell = document.createElement("td");
+        const row = createNode("li", "", `<b>${i}</b>`);
+        let effectCell = document.createElement("div");
         let titleEffectShown = false;
 
         for (let j = 0; j < saEffect[i].length; j++) {
@@ -817,23 +674,11 @@ function setPairSuperAwakening(contentDiv) {
             }
         }
 
-        switch (saEffect[i].specialAwakingLevelEffect) {
-            case 1:
-                headEffect.innerText = jData.locale.syncPairs.superawakening_effect;
-                break;
-            case 2:
-                headEffect.innerText = jData.locale.syncPairs.superawakening_effect_2;
-                break;
-            case 3:
-                headEffect.innerText = jData.locale.syncPairs.superawakening_effect_3;
-                break;
-        }
-
         row.appendChild(effectCell);
-        table.appendChild(row);
+        list.appendChild(row);
     }
 
-    contentDiv.appendChild(table);
+    contentDiv.appendChild(list);
 }
 
 function getCookieItemImage(cookie) {
@@ -853,89 +698,33 @@ function setPairLuckySkills(contentDiv) {
     if (luckySkills.length === 0)
         return;
 
-    contentDiv.appendChild(document.createElement("br"));
-
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-
-    let lsTitleRow = document.createElement("tr");
-    let lsTitleCell = document.createElement("th");
-    lsTitleCell.innerText = jData.locale.common.submenu_lucky_skills;
-    lsTitleCell.colSpan = 4;
-    lsTitleRow.appendChild(lsTitleCell);
-    table.appendChild(lsTitleRow);
-
-    let titleRow = document.createElement("tr");
-    let imageTitleCell = document.createElement("th");
-    imageTitleCell.innerText = jData.locale.luckySkills.trainer_cookies;
-    let nameTitleCell = document.createElement("th");
-    nameTitleCell.innerText = jData.locale.luckySkills.passive_name_title;
-    let descriptionTitleCell = document.createElement("th");
-    descriptionTitleCell.innerText = jData.locale.luckySkills.passive_descr_title;
-    let dropRateTitleCell = document.createElement("th");
-    dropRateTitleCell.innerText = jData.locale.luckySkills.passive_drop_rate_title;
-
-    titleRow.appendChild(imageTitleCell);
-    titleRow.appendChild(nameTitleCell);
-    titleRow.appendChild(descriptionTitleCell);
-    titleRow.appendChild(dropRateTitleCell);
-    table.appendChild(titleRow);
+    addSectionTitle(contentDiv, jData.locale.common.submenu_lucky_skills);
 
     luckySkills.forEach(ls => {
         let lot = jData.proto.potentialLot.filter(pl => parseInt(pl.potentialLotId) === ls.potentialLotId);
         let lotFullRate = lot.reduce((acc, val) => acc + val.rate, 0);
 
-        let cookieTD = document.createElement("td");
-        cookieTD.appendChild(getCookieItemImage(ls));
-        cookieTD.appendChild(document.createElement("br"));
-        let bTag = document.createElement("b");
-        bTag.innerText = getCookieName(ls);
-        cookieTD.appendChild(bTag);
+        // One card per cookie, which contains its skills
+        const cookie = createCard(`<span>${getCookieName(ls)}</span>`, "cookie");
+        const image = getCookieItemImage(ls);
+        image.alt = "";
+        cookie.firstChild.prepend(image);
 
-        cookieTD.rowSpan = lot.length;
+        const skills = createNode("div", "cookieSkills", lot.map(({ potentialId, rate }) => `<div>`
+            + `<div class="cookieSkill">${getPassiveNameHtml(potentialId)}<span class="cookieRate" title="${jData.locale.luckySkills.passive_drop_rate_title}">${Math.round(rate / lotFullRate * 100)}%</span></div>`
+            + `${getPassiveSkillDescr(potentialId)}</div>`).join(""));
 
-        for (let i = 0; i < lot.length; i++) {
-            let row = document.createElement("tr");
-
-            if (i === 0)
-                row.appendChild(cookieTD);
-
-            let nameTD = document.createElement("td");
-            nameTD.innerHTML = getDetailedPassiveSkillName(lot[i].potentialId);
-
-            let descriptionTD = document.createElement("td");
-            descriptionTD.innerHTML = getPassiveSkillDescr(lot[i].potentialId);
-
-            let dropRateTD = document.createElement("td");
-            dropRateTD.innerText = `${Math.round(lot[i].rate / lotFullRate * 100)}%`;
-
-            row.appendChild(nameTD);
-            row.appendChild(descriptionTD);
-            row.appendChild(dropRateTD);
-
-            table.appendChild(row);
-        }
+        cookie.appendChild(skills);
+        contentDiv.appendChild(cookie);
     });
-
-    let tableWrapper = document.createElement("div");
-    tableWrapper.style.overflowX = "auto";
-    tableWrapper.appendChild(table);
-    contentDiv.appendChild(tableWrapper);
 }
 
 function setPairTeamSkills(contentDiv) {
     let tr = findBy(jData.proto.trainer, "trainerId", syncPairSelect.value);
 
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
+    addSectionTitle(contentDiv, jData.locale.syncPairs.team_skills);
 
-    let titleRow = document.createElement("tr");
-    let titleCell = document.createElement("th");
-    titleCell.innerText = jData.locale.syncPairs.team_skills;
-
-    let row = document.createElement("tr");
+    const list = createNode("ul", "teamSkills");
 
     for (let i = 1; i <= 5; i++) {
         let ts = jData.proto.teamSkill.find(tsk => tsk.teamSkillId == tr[`teamSkill${i}Id`] && tsk.teamSkillPropNum === 1);
@@ -943,22 +732,12 @@ function setPairTeamSkills(contentDiv) {
         if (!ts)
             continue;
 
-        let td = document.createElement("td");
-        td.innerText = jData.lsd.teamSkillTag[ts.teamSkillPropValue];
-        row.appendChild(td);
-
-        titleCell.colSpan++;
+        const li = document.createElement("li");
+        li.innerText = jData.lsd.teamSkillTag[ts.teamSkillPropValue];
+        list.appendChild(li);
     }
 
-    titleRow.appendChild(titleCell);
-    table.appendChild(titleRow);
-    table.appendChild(row);
-
-    contentDiv.appendChild(document.createElement("br"));
-    let tableWrapper = document.createElement("div");
-    tableWrapper.style.overflowX = "auto";
-    tableWrapper.appendChild(table);
-    contentDiv.appendChild(tableWrapper);
+    contentDiv.appendChild(list);
 }
 
 function getTooltipMoveData(moveId) {
@@ -990,7 +769,7 @@ function getTooltipMoveData(moveId) {
     return p;
 }
 
-function getMoveRow(moveId, convertNormalTo = -1, moveOverrideData = []) {
+function createPairMoveCard(moveId, convertNormalTo = -1, moveOverrideData = []) {
     let mov = jData.proto.move.find(m => m.moveId.toString() === moveId.toString());
 
     let moveOverrideType = -1;
@@ -1041,34 +820,11 @@ function getMoveRow(moveId, convertNormalTo = -1, moveOverrideData = []) {
         moveOverrideScaleGaugeValue = moveOverrideData[5];
     }
 
-    let tr = document.createElement("tr");
-
-    let nameCell = document.createElement("td");
-    nameCell.innerText = jData.lsd.moveName[moveId];
-    tr.appendChild(nameCell);
-
-    let typeCell = document.createElement("td");
-    typeCell.innerText = jData.lsd.motifTypeName[mov.type === 1 && convertNormalTo > 1 ? convertNormalTo : mov.type];
-    tr.appendChild(typeCell);
-
-    let categoryCell = document.createElement("td");
-    categoryCell.innerText = jData.locale.common.category_names[mov.category];
-    tr.appendChild(categoryCell);
-
     let power = mov.power;
 
     if(doOverrideMove && moveOverrideIsScalePower) {
         power = Math.floor(power * moveOverrideScaleValue / 100);
     }
-
-    let powerCell = document.createElement("td");
-    powerCell.innerText = mov.power > 0 ? `${power}\n-\n${Math.floor(power * 1.2)}` : "—";
-
-    tr.appendChild(powerCell);
-
-    let accuracyCell = document.createElement("td");
-    accuracyCell.innerText = mov.accuracy || "—";
-    tr.appendChild(accuracyCell);
 
     let gauge = mov.gaugeDrain;
 
@@ -1080,155 +836,95 @@ function getMoveRow(moveId, convertNormalTo = -1, moveOverrideData = []) {
         }
     }
 
-    let gaugeCell = document.createElement("td");
-    gaugeCell.innerText = gauge || "—";
-    tr.appendChild(gaugeCell);
-
-    let targetCell = document.createElement("td");
-    targetCell.innerText = jData.lsd.moveTargetType[targetToId[mov.target]] || "—";
-    tr.appendChild(targetCell);
-
-    let descrCell = document.createElement("td");
-    descrCell.innerText = getMoveDescr(moveId);
-    tr.appendChild(descrCell);
-
-    let limitCell = document.createElement("td");
-    limitCell.innerText = mov.uses || "—";
-    tr.appendChild(limitCell);
-
-    return tr;
+    return createMoveCard(mov, {
+        type: mov.type === 1 && convertNormalTo > 1 ? convertNormalTo : mov.type,
+        power,
+        gauge,
+        isFull: true
+    });
 }
 
-function getGMaxMoveRow(moveId) {
-    let mov = jData.proto.move.find(m => m.moveId == moveId);
+/**
+ * Card of a move. isFull adds the values that the sync and max moves do not have.
+ */
+function createMoveCard(mov, { type = mov.type, power = mov.power, gauge = 0, isFull = false } = {}) {
+    const locale = jData.locale.syncPairs;
+    const card = createCard(jData.lsd.moveName[mov.moveId].replaceAll("\n", " "), "moveCard");
 
-    let tr = document.createElement("tr");
+    card.appendChild(createValues([
+        [locale.move_type, jData.lsd.motifTypeName[type]],
+        [locale.move_category, jData.locale.common.category_names[mov.category]],
+        [locale.move_power, mov.power > 0 ? `<span class="movePower" data-move-id="${mov.moveId}" data-power="${power}">${power}-${Math.floor(power * 1.2)}</span>` : "—"],
+        ...(isFull ? [[locale.move_accuracy, mov.accuracy ? `<span class="moveAccuracy" data-move-id="${mov.moveId}" data-accuracy="${mov.accuracy}">${mov.accuracy}</span>` : "—"], [locale.move_gauge, gauge || "—"]] : []),
+        [locale.move_target, jData.lsd.moveTargetType[targetToId[mov.target]] || "—"],
+        ...(isFull ? [[locale.move_uses, mov.uses || "—"]] : [])
+    ]));
 
-    let nameCell = document.createElement("td");
-    nameCell.innerText = jData.lsd.moveName[moveId];
-    tr.appendChild(nameCell);
+    addCardText(card, getMoveDescr(mov.moveId));
 
-    let typeCell = document.createElement("td");
-    typeCell.innerText = jData.lsd.motifTypeName[mov.type];
-    tr.appendChild(typeCell);
-
-    let categoryCell = document.createElement("td");
-    categoryCell.innerText = jData.locale.common.category_names[mov.category];
-    tr.appendChild(categoryCell);
-
-    let powerCell = document.createElement("td");
-    powerCell.innerText = mov.power > 0 ? `${mov.power}\n-\n${Math.floor(mov.power * 1.2)}` : "—";
-    tr.appendChild(powerCell);
-
-    let targetCell = document.createElement("td");
-    targetCell.innerText = jData.lsd.moveTargetType[targetToId[mov.target]] || "—";
-    tr.appendChild(targetCell);
-
-    let descrCell = document.createElement("td");
-    descrCell.innerText = getMoveDescr(moveId);
-    tr.appendChild(descrCell);
-
-    return tr;
+    return card;
 }
 
-function getSyncMoveRow(syncMoveId, tr) {
-    let row = document.createElement("tr");
-    let mov = findBy(jData.proto.move, "moveId", syncMoveId);
+/**
+ * Power and accuracy of the moves, with the level of the moves and the selected tiles.
+ */
+function updateMoves() {
+    const displayedIds = new Set([...document.querySelectorAll(".movePower, .moveAccuracy")].map(node => Number(node.dataset.moveId)));
 
-    let nameCell = document.createElement("td");
-    nameCell.innerText = jData.lsd.moveName[syncMoveId];
-    row.appendChild(nameCell);
+    // Some moves have several ids with the same name (apart from the line breaks):
+    // a tile whose move has no card improves the one of the same name
+    const getKey = id => {
+        const { group, power } = findBy(jData.proto.move, "moveId", id);
+        return [group, power, jData.lsd.moveName[id].replace(/\s+/g, "")].join();
+    };
+    const isImproved = (tileMoveId, moveId) => tileMoveId === moveId || (!displayedIds.has(tileMoveId) && getKey(tileMoveId) === getKey(moveId));
 
-    let typeCell = document.createElement("td");
-    typeCell.innerText = jData.lsd.motifTypeName[mov.type];
-    row.appendChild(typeCell);
+    const getBonus = (abilityType, moveId) => selectedPanels
+        .filter(({ ability }) => ability.type === abilityType && isImproved(ability.moveId, moveId))
+        .reduce((sum, { ability }) => sum + ability.value, 0);
 
-    let categoryCell = document.createElement("td");
-    categoryCell.innerText = jData.locale.common.category_names[mov.category];
-    row.appendChild(categoryCell);
+    document.querySelectorAll(".movePower").forEach(node => {
+        const bonus = getBonus(9, Number(node.dataset.moveId));
+        // 5 % for each level, then the tiles
+        const power = Math.floor(node.dataset.power * (100 + 5 * (syncLevel - 1)) / 100);
+        node.innerHTML = (power + bonus) + getTileBonusHtml(bonus);
+    });
 
-    let powerCell = document.createElement("td");
-    powerCell.innerText = mov.power > 0 ? `${mov.power}\n-\n${Math.floor(mov.power * 1.2)}` : "—";
-    row.appendChild(powerCell);
+    document.querySelectorAll(".moveAccuracy").forEach(node => {
+        const bonus = getBonus(10, Number(node.dataset.moveId));
+        node.innerHTML = (Number(node.dataset.accuracy) + bonus) + getTileBonusHtml(bonus);
+    });
 
-    let targetCell = document.createElement("td");
-    targetCell.innerText = jData.lsd.moveTargetType[targetToId[mov.target]] || "—";
-    row.appendChild(targetCell);
+    document.querySelectorAll(".movesLevel").forEach(node => node.innerText = ` (${syncLevel}/5)`);
+}
 
-    let effectCell = document.createElement("td");
-    effectCell.innerText = getMoveDescr(syncMoveId);
-    row.appendChild(effectCell);
+function createSyncMoveCard(syncMoveId, tr) {
+    const card = createMoveCard(findBy(jData.proto.move, "moveId", syncMoveId));
 
     if (hasExUnlocked(tr.trainerId)) {
-        let exEffectCell = document.createElement("td");
-        exEffectCell.innerText = getExSyncEffect(tr.role, tr.type);
-        row.appendChild(exEffectCell);
+        addCardText(card, getExSyncEffect(tr.role, tr.type), jData.locale.syncPairs.sync_move_ex_title);
     }
 
     if (hasExRoleUnlocked(tr.trainerId)) {
-        let exRoleEffectCell = document.createElement("td");
-        exRoleEffectCell.innerText = getExSyncEffect(getExRoleId(tr.trainerId), tr.type);
-        row.appendChild(exRoleEffectCell);
+        addCardText(card, getExSyncEffect(getExRoleId(tr.trainerId), tr.type), jData.locale.syncPairs.sync_move_ex_role_title);
     }
 
-    return row;
+    return card;
+}
+
+function addMoveCards(contentDiv, title, moveCards) {
+    addSectionTitle(contentDiv, title);
+
+    const cards = createNode("div", "cards");
+    cards.append(...moveCards);
+    contentDiv.appendChild(cards);
 }
 
 function setPairMoves(contentDiv, monsterId, variation = null) {
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-
     let movesH2 = document.createElement("h2");
     movesH2.innerText = jData.locale.syncPairs.moves_title;
+    movesH2.appendChild(createNode("span", "movesLevel"));
     contentDiv.appendChild(movesH2);
-
-    let headRow = document.createElement("tr");
-    let headTitle = document.createElement("th");
-    headTitle.innerText = jData.locale.syncPairs.moves;
-    headTitle.colSpan = 9;
-    headRow.appendChild(headTitle);
-    table.appendChild(headRow);
-
-    let titleRow = document.createElement("tr");
-
-    let titleName = document.createElement("th");
-    titleName.innerText = jData.locale.syncPairs.move_name;
-    titleRow.appendChild(titleName);
-
-    let titleType = document.createElement("th");
-    titleType.innerText = jData.locale.syncPairs.move_type;
-    titleRow.appendChild(titleType);
-
-    let titleCategory = document.createElement("th");
-    titleCategory.innerText = jData.locale.syncPairs.move_category;
-    titleRow.appendChild(titleCategory);
-
-    let titlePower = document.createElement("th");
-    titlePower.innerText = jData.locale.syncPairs.move_power;
-    titleRow.appendChild(titlePower);
-
-    let titleAccuracy = document.createElement("th");
-    titleAccuracy.innerText = jData.locale.syncPairs.move_accuracy;
-    titleRow.appendChild(titleAccuracy);
-
-    let titleGauge = document.createElement("th");
-    titleGauge.innerText = jData.locale.syncPairs.move_gauge;
-    titleRow.appendChild(titleGauge);
-
-    let titleTarget = document.createElement("th");
-    titleTarget.innerText = jData.locale.syncPairs.move_target;
-    titleRow.appendChild(titleTarget);
-
-    let titleEffect = document.createElement("th");
-    titleEffect.innerText = jData.locale.syncPairs.move_description;
-    titleRow.appendChild(titleEffect);
-
-    let titleLimit = document.createElement("th");
-    titleLimit.innerText = jData.locale.syncPairs.move_uses;
-    titleRow.appendChild(titleLimit);
-
-    table.appendChild(titleRow);
 
     let tr = findBy(jData.proto.trainer, "trainerId", syncPairSelect.value);
 
@@ -1252,6 +948,8 @@ function setPairMoves(contentDiv, monsterId, variation = null) {
 
     let mon = findBy(jData.proto.monster, "monsterId", monsterId);
 
+    const moveCards = [];
+
     for (let i = 1; i <= 4; i++) {
         let moveId;
 
@@ -1264,298 +962,150 @@ function setPairMoves(contentDiv, monsterId, variation = null) {
         }
 
         if (moveId > -1) {
-            table.appendChild(getMoveRow(moveId, convertNormalTo, moveOverrideData));
+            moveCards.push(createPairMoveCard(moveId, convertNormalTo, moveOverrideData));
         }
     }
 
-    let tableWrapper = document.createElement("div");
-    tableWrapper.style.overflowX = "auto";
-    tableWrapper.appendChild(table);
-    contentDiv.appendChild(tableWrapper);
+    addMoveCards(contentDiv, jData.locale.syncPairs.moves, moveCards);
 
     // Capacités Duo Dynamax
 
     let gmaxVar = jData.proto.monsterVariation.find(mv => mv.monsterId === monsterId && mv.form === 4);
 
     if (gmaxVar) {
-        contentDiv.appendChild(document.createElement("br"));
-
-        let table = document.createElement("table");
-        table.classList.add("bipcode");
-        table.style.textAlign = "center";
-
-        let titleRow = document.createElement("tr");
-
-        let titleDynamax = document.createElement("th");
-        titleDynamax.innerText = jData.locale.syncPairs.max_moves;
-        titleDynamax.colSpan = 6;
-        titleRow.appendChild(titleDynamax);
-        table.appendChild(titleRow);
-
-        let headRow = document.createElement("tr");
-
-        let headName = document.createElement("th");
-        headName.innerText = jData.locale.syncPairs.move_name;
-        headRow.appendChild(headName);
-
-        let headType = document.createElement("th");
-        headType.innerText = jData.locale.syncPairs.move_type;
-        headRow.appendChild(headType);
-
-        let headCategory = document.createElement("th");
-        headCategory.innerText = jData.locale.syncPairs.move_category;
-        headRow.appendChild(headCategory);
-
-        let headPower = document.createElement("th");
-        headPower.innerText = jData.locale.syncPairs.move_power;
-        headRow.appendChild(headPower);
-
-        let headTarget = document.createElement("th");
-        headTarget.innerText = jData.locale.syncPairs.move_target;
-        headRow.appendChild(headTarget);
-
-        let headEffect = document.createElement("th");
-        headEffect.innerText = jData.locale.syncPairs.move_description;
-        headRow.appendChild(headEffect);
-
-        table.appendChild(headRow);
-
-        for (let i = 1; i < 5; i++) {
-            let moveId = gmaxVar[`moveDynamax${i}Id`];
-
-            if (moveId > -1) {
-                table.appendChild(getGMaxMoveRow(moveId));
-            }
-        }
-
-        let tableWrapperGMax = document.createElement("div");
-        tableWrapperGMax.style.overflowX = "auto";
-        tableWrapperGMax.appendChild(table);
-        contentDiv.appendChild(tableWrapperGMax);
+        const maxMoves = [1, 2, 3, 4].map(i => gmaxVar[`moveDynamax${i}Id`]).filter(moveId => moveId > -1);
+        addMoveCards(contentDiv, jData.locale.syncPairs.max_moves, maxMoves.map(moveId => createMoveCard(jData.proto.move.find(m => m.moveId == moveId))));
     }
 
     // Capacité Teracristal
     let teraMove = variation?.terastalMoveId ?? null;
 
     if (teraMove && teraMove > 0) {
-        contentDiv.appendChild(document.createElement("br"));
-
-        let table = document.createElement("table");
-        table.classList.add("bipcode");
-        table.style.textAlign = "center";
-
-        let titleRow = document.createElement("tr");
-
-        let titleTera = document.createElement("th");
-        titleTera.innerText = jData.locale.syncPairs.tera_move;
-        titleTera.colSpan = 9;
-        titleRow.appendChild(titleTera);
-        table.appendChild(titleRow);
-
-        let headRow = document.createElement("tr");
-
-        let headName = document.createElement("th");
-        headName.innerText = jData.locale.syncPairs.move_name;
-        headRow.appendChild(headName);
-
-        let headType = document.createElement("th");
-        headType.innerText = jData.locale.syncPairs.move_type;
-        headRow.appendChild(headType);
-
-        let headCategory = document.createElement("th");
-        headCategory.innerText = jData.locale.syncPairs.move_category;
-        headRow.appendChild(headCategory);
-
-        let headPower = document.createElement("th");
-        headPower.innerText = jData.locale.syncPairs.move_power;
-        headRow.appendChild(headPower);
-
-        let headAccuracy = document.createElement("th");
-        headAccuracy.innerText = jData.locale.syncPairs.move_accuracy;
-        headRow.appendChild(headAccuracy);
-
-        let headGauges = document.createElement("th");
-        headGauges.innerText = jData.locale.syncPairs.move_gauge;
-        headRow.appendChild(headGauges);
-
-        let headTarget = document.createElement("th");
-        headTarget.innerText = jData.locale.syncPairs.move_target;
-        headRow.appendChild(headTarget);
-
-        let headEffect = document.createElement("th");
-        headEffect.innerText = jData.locale.syncPairs.move_description;
-        headRow.appendChild(headEffect);
-
-        let headLimit = document.createElement("th");
-        headLimit.innerText = jData.locale.syncPairs.move_uses;
-        headRow.appendChild(headLimit);
-
-        table.appendChild(headRow);
-
-        table.appendChild(getMoveRow(teraMove));
-
-        let tableWrapperTera = document.createElement("div");
-        tableWrapperTera.style.overflowX = "auto";
-        tableWrapperTera.appendChild(table);
-        contentDiv.appendChild(tableWrapperTera);
+        addMoveCards(contentDiv, jData.locale.syncPairs.tera_move, [createPairMoveCard(teraMove)]);
     }
-
-    contentDiv.appendChild(document.createElement("br"));
-
-    table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-
-    titleRow = document.createElement("tr");
-
-    let titleSync = document.createElement("th");
-    titleSync.innerText = jData.locale.syncPairs.sync_move;
-    titleSync.colSpan = 6 + hasExUnlocked(syncPairSelect.value) + hasExRoleUnlocked(syncPairSelect.value);
-    titleRow.appendChild(titleSync);
-    table.appendChild(titleRow);
-
-    headRow = document.createElement("tr");
-
-    let syncHeadName = document.createElement("th");
-    syncHeadName.innerText = jData.locale.syncPairs.move_name;
-    headRow.appendChild(syncHeadName);
-
-    let syncHeadType = document.createElement("th");
-    syncHeadType.innerText = jData.locale.syncPairs.move_type;
-    headRow.appendChild(syncHeadType);
-
-    let syncHeadCategory = document.createElement("th");
-    syncHeadCategory.innerText = jData.locale.syncPairs.move_category;
-    headRow.appendChild(syncHeadCategory);
-
-    let syncHeadPower = document.createElement("th");
-    syncHeadPower.innerText = jData.locale.syncPairs.move_power;
-    headRow.appendChild(syncHeadPower);
-
-    let syncHeadTarget = document.createElement("th");
-    syncHeadTarget.innerText = jData.locale.syncPairs.move_target;
-    headRow.appendChild(syncHeadTarget);
-
-    let syncHeadEffect = document.createElement("th");
-    syncHeadEffect.innerText = jData.locale.syncPairs.move_description;
-    headRow.appendChild(syncHeadEffect);
-
-    if (hasExUnlocked(syncPairSelect.value)) {
-        let syncHeadExEffect = document.createElement("th");
-        syncHeadExEffect.innerText = jData.locale.syncPairs.sync_move_ex_title;
-        headRow.appendChild(syncHeadExEffect);
-    }
-
-    if (hasExRoleUnlocked(syncPairSelect.value)) {
-        let syncHeadExRoleEffect = document.createElement("th");
-        syncHeadExRoleEffect.innerText = jData.locale.syncPairs.sync_move_ex_role_title;
-        headRow.appendChild(syncHeadExRoleEffect);
-    }
-
-    table.appendChild(headRow);
 
     let syncMoveId = variation?.syncMoveId ?? mon.syncMoveId;
     syncMoveId = syncMoveId > 0 ? syncMoveId : mon.syncMoveId;
 
-    table.appendChild(getSyncMoveRow(syncMoveId, tr));
-
-    let tableWrapperSync = document.createElement("div");
-    tableWrapperSync.style.overflowX = "auto";
-    tableWrapperSync.appendChild(table);
-    contentDiv.appendChild(tableWrapperSync);
+    addMoveCards(contentDiv, jData.locale.syncPairs.sync_move, [createSyncMoveCard(syncMoveId, tr)]);
 }
 
-function appendGridCategory(table, panels, category) {
-    panels = panels.filter(p => p.type === category)
+/**
+ * Full name of a tile, with a tooltip when its passive skill contains other ones.
+ */
+function getTileNameHtml(ability, value = ability.value) {
+    return jData.lsd.abilityName[ability.type]
+        .replace("[Digit:5digits ]", "+" + value)
+        .replace("[Name:Ability ]", getDetailedPassiveSkillName(ability.passiveId))
+        .replace("[Name:Move ]", jData.lsd.moveName[ability.moveId]).replace("\n", " ");
+}
+
+function getTileCategory(panel) {
+    const isMaxMove = panel.type === "MovePowerAccuracyBoost" && findBy(jData.proto.move, "moveId", panel.ability.moveId).group === "Maxmove";
+    return isMaxMove ? "MaxMove" : panel.type;
+}
+
+function appendGridCategory(list, panels, category) {
+    panels = panels.filter(p => getTileCategory(p) === category)
         .sort((a, b) => a.level - b.level || a.cellId - b.cellId);
 
     if (panels.length === 0)
         return;
 
-    let headRow = document.createElement("tr");
-
-    let categoryName = document.createElement("th");
-    categoryName.style.backgroundColor = abilityTypeBGColor[category];
-    categoryName.colSpan = 5;
-    categoryName.innerText = jData.locale.syncPairs.sync_grid_ability_type_title[category];
-    headRow.appendChild(categoryName);
-    table.appendChild(headRow);
+    const categoryName = createNode("h3", "tileCategory");
+    categoryName.style.background = tileCategoryBackground[category];
+    categoryName.innerText = jData.locale.syncPairs.sync_grid_ability_type_title[category] ?? jData.locale.syncPairs.max_moves;
+    list.appendChild(categoryName);
 
     panels.forEach(p => {
-        let tr = document.createElement("tr");
+        const tile = createNode("div", `card tile${p.isNew ? " newTile" : ""}`, `<div class="tileName">${getTileNameHtml(p.ability)}</div>`
+            + `<div>${p.energyCost || "—"}</div><div>${p.orbCost}</div><div>${p.level}/5</div>`);
 
-        if (p.isNew) {
-            tr.style.backgroundColor = "#7afa96";
-        }
-
-        let ameliorationCell = document.createElement("td");
-
-        ameliorationCell.innerHTML = jData.lsd.abilityName[p.ability.type]
-            .replace("[Digit:5digits ]", "+" + p.ability.value)
-            .replace("[Name:Ability ]", getDetailedPassiveSkillName(p.ability.passiveId))
-            .replace("[Name:Move ]", jData.lsd.moveName[p.ability.moveId]).replace("\n", " ");
-
-
-
-        tr.appendChild(ameliorationCell);
-
-        let effectCell = document.createElement("td");
         if (p.ability.type === 11) {
-            effectCell.appendChild(getTooltipMoveData(p.ability.moveId));
+            const effect = createNode("div", "tileEffect");
+            effect.appendChild(getTooltipMoveData(p.ability.moveId));
+            tile.appendChild(effect);
         }
         else if (p.ability.passiveId) {
-            effectCell.innerText = getPassiveSkillDescr(p.ability.passiveId);
+            const effect = createNode("div", "tileEffect");
+            effect.innerText = getPassiveSkillDescr(p.ability.passiveId);
+            tile.appendChild(effect);
         }
-        else {
-            effectCell.innerText = "—";
-        }
-        tr.appendChild(effectCell);
 
-        let energyCell = document.createElement("td");
-        energyCell.innerText = p.energyCost || "—";
-        tr.appendChild(energyCell);
-
-        let orbCostCell = document.createElement("td");
-        orbCostCell.innerText = p.orbCost;
-        tr.appendChild(orbCostCell);
-
-        let levelCell = document.createElement("td");
-        levelCell.innerText = `${p.level}/5`;
-        tr.appendChild(levelCell);
-
-        table.appendChild(tr);
+        list.appendChild(tile);
     });
 }
 
-function suppressCellData(cell) {
-    let orbCell = document.getElementById("orbCell");
-    let energyCell = document.getElementById("energyCell");
-    let cellId = cell.getAttribute("data-cell-id");
-    let tileDiv = document.getElementById(`tile-${cellId}`);
+/**
+ * Energy, orbs and list of the selected tiles in the panel of the sync grid, then stats and moves of the pair.
+ */
+function updateGridPanel() {
+    selectedPanels = [...document.querySelectorAll("#grid g[selected]")].map(g => g.panel);
 
-    cell.removeAttribute("selected");
+    setUsedEnergy(selectedPanels);
+    setRequiredOrbs(selectedPanels);
+    setSelectedTiles(selectedPanels);
+    updateMoves();
+    statsUpdaters.forEach(updateStats => updateStats());
+}
 
-    let items = JSON.parse(orbCell.getAttribute("data-items"));
+function setUsedEnergy(selected) {
+    const energy = selected.reduce((sum, panel) => sum + panel.energyCost, 0);
+    const gauge = createNode("div", `energyGauge${energy > maxEnergy ? " tooMuch" : ""}`, `<div><div></div></div><span>${energy} / ${maxEnergy}</span>`);
+    gauge.firstChild.firstChild.style.width = `${Math.min(100, energy / maxEnergy * 100)}%`;
+    document.getElementById("energyCell").replaceChildren(gauge);
+}
 
-    JSON.parse(cell.getAttribute("data-items")).forEach((i) => {
-        let item = items.find(item => item.itemName === i.itemName);
+function setRequiredOrbs(selected) {
+    const orbs = new Map();
 
-        if (!item) {
-            return;
-        }
-
-        item.cost -= i.cost;
-
-        if(item.cost <= 0) {
-            items.splice(items.indexOf(item), 1);
-        }
+    selected.flatMap(panel => panel.items).forEach(({ itemName, imageId, cost }) => {
+        const orb = orbs.get(itemName) ?? { itemName, imageId, cost: 0 };
+        orb.cost += cost;
+        orbs.set(itemName, orb);
     });
 
-    orbCell.setAttribute("data-items", JSON.stringify(items));
+    const list = createNode("ul", "requiredOrbs", [...orbs.values()]
+        .sort((a, b) => a.imageId.localeCompare(b.imageId))
+        .map(({ itemName, imageId, cost }) => `<li><img src="./data/item/${imageId}/${imageId}_128.png" width="64" height="64" alt="" /><b>×${cost}</b><small>${itemName}</small></li>`)
+        .join(""));
 
-    orbCell.innerText = items.length === 0 ? "—" : items.map(i => `${i.itemName} x${i.cost}`).join("\n");
-    energyCell.innerText = (parseInt(energyCell.innerText) + parseInt(cell.getAttribute("data-energy"))).toString();
-    if (tileDiv) tileDiv.remove();
+    document.getElementById("orbCell").replaceChildren(orbs.size > 0 ? list : "—");
+}
+
+/**
+ * List by category. The tiles that improve the same thing are on one line, with their total.
+ */
+function setSelectedTiles(selected) {
+    const lines = new Map();
+
+    selected.forEach(panel => {
+        const { ability } = panel;
+        const key = [ability.type, ability.moveId, ability.passiveId].join("-");
+        const line = lines.get(key) ?? { ability, category: getTileCategory(panel), value: 0, count: 0 };
+        line.value += ability.value;
+        line.count++;
+        lines.set(key, line);
+    });
+
+    const categories = Object.keys(tileCategoryBackground);
+    const list = createNode("ul", "selectedTiles");
+
+    [...lines.values()]
+        .sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.ability.type - b.ability.type || a.ability.moveId - b.ability.moveId)
+        .forEach(({ ability, category, value, count }) => {
+            const li = createNode("li", "", `<span>${getTileNameHtml(ability, value)}</span>${count > 1 ? `<small>×${count}</small>` : ""}`);
+            li.style.setProperty("--category", tileCategoryBackground[category]);
+            list.appendChild(li);
+        });
+
+    document.getElementById("tilesCell").replaceChildren(selected.length > 0 ? list : "—");
+    document.getElementById("tilesCount").innerText = selected.length > 0 ? ` (${selected.length})` : "";
+}
+
+function suppressCellData(cell) {
+    cell.removeAttribute("selected");
+    updateGridPanel();
 }
 
 function setTileBackground(g) {
@@ -1606,42 +1156,8 @@ function changeSelection(g) {
         suppressCellData(g);
     }
     else {
-        let orbCell = document.getElementById("orbCell");
-        let energyCell = document.getElementById("energyCell");
-        let cellId = g.getAttribute("data-cell-id");
-        let tilesCell = document.getElementById("tilesCell");
-        let tileDiv = document.createElement("div");
-
-        const passiveId = g.getAttribute("data-passive-id");
-
-        tileDiv.id = `tile-${cellId}`;
-        tileDiv.innerHTML = passiveId === "0" ? g.getAttribute("data-tile-name") : getDetailedPassiveSkillName(passiveId);
-        tileDiv.style.background = "rgba(0, 0, 0, 0.1)";
-        tileDiv.style.margin = "3px auto";
-
         g.setAttribute("selected", '');
-
-        let items = JSON.parse(orbCell.getAttribute("data-items"));
-
-        JSON.parse(g.getAttribute("data-items")).forEach((i) => {
-            let item = items.find(item => item.itemName === i.itemName);
-
-            if (!item) {
-                item = i;
-                items.push(item);
-
-                return;
-            }
-
-            item.cost += i.cost;
-        });
-
-        orbCell.setAttribute("data-items", JSON.stringify(items));
-
-        orbCell.innerText = items.map(i => `${i.itemName} x${i.cost}`).join("\n");
-        energyCell.innerText = (parseInt(energyCell.innerText) - parseInt(g.getAttribute("data-energy"))).toString();
-        tilesCell.appendChild(tileDiv);
-
+        updateGridPanel();
     }
 
     setTileBackground(g);
@@ -1850,6 +1366,7 @@ function setGridPicker(ap, gridPickerDiv) {
     gridPickerDiv.style.justifyContent = "center";
     gridPickerDiv.style.flexWrap = "wrap"; // Allow wrapping for responsiveness
     gridPickerDiv.style.alignItems = "flex-start"; // Align items to top
+    gridPickerDiv.style.rowGap = "20px"; // Between the grid and the tools, when they are below it
 
     gridWrapper.style.margin = "0";
     gridWrapper.style.overflow = "auto"; // Enable scrolling for responsiveness
@@ -1948,7 +1465,8 @@ function setGridPicker(ap, gridPickerDiv) {
         }
     });
 
-    resizeObserver.observe(gridWrapper);
+    // Not gridWrapper: it shrinks with the grid, so it would never see that there is more room again
+    resizeObserver.observe(gridPickerDiv);
 
     // Pinch-to-Zoom Logic
     let initialPinchDistance = null;
@@ -2119,9 +1637,9 @@ function setGridPicker(ap, gridPickerDiv) {
                 gVisual.setAttribute("data-panel-type", "arceuspanel");
             }
 
+            gVisual.panel = panel;
             gVisual.setAttribute("data-energy", panel.energyCost);
             gVisual.setAttribute("data-orbs", panel.orbCost);
-            gVisual.setAttribute("data-items", JSON.stringify(panel.items));
             gVisual.setAttribute("data-cell-id", panel.cellId);
             gVisual.setAttribute("data-passive-id", panel.ability.passiveId);
 
@@ -2204,7 +1722,7 @@ function setGridPicker(ap, gridPickerDiv) {
     ap.forEach(p => addTile(p, false));
 
     let controlTbl = document.createElement("table");
-    controlTbl.classList.add("bipcode");
+    controlTbl.classList.add("bipcode", "cardTable");
     controlTbl.style.textAlign = "center";
     controlTbl.style.width = "250px";
 
@@ -2246,6 +1764,7 @@ function setGridPicker(ap, gridPickerDiv) {
             let tiles = document.querySelectorAll(`[data-level]`);
 
             tiles.forEach(setTileBackground);
+            updateGridPanel();
         });
 
         levelContainer.appendChild(levelDiv);
@@ -2260,12 +1779,17 @@ function setGridPicker(ap, gridPickerDiv) {
     energyLimitTitle.innerText = jData.locale.syncPairs.sync_grid_energy_level;
     energyLimitTitle.colSpan = 2;
 
+    // Some grids (event orbs) do not use energy
+    const usesEnergy = ap.some(panel => panel.energyCost > 0);
+    tr.hidden = !usesEnergy;
+
     tr.appendChild(energyLimitTitle);
     controlTbl.appendChild(tr);
 
     tr = document.createElement("tr");
     let energyLimitCell = document.createElement("td");
     energyLimitCell.colSpan = 2;
+    tr.hidden = !usesEnergy;
 
     let energyContainer = document.createElement("div");
     energyContainer.classList.add("radio-container");
@@ -2284,11 +1808,8 @@ function setGridPicker(ap, gridPickerDiv) {
         input.name = "energy-radio";
 
         input.addEventListener("click", () => {
-            let oldMax = maxEnergy;
             maxEnergy = 60 + (i * 2);
-
-            let energyCell = document.getElementById("energyCell");
-            energyCell.innerText = (parseInt(energyCell.innerText) + maxEnergy - oldMax).toString();
+            updateGridPanel();
         })
 
         if (i === 0) {
@@ -2319,36 +1840,48 @@ function setGridPicker(ap, gridPickerDiv) {
     controlTbl.appendChild(tr);
 
     tr = document.createElement("tr");
-    let orbTitle = document.createElement("th");
-    orbTitle.innerText = jData.locale.syncPairs.sync_orbs;
-
     let energyTitle = document.createElement("th");
     energyTitle.innerText = jData.locale.syncPairs.sync_grid_energy;
+    energyTitle.colSpan = 2;
+
+    tr.hidden = !usesEnergy;
+
+    tr.appendChild(energyTitle);
+    controlTbl.appendChild(tr);
+
+    tr = document.createElement("tr");
+    let energyCell = document.createElement("td");
+    energyCell.id = "energyCell";
+    energyCell.colSpan = 2;
+    tr.hidden = !usesEnergy;
+
+    tr.appendChild(energyCell);
+    controlTbl.appendChild(tr);
+
+    tr = document.createElement("tr");
+    let orbTitle = document.createElement("th");
+    orbTitle.innerText = jData.locale.syncPairs.sync_orbs;
+    orbTitle.colSpan = 2;
 
     tr.appendChild(orbTitle);
-    tr.appendChild(energyTitle);
     controlTbl.appendChild(tr);
 
     tr = document.createElement("tr");
     let orbCell = document.createElement("td");
     orbCell.id = "orbCell";
-    orbCell.innerText = "—";
-    orbCell.style.fontWeight = "bold";
-    orbCell.setAttribute("data-items", JSON.stringify([]));
-
-    let energyCell = document.createElement("td");
-    energyCell.id = "energyCell";
-    energyCell.innerText = maxEnergy.toString();
-    energyCell.style.fontWeight = "bold";
+    orbCell.colSpan = 2;
 
     tr.appendChild(orbCell);
-    tr.appendChild(energyCell);
     controlTbl.appendChild(tr);
 
     tr = document.createElement("tr");
     let tilesTitle = document.createElement("th");
     tilesTitle.innerText = jData.locale.syncPairs.sync_grid_selected_tiles;
     tilesTitle.colSpan = 2;
+
+    let tilesCount = document.createElement("span");
+    tilesCount.id = "tilesCount";
+    tilesTitle.appendChild(tilesCount);
 
     tr.appendChild(tilesTitle);
     controlTbl.appendChild(tr);
@@ -2379,11 +1912,13 @@ function setGridPicker(ap, gridPickerDiv) {
     resetButton.innerText = jData.locale.syncPairs.sync_grid_reset;
     resetButton.classList.add("blueBtn");
     resetButton.addEventListener("click",
-        () => [...document.querySelectorAll("g[selected]")]
-            .forEach(svg => {
-                suppressCellData(svg);
-                setTileBackground(svg);
-            })
+        () => {
+            document.querySelectorAll("#grid g[selected]").forEach(g => {
+                g.removeAttribute("selected");
+                setTileBackground(g);
+            });
+            updateGridPanel();
+        }
     );
 
     resetCell.appendChild(resetButton);
@@ -2464,6 +1999,14 @@ function setGridPicker(ap, gridPickerDiv) {
     syncGridShareManager.init(gridDiv);
 }
 
+/**
+ * Orbs of the academy events: the generic item ends with 1 to 5 (red, green, blue, yellow, grey)
+ */
+function getEventOrbImageId(itemId) {
+    const { itemName } = findBy(jData.proto.academyItem, "academyItemNameId", itemId);
+    return `i200_000${itemName % 10 - 1}_00`;
+}
+
 function setSyncGrid() {
 
     let charaScheduleId = new Set(jData.proto.schedule.map(s => s.scheduleId));
@@ -2484,11 +2027,12 @@ function setSyncGrid() {
             ap.releaseItemSet = findBy(jData.proto.abilityPanelReleaseItemSet, "abilityPanelId", ap.cellId);
 
             if (ap.orbCost > 0 && !ap.releaseItemSet) {
-                ap.items.push({ "itemName": jData.lsd.abilityItemName["2"], "cost": ap.orbCost });
+                ap.items.push({ "itemName": jData.lsd.abilityItemName["2"], "imageId": "i056_0001_00", "cost": ap.orbCost });
             }
 
             for (let i = 1; ap.releaseItemSet && ap.releaseItemSet[`item${i}`] !== "0" && i <= 3; i++) {
-                ap.items.push( { "itemName": getItemName(ap.releaseItemSet[`item${i}`]), "cost": ap.releaseItemSet[`item${i}Qty`] });
+                const itemId = ap.releaseItemSet[`item${i}`];
+                ap.items.push({ "itemName": getItemName(itemId), "imageId": getEventOrbImageId(itemId), "cost": ap.releaseItemSet[`item${i}Qty`] });
             }
             ap.type = getAbilityType(ap.ability);
             ap.isNew = charaScheduleId.has(ap.scheduleId);
@@ -2521,42 +2065,21 @@ function setSyncGrid() {
 
     container.innerHTML = `<br /><h2>${jData.locale.syncPairs.sync_grid_title} (${ap.length} ${jData.locale.syncPairs.sync_grid_tiles})</h2>`;
     container.appendChild(gridPickerDiv);
+    updateGridPanel();
     container.appendChild(document.createElement("br"));
 
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
+    const list = createNode("div", "tileList");
+    const headHtml = ["upgrade", "required_energy", "required_orbs", "required_pair_level"]
+        .map(key => `<div>${jData.locale.syncPairs[`sync_grid_tile_${key}_title`]}</div>`).join("");
 
-    let headRow = document.createElement("tr");
+    // The second one is above the second column, on wide screens only
+    const secondHead = createNode("div", "tileHead", headHtml);
+    secondHead.ariaHidden = "true";
+    list.append(createNode("div", "tileHead", headHtml), secondHead);
 
-    let upgradeTitle = document.createElement("th");
-    upgradeTitle.innerText = jData.locale.syncPairs.sync_grid_tile_upgrade_title;
-    headRow.appendChild(upgradeTitle);
+    Object.keys(tileCategoryBackground).forEach(category => appendGridCategory(list, ap, category));
 
-    let effectTitle = document.createElement("th");
-    effectTitle.innerText = jData.locale.syncPairs.sync_grid_tile_description_title;
-    headRow.appendChild(effectTitle);
-
-    let energyTitle = document.createElement("th");
-    energyTitle.innerText = jData.locale.syncPairs.sync_grid_tile_required_energy_title;
-    headRow.appendChild(energyTitle);
-
-    let spheresTitle = document.createElement("th");
-    spheresTitle.innerText = jData.locale.syncPairs.sync_grid_tile_required_orbs_title;
-    headRow.appendChild(spheresTitle);
-
-    let trainerLevelTitle = document.createElement("th");
-    trainerLevelTitle.innerText = jData.locale.syncPairs.sync_grid_tile_required_pair_level_title;
-    headRow.appendChild(trainerLevelTitle);
-
-    table.appendChild(headRow);
-
-    Object.keys(abilityType).forEach(key => appendGridCategory(table, ap, abilityType[key]));
-
-    let tableWrapper = document.createElement("div");
-    tableWrapper.style.overflowX = "auto";
-    tableWrapper.appendChild(table);
-    container.appendChild(tableWrapper);
+    container.appendChild(list);
 
     syncGridShareManager.refresh();
 
@@ -2577,9 +2100,9 @@ function setSyncGrid() {
 }
 
 function setTabContent(contentDiv, monsterName, monsterId, monsterBaseId, formId, variation = null) {
-    setPairOverview(contentDiv, monsterName, monsterId, monsterBaseId, variation);
-    setPairStats(contentDiv, monsterName, monsterId, monsterBaseId, formId, variation);
-    setPairSuperAwakening(contentDiv);
+    const summary = setPairOverview(contentDiv, monsterName, monsterId, monsterBaseId, variation);
+    setPairStats(summary, monsterName, monsterId, monsterBaseId, formId, variation);
+    setPairSuperAwakening(summary);
     setPairPassives(contentDiv, monsterId, variation);
     setPairTeamSkills(contentDiv);
     setPairLuckySkills(contentDiv);
@@ -2648,6 +2171,8 @@ function renderPairInfos(id, pushState = false) {
     let title = document.createElement("h1");
     title.textContent = getPairName(id);
 
+    selectedPanels = [];
+    statsUpdaters = [];
     syncPairDiv.innerHTML = "";
     syncPairDiv.appendChild(title);
 
@@ -2727,6 +2252,75 @@ function setUrlMonsterInfos(monsterId, baseId, formId, pushState) {
         window.history.pushState(null, '', url.toString());
 }
 
+const CLOSED_LISTS_KEY = "duoClosedLists";
+
+/**
+ * Card that can be closed, with a list of links to sync pairs. The choice is kept for the next visits.
+ */
+function createPairList(key, title, pairs) {
+    let closedLists = [];
+
+    try {
+        closedLists = JSON.parse(localStorage.getItem(CLOSED_LISTS_KEY)) ?? [];
+    } catch (e) { /* no storage: the list is open */ }
+
+    const details = createNode("details", "card");
+    details.open = !closedLists.includes(key);
+
+    const summary = createNode("summary", "cardTitle");
+    summary.innerText = title;
+    details.appendChild(summary);
+
+    details.addEventListener("toggle", () => {
+        try {
+            const closed = new Set(JSON.parse(localStorage.getItem(CLOSED_LISTS_KEY)) ?? []);
+            details.open ? closed.delete(key) : closed.add(key);
+            localStorage.setItem(CLOSED_LISTS_KEY, JSON.stringify([...closed]));
+        } catch (e) { /* only kept until the page is closed */ }
+    });
+
+    const ul = document.createElement("ul");
+
+    for (const { trainerId, detail } of pairs) {
+        const url = new URL(window.location);
+        ['monsterId', 'baseId', 'formId', 'build'].forEach(param => url.searchParams.delete(param));
+        url.searchParams.set('pair', trainerId);
+        url.hash = "";
+
+        const anchor = document.createElement("a");
+        anchor.href = url.toString();
+        anchor.addEventListener("click", (e) => {
+            e.preventDefault();
+            syncPairSelect.value = trainerId;
+            selectChange();
+        });
+
+        const icon = document.createElement("img");
+        icon.width = icon.height = 48;
+        icon.alt = "";
+        icon.onerror = () => { icon.onerror = null; icon.src = iconErrorSrc; };
+        icon.src = getPairIconUrl(trainerId);
+
+        const name = document.createElement("span");
+        name.textContent = getPairName(trainerId);
+
+        if (detail) {
+            const small = document.createElement("small");
+            small.textContent = detail;
+            name.appendChild(small);
+        }
+
+        anchor.append(icon, name);
+
+        const li = document.createElement("li");
+        li.appendChild(anchor);
+        ul.appendChild(li);
+    }
+
+    details.appendChild(ul);
+    return details;
+}
+
 function setLatestPairs() {
     const scheduleIdSet = new Set(jData.proto.schedule.map(s => s.scheduleId));
     lastReleasePairsDiv = document.getElementById('lastReleasedPairs');
@@ -2743,51 +2337,9 @@ function setLatestPairs() {
         .filter(t => scheduleIdSet.has(t.scheduleId))
         .sort((a, b) => a.scheduleId.localeCompare(b.scheduleId));
 
-    let h2 = document.createElement("h2");
-    h2.innerText = jData.locale.syncPairs.last_update;
-    lastReleasePairsDiv.appendChild(h2);
-
-    let addedH3 = document.createElement("h3");
-    addedH3.innerText = jData.locale.syncPairs.pairs_added;
-    lastReleasePairsDiv.appendChild(addedH3);
-
-    let ul = document.createElement("ul");
-
-    for (const tr of newTrainers) {
-        if (!landingPairId) {
-            landingPairId = tr.trainerId;
-        }
-
-        let li = document.createElement("li");
-        let b = document.createElement("b");
-        let anchor = document.createElement("a");
-
-        let url = new URL(window.location);
-        url.searchParams.delete('monsterId');
-        url.searchParams.delete('baseId');
-        url.searchParams.delete('formId');
-        url.searchParams.delete('build');
-        url.searchParams.set('pair', tr.trainerId);
-        url.hash = "";
-
-        anchor.href = url.toString();
-        anchor.textContent = getPairName(tr.trainerId);
-        anchor.addEventListener("click", (e) => {
-            e.preventDefault();
-            syncPairSelect.value = tr.trainerId;
-            selectChange();
-        });
-
-        b.appendChild(anchor);
-        li.appendChild(b);
-        ul.appendChild(li);
+    if (!landingPairId && newTrainers.length > 0) {
+        landingPairId = newTrainers[0].trainerId;
     }
-
-    lastReleasePairsDiv.appendChild(ul);
-
-    let gridH3 = document.createElement("h3");
-    gridH3.innerText = jData.locale.syncPairs.extended_grids;
-    lastReleasePairsDiv.appendChild(gridH3);
 
     // Summary rows: [trainerId, scheduleId, number of panels], in AbilityPanel order
     const panelSummary = jData.slim.abilityPanelSummary;
@@ -2802,36 +2354,16 @@ function setLatestPairs() {
         };
     });
 
-    ul = document.createElement("ul");
+    let h2 = document.createElement("h2");
+    h2.innerText = jData.locale.syncPairs.last_update;
+    lastReleasePairsDiv.appendChild(h2);
 
-    for (const ugt of updatedGridTrainer) {
-        let li = document.createElement("li");
-        let b = document.createElement("b");
-        let anchor = document.createElement("a");
-
-        let url = new URL(window.location);
-        url.searchParams.delete('monsterId');
-        url.searchParams.delete('baseId');
-        url.searchParams.delete('formId');
-        url.searchParams.delete('build');
-        url.searchParams.set('pair', ugt.trainerId);
-        url.hash = "";
-
-        anchor.href = url.toString();
-
-        anchor.innerText = `${getPairName(ugt.trainerId)} (${ugt.old} → ${ugt.new})`;
-        anchor.addEventListener("click", (e) => {
-            e.preventDefault();
-            syncPairSelect.value = ugt.trainerId;
-            selectChange();
-        });
-
-        b.appendChild(anchor);
-        li.appendChild(b);
-        ul.appendChild(li);
-    }
-
-    lastReleasePairsDiv.appendChild(ul);
+    const lists = createNode("div", "lastUpdate");
+    lists.append(
+        createPairList("added", jData.locale.syncPairs.pairs_added, newTrainers),
+        createPairList("grids", jData.locale.syncPairs.extended_grids, updatedGridTrainer.map(ugt => ({ trainerId: ugt.trainerId, detail: `${ugt.old} → ${ugt.new}` })))
+    );
+    lastReleasePairsDiv.appendChild(lists);
 }
 
 function updateFabIcons(trainerId) {

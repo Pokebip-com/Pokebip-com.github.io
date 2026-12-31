@@ -1074,13 +1074,8 @@ function agenderDescription(descr) {
     for(let i = 0; i < bracketValues.length; i++) {
         let type = bracketValues[i].match(/(?<=\[)(.*?)(?=:)/g)[0];
         let subtype = bracketValues[i].match(/(?<=:)(.*?)(?=\s)/g)[0];
-        let params = (bracketValues[i]
-            .match(/(?<=\s)(.*?=.*?)(?=\s)/g) || [])
-            .map(p => {
-                let m = p.match(/^([^=]*)="(.*)"/).slice(1,3);
-                return { [m[0]] : m[1] };
-            })
-            .reduce((acc, curr) => Object.assign(acc, curr), {});
+        // The values can contain spaces: M="Un Allenatore"
+        let params = Object.fromEntries([...bracketValues[i].matchAll(/(\w+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
 
         let replaceValue = "";
 
