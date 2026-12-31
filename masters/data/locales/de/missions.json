@@ -1,0 +1,18 @@
+{
+  "all_missions": "Alle Missionen",
+  "category": {
+    "BeginnersGuide": "Leitfaden für Einsteiger",
+    "Daily": "Tägliche Missionen",
+    "DailyRevamped": "Tägliche Missionen",
+    "GymSeason": "Saisonmissionen",
+    "Permanent": "Permanente Missionen",
+    "Title": "Titel"
+  },
+  "events": "Events",
+  "general": "Allgemeine Missionen",
+  "gym": "Arena",
+  "mission": "Mission",
+  "reward": "Belohnung",
+  "secret_title": "Geheimer Titel",
+  "title": "Missionen"
+}

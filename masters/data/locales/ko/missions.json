@@ -1,0 +1,18 @@
+{
+  "all_missions": "모든 미션 달성",
+  "category": {
+    "BeginnersGuide": "초보자 가이드",
+    "Daily": "일일 미션",
+    "DailyRevamped": "일일 미션",
+    "GymSeason": "시즌 미션",
+    "Permanent": "상시 미션",
+    "Title": "칭호"
+  },
+  "events": "이벤트",
+  "general": "일반 미션",
+  "gym": "체육관",
+  "mission": "미션",
+  "reward": "보상",
+  "secret_title": "비밀 칭호",
+  "title": "미션"
+}

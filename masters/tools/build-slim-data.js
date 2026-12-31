@@ -191,6 +191,21 @@ const PAGES = {
             },
         },
     },
+    missions: {
+        scripts: ["header.js", "utils.js", "skill-lists.js", "mission-texts.js", "missions.js"],
+        // Picture of the clothes (see getItemImageInfo)
+        unnamedFields: { HeroCustomizeItem: ["u2"] },
+        rowFilters: {
+            // missions.js only looks for the item sets given as rewards
+            ItemSet: {
+                key: "itemSetId",
+                referencedBy: [
+                    ["Mission", "itemSetIds"],
+                    ["MissionGroup", "itemSetId"],
+                ],
+            },
+        },
+    },
     "progress-events": {
         scripts: ["header.js", "utils.js", "progress-events.js"],
         // Main rewards of an event (isGrandPrix)

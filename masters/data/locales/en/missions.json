@@ -1,0 +1,18 @@
+{
+  "all_missions": "All missions",
+  "category": {
+    "BeginnersGuide": "Beginner's guide",
+    "Daily": "Daily missions",
+    "DailyRevamped": "Daily missions",
+    "GymSeason": "Season missions",
+    "Permanent": "Permanent missions",
+    "Title": "Titles"
+  },
+  "events": "Events",
+  "general": "General missions",
+  "gym": "Gym",
+  "mission": "Mission",
+  "reward": "Reward",
+  "secret_title": "Secret title",
+  "title": "Missions"
+}

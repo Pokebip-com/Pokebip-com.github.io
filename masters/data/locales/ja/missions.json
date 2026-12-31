@@ -1,0 +1,18 @@
+{
+  "all_missions": "全ミッション達成",
+  "category": {
+    "BeginnersGuide": "初心者ガイド",
+    "Daily": "デイリーミッション",
+    "DailyRevamped": "デイリーミッション",
+    "GymSeason": "シーズンミッション",
+    "Permanent": "常設ミッション",
+    "Title": "称号"
+  },
+  "events": "イベント",
+  "general": "通常ミッション",
+  "gym": "ジム",
+  "mission": "ミッション",
+  "reward": "報酬",
+  "secret_title": "シークレット称号",
+  "title": "ミッション"
+}

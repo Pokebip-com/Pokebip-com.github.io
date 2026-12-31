@@ -1,0 +1,18 @@
+{
+  "all_missions": "完成所有任務",
+  "category": {
+    "BeginnersGuide": "新手指南",
+    "Daily": "每日任務",
+    "DailyRevamped": "每日任務",
+    "GymSeason": "賽季任務",
+    "Permanent": "常駐任務",
+    "Title": "稱號"
+  },
+  "events": "活動",
+  "general": "一般任務",
+  "gym": "道館",
+  "mission": "任務",
+  "reward": "獎勵",
+  "secret_title": "秘密稱號",
+  "title": "任務"
+}
