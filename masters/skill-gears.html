@@ -18,19 +18,69 @@
             font-weight: bolder;
         }
 
-        fieldset#toolbox {
-            max-width: 600px;
-            margin: 0 auto;
+        /* Filters */
+        #toolbox {
+            max-width: 900px;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            background-color: #f4f8fd;
         }
 
-        fieldset#toolbox p {
-            display: flex;
-            justify-content: space-between;
-            margin: 0 auto;
-            max-width: 540px;
-            padding: 2px 10px;
+        #filtersTitle {
+            padding: 6px 12px;
+            background-color: #4879ab;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.3fr 2.4fr;
+            gap: 12px;
+            padding: 12px;
+        }
+
+        #filters > div {
+            min-width: 0;
+        }
+
+        #filters label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        #filters select {
+            box-sizing: border-box;
+            width: 100%;
+            height: 36px;
+            padding: 0 8px;
+            border: 1px solid #9dbad6;
             border-radius: 8px;
-            line-height: 1rem;
+            background-color: #fff;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        #filters select:hover {
+            border-color: #4879ab;
+        }
+
+        /* A filter is chosen */
+        #filters select:has(option:checked:not([value=""])) {
+            border-color: #4879ab;
+            background-color: #dbe8f6;
+            font-weight: 700;
+        }
+
+        /* The button must not hide the end of the page */
+        #skillGearsDiv {
+            padding-bottom: 7rem;
         }
 
         div#buttons {
@@ -118,52 +168,164 @@
             border-radius: 12px;
         }
 
-        #skillGearsDiv caption {
+        .gearTable {
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            border-spacing: 0;
+            overflow: hidden;
+            background-color: #f4f8fd;
+        }
+
+        .gearTable :is(th, td) {
+            padding: 6px 12px;
+        }
+
+        .gearTable tbody tr + tr > * {
+            border-top: 1px solid #d3e0ee;
+        }
+
+        .gearTable tbody tr:hover > * {
+            background-color: #e2edf8;
+        }
+
+        #skillGearsDiv .listh-no-style {
+            margin: 6px;
+        }
+
+        /* The title is the top of the card */
+        .statTable {
+            width: 290px;
+            border-top: 0;
+            border-radius: 0 0 12px 12px;
+            text-align: center;
+        }
+
+        .statTable caption {
             caption-side: top;
-            padding: 4px;
-            color: inherit;
+            padding: 7px 12px;
+            border-radius: 12px 12px 0 0;
+            background-color: #4879ab;
+            color: #fff;
             font-size: 16px;
             font-weight: 700;
             text-align: center;
         }
 
-        #passiveSkills td {
-            padding: 4px 10px;
+        .statTable thead th {
+            background-color: #c9dcf0;
+            font-size: 13px;
+        }
+
+        .statTable th:first-child {
             text-align: left;
+        }
+
+        #passiveSkills {
+            max-width: 100%;
+            margin: 14px auto;
+        }
+
+        #passiveSkills thead th {
+            background-color: #4879ab;
+            color: #fff;
+            text-align: left;
+        }
+
+        #passiveSkills td {
             white-space: pre-line;
+        }
+
+        #passiveSkills td:first-child {
+            font-weight: 700;
         }
 
         .bestValue,
         .allBest td:first-child {
             color: #d6001a;
-            font-weight: 700;
         }
 
-        /* Small screens: the tools must not be wider than the page */
-        @media (max-width: 900px) {
-            #toolbox {
-                min-width: 0;
-                max-width: 100%;
-                box-sizing: border-box;
+        @media (max-width: 700px) {
+            #filters {
+                grid-template-columns: 1fr 1fr;
             }
 
-            #toolbox select {
-                max-width: 100%;
+            #filters > div:nth-child(n + 3) {
+                grid-column: 1 / -1;
             }
 
-            #toolbox > div, #toolbox > p {
-                flex-wrap: wrap;
-                max-width: 100%;
+            /* The description is under the name */
+            #passiveSkills,
+            #passiveSkills :is(tbody, tr, td) {
+                display: block;
             }
 
-            #toolbox > div > div {
-                max-width: 100%;
+            #passiveSkills thead {
+                display: none;
+            }
+
+            #passiveSkills tbody tr + tr {
+                border-top: 1px solid #d3e0ee;
+            }
+
+            #passiveSkills tbody tr > td {
+                border: 0;
+            }
+
+            #passiveSkills td:first-child {
+                padding-bottom: 0;
+            }
+
+            #passiveSkills td:last-child {
+                padding-top: 2px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .statTable {
+                width: 245px;
+            }
+
+            .statTable :is(th, td) {
+                padding: 6px 5px;
             }
         }
 
         /* Dark theme (with css/dark.css) */
         [data-theme="dark"] .listh-click:hover > a {
             color: #ffcccc;
+        }
+
+        [data-theme="dark"] :is(#toolbox, .gearTable) {
+            border-color: #3d678c;
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] :is(#filtersTitle, .statTable caption, #passiveSkills thead th) {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] #filters select {
+            border-color: #55748d;
+            background-color: #0e1a25;
+        }
+
+        [data-theme="dark"] #filters select:has(option:checked:not([value=""])) {
+            border-color: var(--dark-accent);
+            background-color: #234561;
+        }
+
+        [data-theme="dark"] .statTable thead th {
+            background-color: #274155;
+            color: var(--dark-accent);
+        }
+
+        [data-theme="dark"] #passiveSkills tbody tr,
+        [data-theme="dark"] .gearTable tbody tr + tr > * {
+            border-color: var(--dark-line);
+        }
+
+        [data-theme="dark"] .gearTable tbody tr:hover > * {
+            background-color: var(--dark-surface-2);
         }
 
         [data-theme="dark"] .bestValue,
@@ -188,9 +350,9 @@
 <body>
 <div id="contentDiv" style="max-width: 1200px;">
     <h1 id="pageTitle">Loading...</h1>
-    <fieldset id="toolbox">
-        <legend id="fieldsetLegend"></legend>
-    </fieldset>
+    <div id="toolbox" role="group" aria-labelledby="filtersTitle">
+        <div id="filtersTitle"></div>
+    </div>
     <div id="featherListDiv"></div>
     <div id="skillGearsDiv"></div>
 </div>
@@ -202,7 +364,7 @@
 <script defer src="./js/header.js?v=7"></script>
 <script defer src="./js/moves-passive-skills.js?v=5"></script>
 <script defer src="./js/utils.js?v=8"></script>
-<script defer src="./js/skill-gears.js?v=6"></script>
+<script defer src="./js/skill-gears.js?v=7"></script>
 </body>
 
 </html>

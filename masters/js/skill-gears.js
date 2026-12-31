@@ -43,94 +43,39 @@ async function getData() {
     orderByVersion(jData.custom.versionReleaseDates);
 }
 
-function createPassiveFilter(ids, filter) {
+function createFilter(id, label, options) {
     const filterDiv = document.createElement("div");
-    filterDiv.style.display = "flex";
-    filterDiv.style.flexDirection = "column";
-    filterDiv.style.marginRight = "10px";
 
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "";
-    defaultOption.innerText = "---";
+    const lbl = document.createElement("label");
+    lbl.innerText = label;
+    lbl.htmlFor = id;
 
-    let lbl = document.createElement("label");
-    lbl.innerText = jData.locale.skillGears.effects;
-    lbl.htmlFor = "passiveSelect";
-    lbl.style.marginBottom = "5px";
-    lbl.style.fontWeight = "bold";
-    filterDiv.appendChild(lbl);
-
-    let select = document.createElement("select");
-    select.id = "passiveSelect";
-
-    select.appendChild(defaultOption);
-
-    let options = [];
-
-    ids.forEach(passiveId => {
-        const option = document.createElement("option");
-        option.value = passiveId;
-        option.innerText = jData.lsd.passiveSkillNameParts[passiveId].replace(/\[.*\]/, "X");
-        options.push(option);
-    });
-
-    options.sort((a, b) => a.innerText.localeCompare(b.innerText));
-    options.forEach(option => select.appendChild(option));
-
+    const select = document.createElement("select");
+    select.id = id;
+    select.append(new Option("---", ""), ...options
+        .map(({ value, text }) => new Option(text, value))
+        .sort((a, b) => a.text.localeCompare(b.text)));
     select.addEventListener("change", listFeatherInfos);
 
-    filterDiv.appendChild(select);
-
+    filterDiv.append(lbl, select);
     return filterDiv;
 }
 
-function createFilter(ids, filter) {
-    const filterDiv = document.createElement("div");
-    filterDiv.style.display = "flex";
-    filterDiv.style.flexDirection = "column";
-    filterDiv.style.marginRight = "10px";
+function createTagFilter(ids, filter) {
+    return createFilter(filter + "Select", jData.locale.skillGears[filter],
+        [...ids].map(tagId => ({ "value": tagId, "text": jData.lsd.teamSkillTag[tagId] })));
+}
 
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "";
-    defaultOption.innerText = "---";
-
-    let lbl = document.createElement("label");
-    lbl.innerText = jData.locale.skillGears[filter];
-    lbl.htmlFor = filter + "Select";
-    lbl.style.marginBottom = "5px";
-    lbl.style.fontWeight = "bold";
-    filterDiv.appendChild(lbl);
-
-    let select = document.createElement("select");
-    select.id = filter + "Select";
-
-    select.appendChild(defaultOption);
-
-    let options = [];
-
-    ids.forEach(tagId => {
-        const option = document.createElement("option");
-        option.value = tagId;
-        option.innerText = jData.lsd.teamSkillTag[tagId];
-        options.push(option);
-    });
-
-    options.sort((a, b) => a.innerText.localeCompare(b.innerText));
-    options.forEach(option => select.appendChild(option));
-
-    select.addEventListener("change", listFeatherInfos);
-
-    filterDiv.appendChild(select);
-
-    return filterDiv;
+function createPassiveFilter(ids) {
+    return createFilter("passiveSelect", jData.locale.skillGears.effects,
+        ids.map(passiveId => ({ "value": passiveId, "text": jData.lsd.passiveSkillNameParts[passiveId].replace(/\[.*\]/, "X") })));
 }
 
 function appendFilters() {
     const toolbox = document.getElementById("toolbox");
 
     let filtersDiv = document.createElement("div");
-    filtersDiv.style.display = "flex";
-    filtersDiv.style.flexDirection = "row";
+    filtersDiv.id = "filters";
     toolbox.appendChild(filtersDiv);
 
     const availableTagIds = jData.proto.skillDeckItemConditionTeamSkillTagLot.reduce((acc, x) => {
@@ -147,10 +92,10 @@ function appendFilters() {
 
     const availablePassiveIds = [...new Set(jData.proto.skillDeckItemEffect.map(x => getPassiveSkillNameParts(x.passiveSkillId)).filter(id => id != null))];
 
-    filtersDiv.appendChild(createFilter(availableTagIds.Type, "type"));
-    filtersDiv.appendChild(createFilter(availableTagIds.Region, "region"));
-    filtersDiv.appendChild(createFilter(availableTagIds.TrainerGroup, "trainerGroup"));
-    filtersDiv.appendChild(createPassiveFilter(availablePassiveIds, "passive"));
+    filtersDiv.appendChild(createTagFilter(availableTagIds.Type, "type"));
+    filtersDiv.appendChild(createTagFilter(availableTagIds.Region, "region"));
+    filtersDiv.appendChild(createTagFilter(availableTagIds.TrainerGroup, "trainerGroup"));
+    filtersDiv.appendChild(createPassiveFilter(availablePassiveIds));
 
     typeSelect = document.getElementById("typeSelect");
     regionSelect = document.getElementById("regionSelect");
@@ -203,7 +148,10 @@ function getFeatherLi(feather, onlyNumber = false) {
 
     let newLi = document.createElement("li");
     newLi.classList.add("listh-bipcode", "listh-click");
-    newLi.onclick = event => event.target !== link && link.click();
+    newLi.onclick = event => {
+        // Nothing must be returned: false would cancel the link, and the page would not scroll to the feather
+        if(event.target !== link) link.click();
+    };
     newLi.append(getFeatherItemImage(feather), link);
 
     return newLi;
@@ -284,11 +232,12 @@ function listFeatherInfos() {
 
     featherListDiv.appendChild(specialUl);
 
-    if(newFeathers.length > 0) {
-        printFeatherInfos(newFeathers[0]);
+    const firstFeather = newFeathers[0] ?? normalFeathers[0] ?? specialFeathers[0];
+    if(firstFeather) {
+        printFeatherInfos(firstFeather);
     }
     else {
-        printFeatherInfos(normalFeathers[0]);
+        skillGearsDiv.innerHTML = "";
     }
 }
 
@@ -342,8 +291,7 @@ function printStatsTable(equipment, paramLots, ul) {
     li.classList.add("listh-no-style");
 
     let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
+    table.className = "gearTable statTable";
     table.createCaption().innerText = jData.locale.skillGears.equipment_name[equipment];
 
     let thead = document.createElement("thead");
@@ -487,7 +435,7 @@ function printFeatherPassiveSkills(feather, div) {
     printSlots(slotsLots, div);
 
     let table = document.createElement("table");
-    table.classList.add("bipcode");
+    table.className = "gearTable";
     table.id = "passiveSkills";
 
     let thead = document.createElement("thead");
@@ -560,7 +508,7 @@ async function init() {
     await getData();
 
     document.getElementById("pageTitle").innerText = jData.locale.common.submenu_skill_gear;
-    document.getElementById("fieldsetLegend").innerText = jData.locale.common.filters;
+    document.getElementById("filtersTitle").innerText = jData.locale.common.filters;
 
     // if(isAdminMode) {
     //     dataArea = document.getElementById("dataArea");
