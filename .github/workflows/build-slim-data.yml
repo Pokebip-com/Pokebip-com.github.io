@@ -18,6 +18,7 @@ on:
       - "masters/js/lucky-skills.js"
       - "masters/js/superawakening.js"
       - "masters/js/progress-events.js"
+      - "masters/js/item-exchange.js"
       # abbreviated names of the sync grid tiles (data-slim/abbr)
       - "masters/data/lsd/ability_name_*.json"
       - "masters/data/lsd/passive_skill_name_*.json"

@@ -162,6 +162,18 @@ const PAGES = {
             },
         },
     },
+    "item-exchange": {
+        scripts: ["header.js", "utils.js", "item-exchange.js"],
+        // Picture of the clothes (see getItemImageInfo)
+        unnamedFields: { HeroCustomizeItem: ["u2"] },
+        rowFilters: {
+            // item-exchange.js only looks for the item sets given as a price
+            ItemSet: {
+                key: "itemSetId",
+                referencedBy: [["ItemExchange", "itemSetId"]],
+            },
+        },
+    },
     "progress-events": {
         scripts: ["header.js", "utils.js", "progress-events.js"],
         // Main rewards of an event (isGrandPrix)
