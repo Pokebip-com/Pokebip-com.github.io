@@ -78,33 +78,6 @@ function getLotLi(lot) {
     });
 }
 
-function getPairIcon(trainerId) {
-    const img = document.createElement("img");
-    img.loading = "lazy";
-    img.onerror = () => {
-        img.onerror = null;
-        img.src = "./data/icons/trainers/unknown.png";
-    };
-    img.src = getPairIconUrl(trainerId);
-    return img;
-}
-
-/**
- * Name of the trainer, with the Pokémon when several sync pairs with cookies have the same trainer name.
- */
-function getShortPairName(trainerId) {
-    if(!pairsByTrainerName) {
-        pairsByTrainerName = new Map();
-        new Set(jData.proto.potentialItem.map(pi => pi.trainerId)).forEach(id => {
-            const name = getTrainerName(id);
-            pairsByTrainerName.set(name, (pairsByTrainerName.get(name) ?? 0) + 1);
-        });
-    }
-
-    const name = getTrainerName(trainerId);
-    return pairsByTrainerName.get(name) > 1 ? getPairName(trainerId) : name;
-}
-
 /**
  * Number of the cookie, which is not always at the end of its name. The ones in brackets belong to the trainer: "(Season 2024)",
  * as well as the longer ones: "30th Anniversary".
@@ -190,10 +163,6 @@ function getPassiveRow(cells) {
     return tr;
 }
 
-function getPassiveChildIds(id) {
-    return jData.proto.passiveSkillChild.find(psc => psc.passiveSkillId.toString() === id.toString())?.passiveSkillChildIds ?? [];
-}
-
 /**
  * Description of a skill, followed by the skills it is made of.
  */
@@ -202,15 +171,7 @@ function getPassiveDescription(descr, childIds) {
     content.append(descr);
 
     if(childIds.length > 0) {
-        const ul = document.createElement("ul");
-        ul.className = "subSkills";
-        ul.append(...childIds.map(id => {
-            const li = document.createElement("li");
-            li.innerText = getPassiveSkillName(id);
-            li.title = getPassiveSkillDescr(id);
-            return li;
-        }));
-        content.append(ul);
+        content.append(createSubSkillList(childIds));
     }
 
     return content;

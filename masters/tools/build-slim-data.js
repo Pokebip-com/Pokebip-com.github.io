@@ -14,8 +14,8 @@
  *   - ability-panel-summary.json
  *       [[trainerId, scheduleId, count], ...] in order of first appearance in AbilityPanel,
  *       used by the "extended grids" list of the sync pair page.
- *   - programme/<Proto>.json, skill-gears/<Proto>.json, lucky-skills/<Proto>.json, gems/<Proto>.json
- *       The proto files of the schedule, skill gears, lucky skills and gems count pages, with only the fields its scripts use
+ *   - programme/<Proto>.json, skill-gears/<Proto>.json, lucky-skills/<Proto>.json, superawakening/<Proto>.json, gems/<Proto>.json
+ *       The proto files of the schedule, skill gears, lucky skills, superawakening and gems count pages, with only the fields its scripts use
  *       (and only the referenced rows of ItemSet). See PAGES below.
  *   - item-names.json
  *       What getItemName() needs to build the names that are not directly in the lsd files (see step 5).
@@ -147,6 +147,10 @@ const PAGES = {
                 referencedBy: [["ProgressEventRewardGroup", "itemSetId"]],
             },
         },
+    },
+    "superawakening": {
+        scripts: ["header.js", "utils.js", "moves-passive-skills.js", "superawakening.js"],
+        rowFilters: {},
     },
     "skill-gears": {
         scripts: ["header.js", "utils.js", "moves-passive-skills.js", "skill-gears.js"],

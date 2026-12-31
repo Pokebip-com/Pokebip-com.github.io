@@ -1,4 +1,4 @@
-/* Tiles and tables of the pages Skill Gears and Lucky Skills (with masters/js/skill-lists.js) */
+/* Tiles and tables of the pages Skill Gears, Lucky Skills and Superawakening (with masters/js/skill-lists.js) */
 
 /* Tiles to choose an item */
 .itemTiles li {
@@ -46,6 +46,7 @@ table:not(.allBest) .passiveName-best {
 
 .cardTable :is(th, td) {
     padding: 6px 12px;
+    overflow-wrap: break-word;
 }
 
 .cardTable tbody tr + tr > * {
@@ -119,7 +120,7 @@ table:not(.allBest) .passiveName-best {
 
     #passiveSkills tbody tr {
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
     #passiveSkills tbody tr + tr {
