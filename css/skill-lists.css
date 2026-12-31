@@ -247,3 +247,29 @@ table:not(.allBest) .passiveName-best {
 [data-theme="dark"] .itemPicture b {
     background-color: #0e1a25;
 }
+
+/* Tooltip (see initIconTooltip) */
+#iconTooltip {
+    position: fixed;
+    z-index: 100;
+    width: max-content;
+    max-width: min(280px, calc(100vw - 12px));
+    padding: 5px 9px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background-color: #333;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: center;
+    pointer-events: none;
+}
+
+#iconTooltip[hidden] {
+    display: none;
+}
+
+[data-theme="dark"] #iconTooltip {
+    background-color: #050b10;
+    box-shadow: 0 0 0 1px #55748d;
+}

@@ -1,0 +1,24 @@
+{
+  "access": "Accès",
+  "area": "Zone",
+  "areas": {
+    "1": "Centre-ville",
+    "2": "Village",
+    "3": "Plaine",
+    "4": "Forêt",
+    "5": "Côte",
+    "6": "Ruines",
+    "7": "Villa de Combat",
+    "8": "Ville des moulins",
+    "9": "Village traditionnel",
+    "10": "Halloween",
+    "11": "Noël",
+    "12": "Nouvel An",
+    "13": "Festival d'été"
+  },
+  "areas_note": "Les sujets avec un emoji sont seulement disponibles dans la zone correspondante.",
+  "default_area": "Dès le début",
+  "friendship_level": "Niveau d'affinité {{level}}",
+  "guest": "Invité",
+  "topics": "Sujets"
+}

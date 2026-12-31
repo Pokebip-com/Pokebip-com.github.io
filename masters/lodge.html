@@ -4,49 +4,283 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
+
+    <script src="./js/theme.js?v=1"></script>
+
+    <style>
+        #toolbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-sizing: border-box;
+            max-width: 460px;
+            margin: 0 auto 16px;
+            padding: 12px;
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            background-color: #f4f8fd;
+        }
+
+        #guestIcon {
+            flex: none;
+            width: 64px;
+            height: 64px;
+        }
+
+        #guestField {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #guestLabel {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        #salonGuestSelect {
+            box-sizing: border-box;
+            width: 100%;
+            height: 38px;
+            padding: 0 8px;
+            border: 1px solid #9dbad6;
+            border-radius: 8px;
+            background-color: #fff;
+            color: inherit;
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        #lodgeTopicsDiv {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        /* The seventh card is alone on its row */
+        #lodgeTopicsDiv .topicCard:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .topicCard {
+            margin: 0;
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            background-color: #f4f8fd;
+            overflow: hidden;
+        }
+
+        #lodgeTopicsDiv .topicCard h2 {
+            display: block;
+            float: none;
+            width: auto;
+            margin: 0;
+            padding: 6px 12px;
+            border: 0;
+            border-radius: 0;
+            background: #4879ab;
+            color: #fff;
+            font-family: inherit;
+            font-size: 16px;
+            font-variant: normal;
+            font-weight: 700;
+            line-height: 1.3;
+            text-align: left;
+            text-shadow: none;
+        }
+
+        .topicGroup {
+            display: grid;
+            grid-template-columns: 68px minmax(0, 1fr);
+            align-items: start;
+            gap: 8px;
+            padding: 8px 12px;
+        }
+
+        .topicGroup + .topicGroup {
+            border-top: 1px solid #d3e0ee;
+        }
+
+        #lodgeTopicsDiv .topicGroup h3 {
+            margin: 0;
+            padding: 3px 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font-family: inherit;
+            font-size: 14px;
+            font-variant: normal;
+            font-weight: 700;
+            line-height: 1.3;
+            text-align: left;
+            text-shadow: none;
+            white-space: nowrap;
+        }
+
+        #contentDiv .topicList {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #contentDiv .topicList li {
+            margin: 0;
+            padding: 2px 9px;
+            border: 1px solid #9dbad6;
+            border-radius: 12px;
+            background-color: #dbe8f6;
+            font-size: 14px;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        /* The topics that give the most points */
+        #contentDiv .topicList .appreciation1 {
+            border-color: #d98cab;
+            background-color: #fbdde8;
+        }
+
+        #contentDiv .topicList [data-tooltip] {
+            cursor: help;
+        }
+
+        .areaEmoji {
+            margin-right: 4px;
+        }
+
+        #areasNote {
+            max-width: 760px;
+            margin: 24px auto 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        #areasTable {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto 16px;
+        }
+
+        #areasTable thead th {
+            background-color: #4879ab;
+            color: #fff;
+        }
+
+        #areasTable :is(th, td) {
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        #areasTable tbody th {
+            background-color: #c9dcf0;
+            color: inherit;
+        }
+
+        @media (max-width: 1000px) {
+            #lodgeTopicsDiv {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            #lodgeTopicsDiv {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #areasTable {
+                table-layout: fixed;
+            }
+
+            #areasTable :is(th, td) {
+                padding: 6px;
+                font-size: 13px;
+                overflow-wrap: anywhere;
+            }
+
+            #areasTable :is(th, td):nth-child(3) {
+                width: 46%;
+            }
+        }
+
+        /* Dark theme (with css/dark.css) */
+        [data-theme="dark"] #areasTable thead th {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] #areasTable tbody th {
+            background-color: #274155;
+        }
+
+        [data-theme="dark"] :is(#toolbox, .topicCard) {
+            border-color: #3d678c;
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] #salonGuestSelect {
+            border-color: #55748d;
+            background-color: #0e1a25;
+        }
+
+        [data-theme="dark"] #lodgeTopicsDiv .topicCard h2 {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] .topicGroup + .topicGroup {
+            border-color: var(--dark-line);
+        }
+
+        [data-theme="dark"] #contentDiv .topicList li {
+            border-color: #55748d;
+            background-color: var(--dark-surface-2);
+        }
+
+        [data-theme="dark"] #contentDiv .topicList .appreciation1 {
+            border-color: #a05876;
+            background-color: #512b3d;
+        }
+    </style>
+
     <link rel="stylesheet" href="../css/pokebip.css">
     <link rel="stylesheet" href="../css/header.css?v=3">
+    <link rel="stylesheet" href="../css/dark.css?v=1">
+    <link rel="stylesheet" href="../css/skill-lists.css?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
-
-    <style>
-        fieldset#toolbox {
-            max-width: 600px;
-            margin: 0 auto;
-            width: fit-content;
-        }
-
-        fieldset#toolbox p {
-            display: flex;
-            justify-content: space-between;
-            margin: 0 auto;
-            max-width: 540px;
-            padding: 2px 10px;
-            border-radius: 8px;
-            line-height: 1rem;
-        }
-    </style>
 </head>
 
 <body>
-<div id="contentDiv">
-    <fieldset id="toolbox">
-        <p>
-            <label for="salonGuestSelect" style="margin-right: 10px;">Guest: </label>
+<div id="contentDiv" style="max-width: 1200px;">
+    <h1 id="pageTitle">Loading...</h1>
+
+    <div id="toolbox">
+        <img id="guestIcon" width="64" height="64" alt="">
+        <div id="guestField">
+            <label for="salonGuestSelect" id="guestLabel"></label>
             <select id="salonGuestSelect"></select>
-        </p>
-        <p style="display: none;" id="getBipcode">
-            <button id="btnGetBipcode">Copier le code du tableau</button>
-        </p>
-    </fieldset>
+        </div>
+    </div>
 
     <div id="lodgeTopicsDiv"></div>
+
+    <p id="areasNote"></p>
+    <table id="areasTable" class="cardTable">
+        <thead>
+            <tr><th scope="col"></th><th scope="col"></th><th scope="col"></th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
 </div>
 
 <script defer src="./js/header.js?v=8"></script>
 <script defer src="./js/utils.js?v=8"></script>
-<script defer src="./js/lodge.js?v=5"></script>
+<script defer src="./js/skill-lists.js?v=4"></script>
+<script defer src="./js/lodge.js?v=6"></script>
 </body>
 
 </html>

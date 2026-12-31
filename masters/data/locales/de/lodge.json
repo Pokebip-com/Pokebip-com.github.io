@@ -1,0 +1,24 @@
+{
+  "access": "Zugang",
+  "area": "Gebiet",
+  "areas": {
+    "1": "Innenstadt",
+    "2": "Dorf",
+    "3": "Ebene",
+    "4": "Wald",
+    "5": "Küste",
+    "6": "Ruinen",
+    "7": "Kampfvilla",
+    "8": "Windmühlenstadt",
+    "9": "Traditionelles Dorf",
+    "10": "Halloween",
+    "11": "Weihnachten",
+    "12": "Neujahr",
+    "13": "Sommerfest"
+  },
+  "areas_note": "Themen mit einem Emoji gibt es nur im entsprechenden Gebiet.",
+  "default_area": "Von Anfang an",
+  "friendship_level": "Interaktionslevel {{level}}",
+  "guest": "Gast",
+  "topics": "Themen"
+}

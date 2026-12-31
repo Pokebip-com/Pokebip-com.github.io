@@ -178,3 +178,43 @@ function createItemElement(itemId, quantity) {
     item.append(picture, name);
     return item;
 }
+
+/**
+ * Tooltip of the elements with a data-tooltip attribute: on hover, tap or keyboard focus (same as in schedule.js).
+ */
+function initIconTooltip(container) {
+    const tooltip = document.createElement("div");
+    tooltip.id = "iconTooltip";
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+
+    const getIcon = target => target instanceof Element ? target.closest("[data-tooltip]") : null;
+    const hide = () => tooltip.hidden = true;
+    const show = event => {
+        const icon = getIcon(event.target);
+        if(!icon)
+            return;
+
+        tooltip.textContent = icon.dataset.tooltip;
+        tooltip.hidden = false;
+
+        // Above the picture (or below it if there is no room), without leaving the screen
+        const margin = 6;
+        const rect = icon.getBoundingClientRect();
+        const maxLeft = document.documentElement.clientWidth - tooltip.offsetWidth - margin;
+        const left = rect.left + (rect.width - tooltip.offsetWidth) / 2;
+        const top = rect.top - tooltip.offsetHeight - margin;
+        tooltip.style.left = `${Math.max(margin, Math.min(left, maxLeft))}px`;
+        tooltip.style.top = `${top < margin ? rect.bottom + margin : top}px`;
+    };
+
+    container.addEventListener("mouseover", show);
+    container.addEventListener("focusin", show);
+    container.addEventListener("click", show);
+    container.addEventListener("mouseout", event => getIcon(event.target) && hide());
+    container.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", event => !getIcon(event.target) && hide(), { passive: true });
+    document.addEventListener("keydown", event => event.key === "Escape" && hide());
+    window.addEventListener("scroll", hide, { passive: true });
+    window.addEventListener("pagehide", hide);
+}

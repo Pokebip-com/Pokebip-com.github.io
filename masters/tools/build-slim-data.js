@@ -191,6 +191,16 @@ const PAGES = {
             },
         },
     },
+    lodge: {
+        scripts: ["header.js", "utils.js", "lodge.js"],
+        rowFilters: {
+            // lodge.js only looks for the dates of the areas
+            Schedule: {
+                key: "scheduleId",
+                referencedBy: [["SalonInteractSpot", "scheduleId"]],
+            },
+        },
+    },
     missions: {
         scripts: ["header.js", "utils.js", "skill-lists.js", "mission-texts.js", "missions.js"],
         // Picture of the clothes (see getItemImageInfo)

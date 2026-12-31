@@ -1,0 +1,24 @@
+{
+  "access": "Accesso",
+  "area": "Zona",
+  "areas": {
+    "1": "Centro città",
+    "2": "Villaggio",
+    "3": "Pianura",
+    "4": "Foresta",
+    "5": "Costa",
+    "6": "Rovine",
+    "7": "Residenza Lotta",
+    "8": "Città dei mulini",
+    "9": "Villaggio tradizionale",
+    "10": "Halloween",
+    "11": "Natale",
+    "12": "Capodanno",
+    "13": "Festa d'estate"
+  },
+  "areas_note": "Gli argomenti con un'emoji sono disponibili solo nella zona corrispondente.",
+  "default_area": "Dall'inizio",
+  "friendship_level": "Livello intesa {{level}}",
+  "guest": "Ospite",
+  "topics": "Argomenti"
+}

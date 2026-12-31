@@ -95,44 +95,6 @@ function appendReward(td, mission) {
     td.appendChild(rewards);
 }
 
-// Tooltip of the rewards of the card: on hover, tap or keyboard focus (same as in schedule.js)
-function initIconTooltip() {
-    const tooltip = document.createElement("div");
-    tooltip.id = "iconTooltip";
-    tooltip.hidden = true;
-    document.body.appendChild(tooltip);
-
-    const getIcon = target => target instanceof Element ? target.closest("[data-tooltip]") : null;
-    const hide = () => tooltip.hidden = true;
-    const show = event => {
-        const icon = getIcon(event.target);
-        if(!icon)
-            return;
-
-        tooltip.textContent = icon.dataset.tooltip;
-        tooltip.hidden = false;
-
-        // Above the picture (or below it if there is no room), without leaving the screen
-        const margin = 6;
-        const rect = icon.getBoundingClientRect();
-        const maxLeft = document.documentElement.clientWidth - tooltip.offsetWidth - margin;
-        const left = rect.left + (rect.width - tooltip.offsetWidth) / 2;
-        const top = rect.top - tooltip.offsetHeight - margin;
-        tooltip.style.left = `${Math.max(margin, Math.min(left, maxLeft))}px`;
-        tooltip.style.top = `${top < margin ? rect.bottom + margin : top}px`;
-    };
-
-    bingoMission.addEventListener("mouseover", show);
-    bingoMission.addEventListener("focusin", show);
-    bingoMission.addEventListener("click", show);
-    bingoMission.addEventListener("mouseout", event => getIcon(event.target) && hide());
-    bingoMission.addEventListener("focusout", hide);
-    document.addEventListener("pointerdown", event => !getIcon(event.target) && hide(), { passive: true });
-    document.addEventListener("keydown", event => event.key === "Escape" && hide());
-    window.addEventListener("scroll", hide, { passive: true });
-    window.addEventListener("pagehide", hide);
-}
-
 function createBingoCard(bingoId) {
 
     bingoMission.innerHTML = "";
@@ -299,7 +261,7 @@ function setup() {
     bingoMission = document.getElementById("bingoMissionDiv");
     bingoReward = document.getElementById("bingoRewardDiv");
 
-    initIconTooltip();
+    initIconTooltip(bingoMission);
 
     populateSelect();
 }

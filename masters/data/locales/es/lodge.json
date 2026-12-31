@@ -1,0 +1,24 @@
+{
+  "access": "Acceso",
+  "area": "Zona",
+  "areas": {
+    "1": "Centro urbano",
+    "2": "Pueblo",
+    "3": "Llanura",
+    "4": "Bosque",
+    "5": "Costa",
+    "6": "Ruinas",
+    "7": "Residencia Batalla",
+    "8": "Ciudad de los molinos",
+    "9": "Pueblo tradicional",
+    "10": "Halloween",
+    "11": "Navidad",
+    "12": "Año Nuevo",
+    "13": "Festival de verano"
+  },
+  "areas_note": "Los temas con un emoji solo están disponibles en la zona correspondiente.",
+  "default_area": "Desde el principio",
+  "friendship_level": "Nivel de amistad {{level}}",
+  "guest": "Visitante",
+  "topics": "Temas"
+}

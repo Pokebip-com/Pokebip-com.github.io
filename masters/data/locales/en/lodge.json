@@ -1,0 +1,24 @@
+{
+  "access": "Access",
+  "area": "Area",
+  "areas": {
+    "1": "Downtown",
+    "2": "Village",
+    "3": "Plains",
+    "4": "Forest",
+    "5": "Coast",
+    "6": "Ruins",
+    "7": "Battle Villa",
+    "8": "Windmill town",
+    "9": "Traditional village",
+    "10": "Halloween",
+    "11": "Christmas",
+    "12": "New Year",
+    "13": "Summer festival"
+  },
+  "areas_note": "The topics with an emoji are only available in the matching area.",
+  "default_area": "From the start",
+  "friendship_level": "Friendship level {{level}}",
+  "guest": "Guest",
+  "topics": "Topics"
+}
