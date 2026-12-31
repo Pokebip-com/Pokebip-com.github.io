@@ -5,31 +5,152 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
 
+    <script src="./js/theme.js?v=1"></script>
+
     <style>
-        div#contentDiv li::before {
-            content: "› ";
-            font-size: 18px;
-            font-weight: bolder;
+        #messages {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .messageCard {
+            overflow: hidden;
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            background-color: #f4f8fd;
+        }
+
+        .messageCard header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px 6px 14px;
+            background-color: #4879ab;
+            color: #fff;
+        }
+
+        #contentDiv .messageCard h2 {
+            flex: 1;
+            margin: 0;
+            padding: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-weight: 700;
+            text-shadow: none;
+        }
+
+        .messageLength {
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .messageLength.tooLong {
+            padding: 1px 8px;
+            border-radius: 12px;
+            background-color: #ffe3dc;
+            color: #a3140a;
+            font-weight: 700;
+        }
+
+        .messageCard button {
+            height: 30px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #2c4259;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .messageCard button:hover {
+            background-color: #dbe8f6;
+        }
+
+        .messageCard textarea {
+            box-sizing: border-box;
+            display: block;
+            width: 100%;
+            height: max(320px, calc(100vh - 230px));
+            padding: 10px 14px;
+            border: 0;
+            background-color: transparent;
+            color: inherit;
+            font-size: 13px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        .messageCard textarea:focus-visible {
+            outline: 2px solid #4879ab;
+            outline-offset: -2px;
+        }
+
+        @media (max-width: 900px) {
+            #messages {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .messageCard textarea {
+                height: 60vh;
+            }
+        }
+
+        /* Dark theme (with css/dark.css) */
+        [data-theme="dark"] .messageCard {
+            border-color: #3d678c;
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] .messageCard header {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] .messageCard textarea {
+            border: 0;
+            background-color: transparent;
         }
     </style>
 
     <link rel="stylesheet" href="../css/pokebip.css">
     <link rel="stylesheet" href="../css/header.css?v=3">
+    <link rel="stylesheet" href="../css/styles.css?v=2">
+    <link rel="stylesheet" href="../css/dark.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
 </head>
 
 <body>
-<div id="contentDiv" style="max-width: 600px;">
+<div id="contentDiv" style="max-width: 1200px;">
     <h1 id="pageTitle">Loading...</h1>
-    <textarea id="firstMsg" style="width: 100%; height: 300px;"></textarea>
-    <textarea id="discordMsg" style="width: 100%; height: 300px;"></textarea>
+    <div id="messages">
+        <section class="messageCard">
+            <header>
+                <h2></h2>
+                <span class="messageLength"></span>
+                <button type="button"></button>
+            </header>
+            <textarea id="firstMsg" spellcheck="false"></textarea>
+        </section>
+        <section class="messageCard">
+            <header>
+                <h2></h2>
+                <span class="messageLength"></span>
+                <button type="button"></button>
+            </header>
+            <textarea id="discordMsg" spellcheck="false"></textarea>
+        </section>
+    </div>
 </div>
 
 <script defer src="./js/header.js?v=7"></script>
 <script defer src="./js/utils.js?v=8"></script>
-<script defer src="./js/discord.js?v=5"></script>
+<script defer src="./js/discord.js?v=7"></script>
 </body>
 
 </html>

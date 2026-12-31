@@ -3,6 +3,11 @@ let firstMsgTxt;
 
 const gymStartScheduleId = "7010_1W_Gym_start";
 
+const DISCORD_MAX_LENGTH = 4000; // with Nitro (2000 without)
+
+// Address of the published site, for the links of the message
+const SITE_URL = "https://pokemon.brybry.ch";
+
 async function getData() {
     await buildHeader();
 
@@ -32,15 +37,8 @@ async function getData() {
 
 }
 
-function appendNewPairs(txtArea, isLink = false) {
-    if(isLink) {
-        txtArea.value += `## ${jData.locale.discord.new_pairs_information_title}`;
-    }
-    else {
-        txtArea.value += `### ${jData.locale.discord.new_sync_pairs}`
-    }
-
-    let newTrainers = jData.proto.trainer
+function getNewTrainers() {
+    return jData.proto.trainer
         .map(t => {
             // Scout Method 4 === Gym, ScheduleId at FOREVER === Release of the update
             if(t.scoutMethod === 4 && t.scheduleId === "FOREVER") {
@@ -51,10 +49,19 @@ function appendNewPairs(txtArea, isLink = false) {
         })
         .filter(t => jData.proto.schedule.map(s => s.scheduleId).includes(t.scheduleId))
         .sort((a, b) => a.scheduleId.localeCompare(b.scheduleId));
+}
 
-    for(const tr of newTrainers) {
+function appendNewPairs(txtArea, isLink = false) {
+    if(isLink) {
+        txtArea.value += `## ${jData.locale.discord.new_pairs_information_title}`;
+    }
+    else {
+        txtArea.value += `### ${jData.locale.discord.new_sync_pairs}`
+    }
+
+    for(const tr of getNewTrainers()) {
         if(isLink) {
-            txtArea.value += `\n- **[${getPairName(tr.trainerId)}](${window.location.protocol}//${window.location.hostname}/masters/duo.html?pair=${tr.trainerId})**`;
+            txtArea.value += `\n- **[${getPairName(tr.trainerId)}](${SITE_URL}/masters/duo.html?pair=${tr.trainerId})**`;
         }
         else {
             txtArea.value += `\n- **${getPairName(tr.trainerId)}** (${getTrainerTypeName(tr.trainerId)}): ${getRoleByTrainerId(tr.trainerId)}${hasExRoleUnlocked(tr.trainerId) ? "/" + jData.locale.common.role_names[getExRoleId(tr.trainerId)] : ""}`;
@@ -83,33 +90,70 @@ function appendSyncGridUps(txtArea, isLink = false) {
 
     for (const ugt of updatedGridTrainer) {
         if (isLink)
-            txtArea.value += `\n- **[${getPairName(ugt.trainerId)} (${ugt.old} → ${ugt.new})](${window.location.protocol}//${window.location.hostname}/masters/duo.html?pair=${ugt.trainerId})**`;
+            txtArea.value += `\n- **[${getPairName(ugt.trainerId)} (${ugt.old} → ${ugt.new})](${SITE_URL}/masters/duo.html?pair=${ugt.trainerId})**`;
         else
             txtArea.value += `\n- **${getPairName(ugt.trainerId)} (${ugt.old} → ${ugt.new})**`;
     }
 }
 
 function appendNewExRoles(txtArea, isLink = false) {
+    // The new pairs are already in their own category
+    const newTrainerIds = getNewTrainers().map(t => t.trainerId);
+
+    let newExRoles = jData.proto.trainerExRole
+        .filter(ter => jData.proto.schedule.map(s => s.scheduleId).includes(ter.scheduleId) && !newTrainerIds.includes(ter.trainerId))
+        .sort((a, b) => {
+            let aSched = jData.proto.schedule.find(s => s.scheduleId === a.scheduleId);
+            let bSched = jData.proto.schedule.find(s => s.scheduleId === b.scheduleId);
+
+            return aSched.startDate - bSched.startDate;
+        });
+
+    if(newExRoles.length === 0) return;
+
     if(isLink)
         txtArea.value += `\n## ${jData.locale.discord.new_ex_roles_title}`;
     else
         txtArea.value += `\n### ${jData.locale.discord.new_ex_roles_title_small}`
 
-    let newExRoles = jData.proto.trainerExRole.filter(ter => jData.proto.schedule.map(s => s.scheduleId).includes(ter.scheduleId)).sort((a, b) => {
-        let aSched = jData.proto.schedule.find(s => s.scheduleId === a.scheduleId);
-        let bSched = jData.proto.schedule.find(s => s.scheduleId === b.scheduleId);
-
-        return aSched.startDate - bSched.startDate;
-    });
-
     for(const entry of newExRoles) {
         let role = jData.locale.common.role_names[entry.role];
 
         if(isLink)
-            txtArea.value += `\n- **[${getPairName(entry.trainerId)}](${window.location.protocol}//${window.location.hostname}/masters/duo.html?pair=${entry.trainerId}) :** ${role}`;
+            txtArea.value += `\n- **[${getPairName(entry.trainerId)}](${SITE_URL}/masters/duo.html?pair=${entry.trainerId}) :** ${role}`;
         else
             txtArea.value += `\n- **${getPairName(entry.trainerId)} :** ${role}`;
     }
+}
+
+/**
+ * Title, length and copy button of a message. The text can be changed before it is copied.
+ */
+function setMessageCard(txtArea, title) {
+    const card = txtArea.closest(".messageCard");
+    card.querySelector("h2").innerText = title;
+    txtArea.ariaLabel = title;
+
+    const length = card.querySelector(".messageLength");
+    const setLength = () => {
+        length.innerText = `${txtArea.value.length} / ${DISCORD_MAX_LENGTH}`;
+        length.classList.toggle("tooLong", txtArea.value.length > DISCORD_MAX_LENGTH);
+    };
+    txtArea.addEventListener("input", setLength);
+    setLength();
+
+    const copyBtn = card.querySelector("button");
+    copyBtn.innerText = jData.locale.discord.copy;
+    copyBtn.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(txtArea.value);
+            showToast(jData.locale.discord.copied);
+        } catch (e) {
+            // The browser refuses: the text is selected, ready to be copied by hand
+            txtArea.focus();
+            txtArea.select();
+        }
+    };
 }
 
 getData().then(async () => {
@@ -122,9 +166,12 @@ getData().then(async () => {
     appendSyncGridUps(firstMsgTxt);
 
     discordMsgTxt = document.getElementById("discordMsg");
-    discordMsgTxt.value = `## [${jData.locale.discord.monthly_schedule}](${window.location.protocol}//${window.location.hostname}/masters/programme.html)\n`;
+    discordMsgTxt.value = `## [${jData.locale.discord.monthly_schedule}](${SITE_URL}/masters/programme.html)\n`;
 
     appendNewPairs(discordMsgTxt, true);
     appendSyncGridUps(discordMsgTxt, true);
     appendNewExRoles(discordMsgTxt, true);
+
+    setMessageCard(firstMsgTxt, jData.locale.discord.message_summary);
+    setMessageCard(discordMsgTxt, jData.locale.discord.message_links);
 });
