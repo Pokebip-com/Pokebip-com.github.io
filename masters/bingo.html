@@ -40,7 +40,7 @@
         /* Card and rewards side by side. The button must not hide the end of the page */
         #bingoInfos {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
             align-items: start;
             gap: 16px;
             padding-bottom: 7rem;
@@ -72,6 +72,25 @@
 
         #bingoMissionDiv td + td {
             border-left: 1px solid #d3e0ee;
+        }
+
+        #bingoMissionDiv td {
+            padding: 8px;
+            vertical-align: top;
+        }
+
+        .missionText {
+            margin-bottom: 8px;
+            font-size: 14px;
+            line-height: 1.35;
+            text-align: center;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .missionNumber,
+        .missionList {
+            display: none;
         }
 
         #bingoMissionDiv .item {
@@ -146,7 +165,44 @@
             }
         }
 
+        /* The texts are below the card, with the numbers of the squares */
         @media (max-width: 600px) {
+            .missionText {
+                display: none;
+            }
+
+            .missionNumber {
+                display: block;
+                font-weight: 700;
+                text-align: center;
+            }
+
+            .missionList {
+                display: block;
+                margin: 12px 0 0;
+                padding: 8px 12px 8px 34px;
+                border: 1px solid #4879ab;
+                border-radius: 12px;
+                background-color: #f4f8fd;
+                font-size: 14px;
+                line-height: 1.35;
+            }
+
+            .missionList li {
+                display: list-item;
+                padding: 5px 0;
+                list-style: decimal outside;
+                white-space: pre-line;
+            }
+
+            .missionList li::marker {
+                font-weight: 700;
+            }
+
+            #bingoMissionDiv td {
+                padding: 6px 4px;
+            }
+
             #bingoInfos td {
                 padding: 4px;
                 font-size: 14px;
@@ -161,6 +217,11 @@
 
         /* Dark theme (with css/dark.css) */
         [data-theme="dark"] #toolbox {
+            border-color: #3d678c;
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] .missionList {
             border-color: #3d678c;
             background-color: var(--dark-surface);
         }
@@ -212,7 +273,8 @@
 <script defer src="./js/header.js?v=7"></script>
 <script defer src="./js/utils.js?v=8"></script>
 <script defer src="./js/skill-lists.js?v=3"></script>
-<script defer src="./js/bingo.js?v=6"></script>
+<script defer src="./js/mission-texts.js?v=1"></script>
+<script defer src="./js/bingo.js?v=7"></script>
 </body>
 
 </html>

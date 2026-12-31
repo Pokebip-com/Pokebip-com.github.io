@@ -163,7 +163,7 @@ const PAGES = {
         },
     },
     bingo: {
-        scripts: ["header.js", "utils.js", "bingo.js"],
+        scripts: ["header.js", "utils.js", "mission-texts.js", "bingo.js"],
         rowFilters: {
             // bingo.js only looks for the missions of the cards, and for the item sets given as rewards
             Mission: {

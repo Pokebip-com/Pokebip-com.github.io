@@ -30,6 +30,7 @@ async function getData() {
 
     // Other Preloads
     preloadUtils(true);
+    preloadMissionTexts();
 
     await jsonCache.runPreload();
 
@@ -48,8 +49,17 @@ async function getData() {
         .sort((a, b) => b.bingoMissionCardId - a.bingoMissionCardId);
 }
 
-function appendMission(td, mission) {
-    //TODO: Afficher le texte des missions
+function appendMission(td, mission, number) {
+    // On small screens, the number replaces the text, which is in the list below the card
+    const numberDiv = document.createElement("div");
+    numberDiv.className = "missionNumber";
+    numberDiv.innerText = number;
+
+    const textDiv = document.createElement("div");
+    textDiv.className = "missionText";
+    textDiv.innerText = getMissionText(mission);
+
+    td.append(numberDiv, textDiv);
 }
 
 function appendItems(td, itemSet) {
@@ -115,16 +125,7 @@ function createBingoCard(bingoId) {
 
         for(let j = 0; j < sqrSize; j++) {
             let td = document.createElement("td");
-            appendMission(td, missionCard[i*sqrSize + j].mission);
-            //tr.appendChild(td);
-        }
-
-        tbody.appendChild(tr);
-
-        //tr = document.createElement("tr");
-
-        for(let j = 0; j < sqrSize; j++) {
-            let td = document.createElement("td");
+            appendMission(td, missionCard[i * sqrSize + j].mission, i * sqrSize + j + 1);
             appendReward(td, missionCard[i * sqrSize + j].mission);
             tr.appendChild(td);
         }
@@ -135,6 +136,15 @@ function createBingoCard(bingoId) {
     table.appendChild(thead);
     table.appendChild(tbody);
     bingoMission.appendChild(table);
+
+    const list = document.createElement("ol");
+    list.className = "missionList";
+    list.append(...missionCard.map(bm => {
+        const li = document.createElement("li");
+        li.innerText = getMissionText(bm.mission);
+        return li;
+    }));
+    bingoMission.appendChild(list);
 
 }
 
