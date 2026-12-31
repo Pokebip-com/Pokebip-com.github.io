@@ -26,8 +26,8 @@ async function getData() {
 
 function getPairLink(trainerId) {
     const icon = getPairIcon(trainerId);
-    icon.width = 48;
-    icon.height = 48;
+    icon.width = 96;
+    icon.height = 96;
     icon.alt = "";
 
     const link = document.createElement("a");
@@ -47,7 +47,8 @@ function getAwakeningRow({ trainerId, passiveSkillId, startDate }) {
     if(childIds.length > 0) nameTd.append(createSubSkillList(childIds));
 
     tr.insertCell().innerText = getPassiveSkillDescr(passiveSkillId);
-    tr.insertCell().innerText = new Date(startDate * 1000).toLocaleDateString();
+    // The oldest ones have no real date: 01/01/1970
+    tr.insertCell().innerText = Number(startDate) > 0 ? new Date(startDate * 1000).toLocaleDateString() : "-";
     return tr;
 }
 
