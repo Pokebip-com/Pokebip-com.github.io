@@ -15,6 +15,7 @@ on:
       - "masters/js/schedule.js"
       - "masters/js/gems-count.js"
       - "masters/js/skill-gears.js"
+      - "masters/js/lucky-skills.js"
       # abbreviated names of the sync grid tiles (data-slim/abbr)
       - "masters/data/lsd/ability_name_*.json"
       - "masters/data/lsd/passive_skill_name_*.json"

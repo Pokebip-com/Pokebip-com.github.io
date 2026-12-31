@@ -121,40 +121,19 @@ function getNewSpecialFeathers() {
     return jData.proto.skillDeckItemSkillFeatherItem.filter(sdisfi => featherIds.includes(sdisfi.itemId));
 }
 
-function getFeatherItemImage(feather) {
-    let img = document.createElement("img");
-    img.className = "featherImg";
-    img.style.backgroundImage = `url(./data/item/Frame/128/if01_0${feather.rarity}_128.png)`;
-    img.width = 48;
-    img.height = 48;
-    img.alt = "";
-    img.loading = "lazy";
-    img.src = `./data/item/${feather.imgName}/${feather.imgName}_128.png`;
-    return img;
-}
-
 /**
  * @param onlyNumber true to show only the number of the feather, when the title of the list says the rest
  */
 function getFeatherLi(feather, onlyNumber = false) {
     const name = jData.lsd.skillDeckItemSkillFeatherItemName[feather.itemId];
 
-    let link = document.createElement("a");
-    link.onclick = () => printFeatherInfos(feather);
-    link.href = `#feather_${feather.itemId}`;
-    link.innerText = (onlyNumber && name.match(/[\d０-９]+/)?.[0]) || name;
-    link.title = name;
-    link.ariaLabel = name;
-
-    let newLi = document.createElement("li");
-    newLi.classList.add("listh-bipcode", "listh-click");
-    newLi.onclick = event => {
-        // Nothing must be returned: false would cancel the link, and the page would not scroll to the feather
-        if(event.target !== link) link.click();
-    };
-    newLi.append(getFeatherItemImage(feather), link);
-
-    return newLi;
+    return createItemTile({
+        image: getItemImage(feather.imgName, feather.rarity),
+        name,
+        label: onlyNumber ? getItemNumber(name) : name,
+        id: `feather_${feather.itemId}`,
+        onClick: () => printFeatherInfos(feather)
+    });
 }
 
 function isTagInSet(tagId, setId) {
@@ -197,7 +176,7 @@ function listFeatherInfos() {
         featherListDiv.appendChild(newFeathersH2);
 
         let newUl = document.createElement("ul");
-        newUl.classList.add("listh-bipcode");
+        newUl.className = "listh-bipcode itemTiles";
 
         for(let i = 0; i < newFeathers.length; i++) {
             newUl.appendChild(getFeatherLi(newFeathers[i]));
@@ -211,7 +190,7 @@ function listFeatherInfos() {
     featherListDiv.appendChild(normalFeathersH2);
 
     let normalUl = document.createElement("ul");
-    normalUl.classList.add("listh-bipcode");
+    normalUl.className = "listh-bipcode itemTiles";
 
     for(let i = 0; i < normalFeathers.length; i++) {
         normalUl.appendChild(getFeatherLi(normalFeathers[i]));
@@ -224,7 +203,7 @@ function listFeatherInfos() {
     featherListDiv.appendChild(specialFeathersH2);
 
     let specialUl = document.createElement("ul");
-    specialUl.classList.add("listh-bipcode", "numberedFeathers");
+    specialUl.className = "listh-bipcode itemTiles numbered";
 
     for(let i = 0; i < specialFeathers.length; i++) {
         specialUl.appendChild(getFeatherLi(specialFeathers[i], true));
@@ -291,7 +270,7 @@ function printStatsTable(equipment, paramLots, ul) {
     li.classList.add("listh-no-style");
 
     let table = document.createElement("table");
-    table.className = "gearTable statTable";
+    table.className = "cardTable statTable";
     table.createCaption().innerText = jData.locale.skillGears.equipment_name[equipment];
 
     let thead = document.createElement("thead");
@@ -377,35 +356,6 @@ function printFeatherStats(feather, div) {
 
 }
 
-/**
- * Texts that only differ by their numbers, in one text: "↑ 1 %", "↑ 2 %" and "↑ 3 %" become "↑ 1 / 2 / 3 %".
- * Returns null if something else is different.
- * @param bests for each text, true if its numbers must be highlighted
- */
-function mergeNumbers(texts, bests) {
-    const parts = texts.map(text => text.split(/([\d０-９]+(?:[.,][\d０-９]+)?)/));
-    if(parts.some(p => p.length !== parts[0].length || p.some((part, i) => i % 2 === 0 && part !== parts[0][i])))
-        return null;
-
-    const span = document.createElement("span");
-    parts[0].forEach((part, i) => {
-        if(parts.every(p => p[i] === part)) {
-            span.append(part);
-            return;
-        }
-
-        parts.forEach((p, j) => {
-            if(j > 0) span.append(" / ");
-
-            const value = document.createElement(bests[j] ? "b" : "span");
-            if(bests[j]) value.className = "bestValue";
-            value.innerText = p[i];
-            span.append(value);
-        });
-    });
-    return span;
-}
-
 function getPassiveRow(passives) {
     const bests = passives.map(p => p.isBest);
     const cells = passives.length > 1
@@ -435,7 +385,7 @@ function printFeatherPassiveSkills(feather, div) {
     printSlots(slotsLots, div);
 
     let table = document.createElement("table");
-    table.className = "gearTable";
+    table.className = "cardTable";
     table.id = "passiveSkills";
 
     let thead = document.createElement("thead");

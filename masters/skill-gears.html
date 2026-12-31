@@ -122,41 +122,6 @@
             text-shadow: 0px 5px #00000050;
         }
 
-        .listh-click {
-            cursor: pointer;
-        }
-
-        .listh-click:hover > a {
-            color: #d96b6b;
-        }
-
-        table:not(.allBest) .passiveName-best {
-            color: #ff001e;
-            font-weight: bold;
-            background-color: rgba(255, 0, 30, 0.03) !important;
-        }
-
-        /* Lists of feathers */
-        #featherListDiv li {
-            box-sizing: border-box;
-            width: 104px;
-            padding: 6px 3px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            line-height: 1.25;
-        }
-
-        #featherListDiv .numberedFeathers li {
-            width: 58px;
-        }
-
-        .featherImg {
-            display: block;
-            margin: 0 auto 3px;
-            background-size: 100% 100%;
-        }
-
         /* Feather */
         .slots {
             margin: 10px 0;
@@ -168,32 +133,12 @@
             border-radius: 12px;
         }
 
-        .gearTable {
-            border: 1px solid #4879ab;
-            border-radius: 12px;
-            border-spacing: 0;
-            overflow: hidden;
-            background-color: #f4f8fd;
-        }
-
-        .gearTable :is(th, td) {
-            padding: 6px 12px;
-        }
-
-        .gearTable tbody tr + tr > * {
-            border-top: 1px solid #d3e0ee;
-        }
-
-        .gearTable tbody tr:hover > * {
-            background-color: #e2edf8;
-        }
-
         #skillGearsDiv .listh-no-style {
             margin: 6px;
         }
 
         /* The title is the top of the card */
-        .statTable {
+        .cardTable.statTable {
             width: 290px;
             border-top: 0;
             border-radius: 0 0 12px 12px;
@@ -220,30 +165,6 @@
             text-align: left;
         }
 
-        #passiveSkills {
-            max-width: 100%;
-            margin: 14px auto;
-        }
-
-        #passiveSkills thead th {
-            background-color: #4879ab;
-            color: #fff;
-            text-align: left;
-        }
-
-        #passiveSkills td {
-            white-space: pre-line;
-        }
-
-        #passiveSkills td:first-child {
-            font-weight: 700;
-        }
-
-        .bestValue,
-        .allBest td:first-child {
-            color: #d6001a;
-        }
-
         @media (max-width: 700px) {
             #filters {
                 grid-template-columns: 1fr 1fr;
@@ -252,55 +173,25 @@
             #filters > div:nth-child(n + 3) {
                 grid-column: 1 / -1;
             }
-
-            /* The description is under the name */
-            #passiveSkills,
-            #passiveSkills :is(tbody, tr, td) {
-                display: block;
-            }
-
-            #passiveSkills thead {
-                display: none;
-            }
-
-            #passiveSkills tbody tr + tr {
-                border-top: 1px solid #d3e0ee;
-            }
-
-            #passiveSkills tbody tr > td {
-                border: 0;
-            }
-
-            #passiveSkills td:first-child {
-                padding-bottom: 0;
-            }
-
-            #passiveSkills td:last-child {
-                padding-top: 2px;
-            }
         }
 
         @media (max-width: 360px) {
-            .statTable {
+            .cardTable.statTable {
                 width: 245px;
             }
 
-            .statTable :is(th, td) {
+            .cardTable.statTable :is(th, td) {
                 padding: 6px 5px;
             }
         }
 
         /* Dark theme (with css/dark.css) */
-        [data-theme="dark"] .listh-click:hover > a {
-            color: #ffcccc;
-        }
-
-        [data-theme="dark"] :is(#toolbox, .gearTable) {
+        [data-theme="dark"] #toolbox {
             border-color: #3d678c;
             background-color: var(--dark-surface);
         }
 
-        [data-theme="dark"] :is(#filtersTitle, .statTable caption, #passiveSkills thead th) {
+        [data-theme="dark"] :is(#filtersTitle, .statTable caption) {
             background-color: var(--dark-title);
         }
 
@@ -318,30 +209,12 @@
             background-color: #274155;
             color: var(--dark-accent);
         }
-
-        [data-theme="dark"] #passiveSkills tbody tr,
-        [data-theme="dark"] .gearTable tbody tr + tr > * {
-            border-color: var(--dark-line);
-        }
-
-        [data-theme="dark"] .gearTable tbody tr:hover > * {
-            background-color: var(--dark-surface-2);
-        }
-
-        [data-theme="dark"] .bestValue,
-        [data-theme="dark"] .allBest td:first-child {
-            color: #ff8f9c;
-        }
-
-        [data-theme="dark"] table:not(.allBest) .passiveName-best {
-            color: #ff8f9c;
-            background-color: rgba(255, 90, 110, 0.12) !important;
-        }
     </style>
 
     <link rel="stylesheet" href="../css/pokebip.css">
     <link rel="stylesheet" href="../css/header.css?v=3">
     <link rel="stylesheet" href="../css/dark.css?v=1">
+    <link rel="stylesheet" href="../css/skill-lists.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
@@ -364,7 +237,8 @@
 <script defer src="./js/header.js?v=7"></script>
 <script defer src="./js/moves-passive-skills.js?v=5"></script>
 <script defer src="./js/utils.js?v=8"></script>
-<script defer src="./js/skill-gears.js?v=7"></script>
+<script defer src="./js/skill-lists.js?v=1"></script>
+<script defer src="./js/skill-gears.js?v=8"></script>
 </body>
 
 </html>
