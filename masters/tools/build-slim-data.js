@@ -140,6 +140,8 @@ const PAGES = {
     },
     gems: {
         scripts: ["header.js", "utils.js", "gems-count.js"],
+        // Group of ranks of a season (GymSeason.u3 = GymRank.u1), and item set of the group log-in bonus
+        unnamedFields: { GymLoginBonusReward: ["u4"], GymRank: ["u1"], GymSeason: ["u3"] },
         rowFilters: {
             // gems-count.js only reads the item sets referenced by these columns
             // (getGemsCountFromItemSet), Mission.itemSetIds being a list
@@ -152,6 +154,8 @@ const PAGES = {
                     ["BingoMissionReward", "itemSetId"],
                     ["MissionGroup", "itemSetId"],
                     ["QuestReward", "itemSetId"],
+                    ["GymRank", "itemSetId"],
+                    ["GymLoginBonusReward", "u4"],
                 ],
             },
         },
@@ -182,15 +186,15 @@ for (const [page, config] of Object.entries(PAGES)) {
 
         const filter = config.rowFilters[proto];
         if (filter) {
-            const referenced = new Set();
+            const referenced = new Set(); // as text: the same id can be a number in a table and a text in another
             for (const [table, column] of filter.referencedBy) {
                 for (const row of readEntries(table)) {
                     const value = row[column];
-                    if (Array.isArray(value)) value.forEach(v => referenced.add(v));
-                    else referenced.add(value);
+                    if (Array.isArray(value)) value.forEach(v => referenced.add(String(v)));
+                    else referenced.add(String(value));
                 }
             }
-            rows = rows.filter(row => referenced.has(row[filter.key]));
+            rows = rows.filter(row => referenced.has(String(row[filter.key])));
         }
 
         rows = rows.map(row => Object.fromEntries(Object.entries(row).filter(([field]) => keepField(proto, field))));

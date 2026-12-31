@@ -5,6 +5,8 @@ let eventIds;
 let loginBonusIds;
 let legendaryBattleIds;
 let missionGroupIds;
+let gymMissionGroups;
+let gymLoginRewards;
 let mainStoryUpdate;
 let trainingAreaUpdate;
 let shopPurchasableIds;
@@ -25,10 +27,8 @@ let fourthLoginBonusEndSchedule = "FOREVER_LOGINBONUS_END_7090";   // Fin des lo
 
 let monthlyLoginBonusStartSchedule = "FOREVER_MONTHLYLOGINBONUS_START_7090";
 
-let customPeriodSchedule = {};
 let lastScheduleStartDate;
 
-let totalGemsCount = 0;
 
 
 async function getData() {
@@ -47,6 +47,9 @@ async function getData() {
     jsonCache.preloadProto("CyclicRankingQuestGroupSchedule");
     jsonCache.preloadProto("EventBanner");
     jsonCache.preloadProto("EventQuestGroup");
+    jsonCache.preloadProto("GymLoginBonusReward");
+    jsonCache.preloadProto("GymRank");
+    jsonCache.preloadProto("GymSeason");
     jsonCache.preloadProto("HomeEventAppeal");
     jsonCache.preloadProto("ItemSet");
     jsonCache.preloadProto("LegendQuestGroup");
@@ -152,27 +155,7 @@ function changeHtmlTexts() {
     document.getElementById("pageTitle").innerText = jData.locale.common.submenu_gem_count;
     document.getElementById("disclaimer").innerHTML = jData.locale.gemsCount.disclaimer;
 
-    versionSelect = document.createElement("select");
-    versionSelect.id = "versionSelect";
-
-    document.getElementById("verSelDiv").appendChild(versionSelect);
-    document.getElementById("changeVersion").innerText = jData.locale.gemsCount.change_version;
     saveImgBtn.innerText = jData.locale.gemsCount.save_image_text;
-}
-
-function scheduleByVersion() {
-    while(versionSelect.length > 0) {
-        versionSelect.remove(0);
-    }
-
-    for(let i = 0; i < jData.custom.versionReleaseDates.length - 1; i++) {
-        let date = new Date(jData.custom.versionReleaseDates[i].releaseTimestamp*1000);
-
-        let option = {};
-        option.value = jData.custom.versionReleaseDates[i].version;
-        option.text = `Version ${jData.custom.versionReleaseDates[i].version} (${date.toLocaleDateString(locale, {year: 'numeric', month: 'short', day: 'numeric'})})`;
-        versionSelect.add(new Option(option.text, option.value));
-    }
 }
 
 function getSchedule() {
@@ -183,6 +166,11 @@ function getSchedule() {
     legendaryBattleIds = new Set(Object.keys(jData.proto.legendQuestGroupSchedule));
     mainStoryUpdate = new Set(jData.proto.storyQuest.filter(sq => sq.questType === "MainStory").map(sq => sq.scheduleId));
     missionGroupIds = new Set(jData.proto.missionGroup.map(mg => mg.scheduleId));
+    gymMissionGroups = new Map(jData.proto.missionGroup.filter(mg => mg.category.startsWith("Gym")).map(mg => [mg.scheduleId, mg]));
+    gymLoginRewards = jData.proto.gymLoginBonusReward.map(reward => ({
+        "schedule": jData.proto.schedule.find(s => s.scheduleId === reward.scheduleId),
+        "gemCount": getGemsCountFromItemSet(reward.u4)
+    })).filter(({ schedule, gemCount }) => schedule && gemCount > 0);
     trainingAreaUpdate = new Set(jData.proto.storyQuest.filter(sq => sq.questType === "TrainingArea" || sq.questType === "TrainingArea2").map(sq => sq.scheduleId));
     shopPurchasableIds = new Set(jData.proto.shopPurchasableItem.filter(sq => parseInt(sq.freeGemsQty) > 0).map(sp => sp.scheduleId));
     bingoMissionGroups = new Set(jData.proto.bingoMissionGroup.map(bmg => bmg.scheduleId));
@@ -225,6 +213,9 @@ function getScheduleInfos(s) {
         s.isBingo = true;
         s.scheduleType = { "name" : "mission", "priority": "750" };
     }
+    else if(gymMissionGroups.has(s.scheduleId)) {
+        s.scheduleType = { "name" : "gym", "priority": "750" };
+    }
     else if(missionGroupIds.has(s.scheduleId) && !s.scheduleId.includes("DAILY_MISSION")) {
         s.scheduleType = { "name" : "mission", "priority": "750" };
     }
@@ -240,26 +231,6 @@ function getScheduleInfos(s) {
     }
     return s;
 }
-
-function getPeriodSchedule(start, end) {
-    customPeriodSchedule = {
-        "start": start,
-        "releaseTimestamp": start - 3600,
-        "end": end,
-        "schedule": jData.proto.schedule.filter(s => s.startDate >= start && s.endDate <= end)
-        .map(getScheduleInfos).filter(s => s.scheduleType.name !== "championBattle")
-    };
-
-    customPeriodSchedule.schedule = customPeriodSchedule.schedule.sort((a, b) => {
-        return  a.scheduleType.priority.localeCompare(b.scheduleType.priority) || a.startDate.localeCompare(b.startDate)
-    });
-
-    customPeriodSchedule.events = getEvents(customPeriodSchedule);
-    customPeriodSchedule.loginBonus = getLoginBonus(customPeriodSchedule, end);
-    customPeriodSchedule.shop = getShopAndDailyMissions(customPeriodSchedule, end);
-    customPeriodSchedule.missions = getMissions(customPeriodSchedule);
-}
-
 
 function getVersionSchedule(versionId) {
     let ver = jData.custom.versionReleaseDates.find(vrd => vrd.version === versionId);
@@ -285,6 +256,7 @@ function getVersionSchedule(versionId) {
     jData.custom.versionReleaseDates[idx].loginBonus = getLoginBonus(jData.custom.versionReleaseDates[idx], endDate);
     jData.custom.versionReleaseDates[idx].shop = getShopAndDailyMissions(jData.custom.versionReleaseDates[idx], endDate);
     jData.custom.versionReleaseDates[idx].missions = getMissions(jData.custom.versionReleaseDates[idx]);
+    jData.custom.versionReleaseDates[idx].gym = getGym(jData.custom.versionReleaseDates[idx], endDate);
 }
 
 function getEvents(version) {
@@ -567,21 +539,69 @@ function getBingoMissionsDetailsFromSchedule(s) {
     };
 }
 
+function getMissionGroupCount(missionGroup) {
+    return getGemsCountFromItemSet(missionGroup.itemSetId)
+        + getCountOfMissionList(filterBy(jData.proto.mission, "missionGroupId", missionGroup.missionGroupId));
+}
+
 function getMissionsDetailsFromSchedule(s, missionName = undefined) {
     console.log(s, missionName);
     if(s === undefined)
         return;
     const missionGroup = findBy(jData.proto.missionGroup, "scheduleId", s.scheduleId);
     const name = missionName ?? getBannerText(findBy(jData.proto.banner, "bannerId", missionGroup.bannerId));
-    const missionList = filterBy(jData.proto.mission, "missionGroupId", missionGroup.missionGroupId);
-
-    const count = getGemsCountFromItemSet(missionGroup.itemSetId) + getCountOfMissionList(missionList);
+    const count = getMissionGroupCount(missionGroup);
 
     return {
         "name": name,
         "gemCount": count,
         "schedule": s
     };
+}
+
+/**
+ * Gems of the gym, always with the highest amount: rank S at the end of the season, enough members for
+ * every step of the group log-in bonus, and all the missions of the gym that give gems.
+ */
+function getGym(version, endDate) {
+    const texts = jData.locale.gemsCount;
+    const gymSchedule = version.schedule
+        // The next seasons are in the data long before the end of the last known version
+        .filter(s => s.scheduleType.name === "gym" && s.startDate * 1 <= lastScheduleStartDate)
+        .sort((a, b) => a.startDate - b.startDate);
+
+    let rankCount = 0;
+    for(const s of gymSchedule) {
+        const gymSeason = jData.proto.gymSeason.find(gs => gs.scheduleId === s.scheduleId);
+        if(gymSeason) {
+            // Only the reward of the reached rank is given
+            rankCount += Math.max(...jData.proto.gymRank.filter(gr => gr.u1 === gymSeason.u3)
+                .map(gr => getGemsCountFromItemSet(gr.itemSetId.toString())));
+        }
+    }
+
+    let loginCount = 0;
+    for(let day = version.releaseTimestamp * 1 + 3600; day < endDate; day += 86400) {
+        for(const { schedule, gemCount } of gymLoginRewards) {
+            if(schedule.startDate <= day && day < schedule.endDate)
+                loginCount += gemCount;
+        }
+    }
+
+    const missions = gymSchedule.map(s => {
+        const missionGroup = gymMissionGroups.get(s.scheduleId);
+        const banner = findBy(jData.proto.banner, "bannerId", missionGroup.bannerId);
+        return {
+            "name": banner ? `${texts.missions} - ${getBannerText(banner)}` : texts.missions,
+            "gemCount": getMissionGroupCount(missionGroup)
+        };
+    });
+
+    return [
+        { "name": texts.gym_rank, "gemCount": rankCount },
+        { "name": texts.gym_login_bonus, "gemCount": loginCount },
+        ...missions
+    ];
 }
 
 function getMissions(version) {
@@ -611,100 +631,53 @@ function getGemTable(version) {
 
     gemsCountDiv.innerHTML = "";
 
-    let tableDiv = document.createElement("div");
-    tableDiv.id = "gemsCountTableDiv";
-    tableDiv.style.width = "fit-content";
-    tableDiv.style.margin = "0 auto";
-    gemsCountDiv.appendChild(tableDiv);
-
-    let table = document.createElement("table");
+    const texts = jData.locale.gemsCount;
+    const table = document.createElement("table");
     table.id = "gemsCountTable";
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
+    table.innerHTML = `<thead><tr><th scope="col">${texts.title_name}</th><th scope="col" class="countValue">${texts.title_gems}</th></tr></thead>`;
 
-    let thead = document.createElement("thead");
+    const total = appendCategory(table, version.events, texts.events)
+        + appendCategory(table, version.loginBonus, texts.login_bonus)
+        + appendCategory(table, version.shop, texts.shop)
+        + appendCategory(table, version.missions, texts.missions)
+        + appendCategory(table, version.gym, texts.gym);
 
-    let theadRow = document.createElement("tr");
+    const tfoot = document.createElement("tfoot");
+    tfoot.appendChild(createCountRow("th", texts.title_total, total));
+    table.appendChild(tfoot);
 
-    let thType = document.createElement("th");
-    thType.innerHTML = "&nbsp;";
-    theadRow.appendChild(thType);
-
-    let thName = document.createElement("th");
-    thName.innerText = jData.locale.gemsCount.title_name;
-    theadRow.appendChild(thName);
-
-    let thCount = document.createElement("th");
-    thCount.innerText = jData.locale.gemsCount.title_gems;
-    theadRow.appendChild(thCount);
-
-    thead.appendChild(theadRow);
-    table.appendChild(thead);
-
-    totalGemsCount = 0;
-
-    appendCategory(table, version.events, jData.locale.gemsCount.events);
-    appendCategory(table, version.loginBonus, jData.locale.gemsCount.login_bonus);
-    appendCategory(table, version.shop, jData.locale.gemsCount.shop);
-    appendCategory(table, version.missions, jData.locale.gemsCount.missions);
-
-    let totalTr = document.createElement("tr");
-
-    let totalTh = document.createElement("th");
-    totalTh.innerText = jData.locale.gemsCount.title_total;
-    totalTh.colSpan = 2;
-    totalTh.classList.add("countValue");
-    totalTr.appendChild(totalTh);
-
-    let totalTd = document.createElement("td");
-    totalTd.innerHTML = `<b>${totalGemsCount}</b>`;
-    totalTd.classList.add("countValue");
-    totalTr.appendChild(totalTd);
-
-    table.appendChild(totalTr);
-
-    tableDiv.appendChild(table);
+    gemsCountDiv.appendChild(table);
 }
 
+function createCountRow(cellTag, name, gemCount) {
+    const tr = document.createElement("tr");
+    const nameCell = document.createElement(cellTag);
+    nameCell.innerText = name;
+
+    const countCell = document.createElement("td");
+    countCell.className = "countValue";
+    countCell.innerText = gemCount.toLocaleString(locale);
+
+    tr.append(nameCell, countCell);
+    return tr;
+}
+
+/**
+ * Adds the entries of a category that give gems, under its name and its total. Returns this total.
+ */
 function appendCategory(table, category, name) {
-    let rowSpan = 0;
-    let lastTh = null;
+    const entries = category.filter(({ gemCount }) => gemCount !== 0);
+    const total = entries.reduce((sum, { gemCount }) => sum + gemCount, 0);
 
-    let tbody = document.createElement("tbody");
-
-    for(let i = 0; i < category.length; i++) {
-        if(category[i].gemCount === 0)
-            continue;
-
-        let tr = document.createElement("tr");
-
-        if(rowSpan === 0) {
-            lastTh = document.createElement("th");
-            lastTh.innerText = name;
-            tr.appendChild(lastTh);
-        }
-
-        rowSpan++;
-
-        let tdName = document.createElement("td");
-        tdName.innerText = category[i].name;
-        tdName.classList.add("countName");
-        tr.appendChild(tdName);
-
-        let tdCount = document.createElement("td");
-        tdCount.innerText = category[i].gemCount;
-        tdCount.classList.add("countValue");
-        tr.appendChild(tdCount);
-
-        tbody.appendChild(tr);
-
-        totalGemsCount += category[i].gemCount;
+    if(entries.length > 0) {
+        const tbody = document.createElement("tbody");
+        const title = createCountRow("th", name.replace("\n", " "), total);
+        title.className = "countCategory";
+        tbody.append(title, ...entries.map(entry => createCountRow("td", entry.name, entry.gemCount)));
+        table.appendChild(tbody);
     }
 
-    if(lastTh !== null)
-        lastTh.rowSpan = rowSpan;
-
-    table.appendChild(tbody);
+    return total;
 }
 
 function getEventName(event) {
@@ -817,27 +790,10 @@ function getGemsCountFromItemSet(itemSetId) {
     return count;
 }
 
-function setPeriod(start, end) {
-    saveImgBtn.disabled = true;
-
-    getPeriodSchedule(start, end);
-
-    const startStr = new Intl.DateTimeFormat(locale, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(start * 1000));
-    const endStr = new Intl.DateTimeFormat(locale, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(end * 1000-1));
-
-    document.getElementById("period").innerHTML = `<br>${startStr} - ${endStr}`;
-
-    console.log(customPeriodSchedule);
-
-    getGemTable(customPeriodSchedule);
-
-    saveImgBtn.disabled = false;
-}
-
 function setVersion(id, setUrl = true) {
     saveImgBtn.disabled = true;
 
-    versionSelect.value = id;
+    versionBar.show(id);
 
     getVersionSchedule(id);
 
@@ -870,58 +826,26 @@ async function init() {
 
     const url = new URL(window.location);
     const urlVersionId = url.searchParams.get('version');
-    const startDate = url.searchParams.get('startDate');
-    let endDate = url.searchParams.get('endDate');
-
-    const startDateInput = document.getElementById("startDate");
-    const endDateInput = document.getElementById("endDate");
 
     saveImgBtn.addEventListener("click", function() {
         loadLibs("domToImage", "fileSaver")
-            .then(() => domtoimage.toPng(document.getElementById("gemsCountTable")))
+            .then(() => domtoimage.toPng(document.getElementById("gemsCountTable"), { style: { margin: "0" } }))
             .then(function (dataUrl) {
                 saveAs(dataUrl, "gemCount.png");
             })
     });
 
-    document.getElementById("sendDates").addEventListener("click", () => {
-
-        const start = new Date(startDateInput.value).setUTCHours(6)/1000;
-        const end = (endDateInput.value === "" ? lastScheduleStartDate : new Date(endDateInput.value).setHours(6)/1000);
-
-        const url = new URL(window.location);
-        url.searchParams.set('startDate', start);
-        url.searchParams.set('endDate', end);
-        window.history.pushState(null, '', url.toString());
-
-        setPeriod(start, end);
-    })
-
     await buildHeader();
     await getData();
 
     changeHtmlTexts();
-    scheduleByVersion();
+    versionSelect = versionBar.init(jData.custom.versionReleaseDates.slice(0, -1), setVersion);
 
-    if(isAdminMode) {
-        document.getElementById("adminTools").style.display = "table";
+    if (urlVersionId !== null) {
+        versionSelect.value = urlVersionId;
     }
 
-
-    versionSelect.onchange = function() {
-        setVersion(versionSelect.value);
-    };
-
-    if(startDate && startDate !== "") {
-        setPeriod(startDate, endDate);
-    }
-    else {
-        if (urlVersionId !== null) {
-            versionSelect.value = urlVersionId;
-        }
-
-        setVersion(versionSelect.value, false);
-    }
+    setVersion(versionSelect.value, false);
 }
 
 init().then();

@@ -5,6 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
 
+    <script src="./js/theme.js?v=1"></script>
+
     <style>
         html {
             scroll-behavior: smooth;
@@ -16,19 +18,27 @@
             font-weight: bolder;
         }
 
-        fieldset#toolbox {
-            max-width: 600px;
-            margin: 0 auto;
+        #toolbox {
+            text-align: center;
         }
 
-        fieldset#toolbox p {
-            display: flex;
-            justify-content: space-between;
-            margin: 0 auto;
-            max-width: 540px;
-            padding: 2px 10px;
+        #saveImageBtn {
+            padding: 8px 18px;
+            border: 0;
             border-radius: 8px;
-            line-height: 1rem;
+            background-color: #4879ab;
+            color: #fff;
+            font: 700 14px "Open Sans", sans-serif;
+            cursor: pointer;
+        }
+
+        #saveImageBtn:hover {
+            background-color: #1f5c9b;
+        }
+
+        #saveImageBtn:disabled {
+            opacity: 0.6;
+            cursor: default;
         }
 
         div#buttons {
@@ -78,30 +88,130 @@
             color: #d96b6b;
         }
 
-        .countName {
-            text-align: left !important;
-        }
-        .countValue {
-            text-align: right !important;
-        }
-
-        table {
-            border-collapse: collapse;
-            border: 2px solid black !important;
+        #gemsCountTable {
+            width: 680px;
+            max-width: 100%;
+            margin: 0 auto;
+            border-spacing: 0;
         }
 
-        td, th {
-            border-left: 2px solid black;
-            border-right: 2px solid black;
+        /* One card for the header, each category and the total */
+        #gemsCountTable :is(tbody, tfoot)::before {
+            content: "";
+            display: block;
+            height: 14px;
         }
 
-        tbody {
-            border: 2px solid black;
+        #gemsCountTable tr > :first-child {
+            border-left: 1px solid #4879ab;
+        }
+
+        #gemsCountTable tr > :last-child {
+            border-right: 1px solid #4879ab;
+        }
+
+        #gemsCountTable tr:first-child > * {
+            border-top: 1px solid #4879ab;
+        }
+
+        #gemsCountTable tr:last-child > * {
+            border-bottom: 1px solid #4879ab;
+        }
+
+        #gemsCountTable tr:first-child > :first-child {
+            border-top-left-radius: 12px;
+        }
+
+        #gemsCountTable tr:first-child > :last-child {
+            border-top-right-radius: 12px;
+        }
+
+        #gemsCountTable tr:last-child > :first-child {
+            border-bottom-left-radius: 12px;
+        }
+
+        #gemsCountTable tr:last-child > :last-child {
+            border-bottom-right-radius: 12px;
+        }
+
+        #gemsCountTable tbody td {
+            background-color: #f4f8fd;
+        }
+
+        #gemsCountTable th, #gemsCountTable td {
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        #gemsCountTable .countValue {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        #gemsCountTable thead th, #gemsCountTable tfoot :is(th, td) {
+            padding: 8px 12px;
+            background-color: #4879ab;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        #gemsCountTable tfoot :is(th, td) {
+            font-size: 17px;
+        }
+
+        /* Name and total of a category */
+        #gemsCountTable .countCategory :is(th, td) {
+            padding: 8px 12px;
+            background-color: #c9dcf0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        #gemsCountTable tbody tr + tr td {
+            border-top: 1px solid #d3e0ee;
+        }
+
+        #gemsCountTable tbody tr:not(.countCategory):hover td {
+            background-color: #e2edf8;
+        }
+
+        /* ---------- Dark theme (with css/dark.css) ---------- */
+        [data-theme="dark"] #saveImageBtn,
+        [data-theme="dark"] #gemsCountTable thead th,
+        [data-theme="dark"] #gemsCountTable tfoot :is(th, td) {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] #saveImageBtn:hover {
+            background-color: #3a6f9f;
+        }
+
+        [data-theme="dark"] #gemsCountTable tr > * {
+            border-color: #3d678c;
+        }
+
+        [data-theme="dark"] #gemsCountTable tbody td {
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] #gemsCountTable .countCategory :is(th, td) {
+            background-color: #274155;
+            color: var(--dark-accent);
+        }
+
+        [data-theme="dark"] #gemsCountTable tbody tr + tr td {
+            border-top-color: var(--dark-line);
+        }
+
+        [data-theme="dark"] #gemsCountTable tbody tr:not(.countCategory):hover td {
+            background-color: var(--dark-surface-2);
         }
     </style>
 
     <link rel="stylesheet" href="../../css/pokebip.css">
     <link rel="stylesheet" href="../../css/header.css?v=3">
+    <link rel="stylesheet" href="../css/dark.css?v=1">
+    <link rel="stylesheet" href="../css/version-bar.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
@@ -110,34 +220,21 @@
 <body>
 <div id="contentDiv" style="max-width: 1200px;">
     <h1><span id="pageTitle">Loading...</span><span id="period"></span></h1>
-    <fieldset id="toolbox">
-        <p>
-            <label for="verSelDiv"><b id="changeVersion"></b></label> <span id="verSelDiv"></span>
-            <button id="saveImageBtn" disabled></button>
-        </p>
+    <div id="versionBar"></div>
+    <div id="toolbox">
+        <button type="button" id="saveImageBtn" disabled></button>
         <p style="display: none;" id="getBipcode">
             <button id="btnGetBipcode">Copier le code du tableau</button>
         </p>
-        <div id="adminTools" style="display: none; margin-top: 10px; line-height: 1.6rem; width: fit-content; border-radius: 8px;">
-            <legend><b id="downloadDataLegend">Plage personnalisée</b></legend>
-            <p style="display: table-row;">
-                <label for="startDate" style="display: table-cell; text-align: right;"><b>Début (UTC) :</b></label> <input type="date" id="startDate" style="display: table-cell; margin-left: 5px;" />
-            </p>
-            <p style="display: table-row;">
-                <label for="endDate" style="display: table-cell; text-align: right;"><b>Fin (UTC) :</b></label> <input type="date" id="endDate" style="display: table-cell; margin-left: 5px;" />
-            </p>
-            <p style="display: table-row;">
-                <label for="sendDates" style="display: table-cell; text-align: right;"></label> <button id="sendDates" style="display: table-cell; margin-left: 5px;">Envoyer</button>
-            </p>
-        </div>
-    </fieldset>
+    </div>
     <div><p id="disclaimer"></p></div>
     <div id="gemsCountDiv"></div>
 </div>
 
 <script defer src="./js/header.js?v=7"></script>
 <script defer src="./js/utils.js?v=8"></script>
-<script defer src="./js/gems-count.js?v=5"></script>
+<script defer src="./js/version-bar.js?v=1"></script>
+<script defer src="./js/gems-count.js?v=6"></script>
 </body>
 
 </html>

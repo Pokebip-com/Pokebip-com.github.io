@@ -1,8 +1,10 @@
 {
-  "change_version": "Change version:",
   "daily_missions": "デイリー",
   "disclaimer": "<b>Disclaimer:</b> Page is still WIP. Doesn't take special gifts and compensations into account. Some gem counts for older versions may be inaccurrate. For instance, some events might have had their rewards updated since their first release, or some events might not be taken into account either because I have not developped a way to show their gem count or because they are not in the game data anymore.",
   "events": "イベント",
+  "gym": "ジム",
+  "gym_login_bonus": "協力ログインボーナス",
+  "gym_rank": "ジムランク(ランクS)",
   "login_bonus": "ログインボーナス",
   "missions": "ミッション",
   "save_image_text": "Save image",

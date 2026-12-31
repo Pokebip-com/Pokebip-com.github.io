@@ -331,9 +331,6 @@ function getCyclingRankingEvents(i) {
 }
 
 function scheduleByVersion() {
-    versionSelect.replaceChildren();
-    let yearGroup;
-
     jData.proto.schedule.filter(s => Object.keys(jData.proto.cyclicRankingData).includes(s.scheduleId))
         .map(s => {
             s.scheduleType = { "name" : "event", "priority": "20" };
@@ -344,21 +341,7 @@ function scheduleByVersion() {
             latestCyclicRankingSchedule[s.startDate].cycleIdx = 0;
         });
 
-    for(let i = 0; i < jData.custom.versionReleaseDates.length - 1; i++) {
-        let date = new Date(jData.custom.versionReleaseDates[i].releaseTimestamp*1000);
-
-        let option = {};
-        option.value = jData.custom.versionReleaseDates[i].version;
-        option.text = `Ver. ${jData.custom.versionReleaseDates[i].version} (${date.toLocaleDateString(locale, {year: 'numeric', month: 'short', day: 'numeric'})})`;
-
-        const year = date.getFullYear().toString();
-        if(yearGroup?.label !== year) {
-            yearGroup = document.createElement("optgroup");
-            yearGroup.label = year;
-            versionSelect.appendChild(yearGroup);
-        }
-        yearGroup.appendChild(new Option(option.text, option.value));
-    }
+    versionSelect = versionBar.init(jData.custom.versionReleaseDates.slice(0, -1), setVersion);
 }
 
 function getVersionSchedule(versionId) {
@@ -628,7 +611,7 @@ function printScouts(schedule, printDiv) {
             printDiv.innerHTML += h3;
 
             if (sb.bannerIdString !== "") {
-                printDiv.innerHTML += `<img loading="lazy" src="./data/banner/scout/${sb.bannerIdString}.png" onerror="this.src = './data/banner/event/${sb.bannerIdString}.png';" class="bannerImg" />\n`;
+                printDiv.innerHTML += `<img loading="lazy" src="./data/banner/scout/${sb.bannerIdString}.png" onerror="this.src = './data/banner/event/${sb.bannerIdString}.png';" class="bannerImg" width="512" height="128" />\n`;
             }
         });
 
@@ -696,7 +679,7 @@ function printShopBanner(shopBanner, schedule, printDiv) {
     printDiv.innerHTML += h3;
 
     if(shopBanner.bannerIdString !== "") {
-        printDiv.innerHTML += `<img src="./data/banner/event/${shopBanner.bannerIdString}.png" onerror="this.src = './data/banner/scout/${shopBanner.bannerIdString}.png';" class="bannerImg" />\n`;
+        printDiv.innerHTML += `<img src="./data/banner/event/${shopBanner.bannerIdString}.png" onerror="this.src = './data/banner/scout/${shopBanner.bannerIdString}.png';" class="bannerImg" width="512" height="128" />\n`;
     }
 
     printEndDate(schedule.endDate, printDiv);
@@ -730,7 +713,7 @@ function printEventBanner(eventBanner, lastSchedule, printDiv) {
 
 
     if(eventBanner.bannerIdString !== "") {
-        printDiv.innerHTML += `<img src="./data/banner/event/${eventBanner.bannerIdString}.png" onerror="this.src = './data/banner/scout/${eventBanner.bannerIdString}.png';" class="bannerImg" />\n`;
+        printDiv.innerHTML += `<img src="./data/banner/event/${eventBanner.bannerIdString}.png" onerror="this.src = './data/banner/scout/${eventBanner.bannerIdString}.png';" class="bannerImg" width="512" height="128" />\n`;
     }
 
     printEndDate(lastSchedule.endDate, printDiv);
@@ -1283,7 +1266,7 @@ function setVersionInfos(id) {
             if(sched.isSalon) {
                 if (salonFlag) {
                     salonFlag = false;
-                    salonDiv.innerHTML = `<h2>${jData.locale.schedule.trainer_lodge}</h2>\n<img src="${salonBannerPath}" class="bannerImg" />`;
+                    salonDiv.innerHTML = `<h2>${jData.locale.schedule.trainer_lodge}</h2>\n<img src="${salonBannerPath}" class="bannerImg" width="512" height="128" />`;
                 }
                 printSalonGuest(sched.scheduleId, salonDiv);
             }
@@ -1495,22 +1478,8 @@ function initCategoryFilter() {
     filterBtn.hidden = false;
 }
 
-// The versions are listed from the newest to the oldest
-function updateVersionButtons() {
-    const { options, selectedIndex } = versionSelect;
-
-    [["previousVersion", options[selectedIndex + 1]], ["nextVersion", options[selectedIndex - 1]]].forEach(([id, option]) => {
-        const button = document.getElementById(id);
-        button.disabled = !option;
-        button.querySelector("span").innerText = option?.value ?? "";
-        button.ariaLabel = `${button.title} ${option?.value ?? ""}`;
-        button.onclick = () => setVersion(option.value);
-    });
-}
-
 function setVersion(id, setUrl = true) {
-    versionSelect.value = id;
-    updateVersionButtons();
+    versionBar.show(id);
     getVersionSchedule(id);
 
     setVersionInfos(id);
@@ -1536,23 +1505,11 @@ function setUrlEventID(id) {
 }
 
 function changeHtmlTexts() {
-    versionSelect = document.createElement("select");
-    versionSelect.id = "versionSelect";
-
-    document.getElementById("verSelDiv").appendChild(versionSelect);
-    document.getElementById("changeVersion").innerText = jData.locale.schedule.change_version.replace(/\s*:$/, "");
-
-    [["previousVersion", "previous_version"], ["nextVersion", "next_version"]].forEach(([id, key]) => {
-        const button = document.getElementById(id);
-        button.title = jData.locale.schedule[key];
-        button.hidden = false;
-    });
     document.getElementById("calendarTitle").innerText = jData.locale.schedule.calendar_title;
 }
 
 async function init() {
 
-    versionSelect = document.getElementById("versionSelect");
     scheduleDiv = document.getElementById("scheduleDiv");
     initIconTooltip();
 
@@ -1564,10 +1521,6 @@ async function init() {
     scheduleByVersion();
     initCategoryFilter();
 
-    versionSelect.onchange = function() {
-        setVersion(versionSelect.value);
-    };
-
     const url = new URL(window.location);
     const urlVersionId = url.searchParams.get('version');
 
@@ -1576,15 +1529,6 @@ async function init() {
     }
 
     setVersion(versionSelect.value, false);
-
-    // "Previous" and "next" buttons of the browser
-    window.addEventListener("popstate", () => {
-        const id = new URL(window.location).searchParams.get('version') ?? versionSelect.options[0].value;
-
-        if(id !== versionSelect.value && [...versionSelect.options].some(option => option.value === id)) {
-            setVersion(id, false);
-        }
-    });
 
     // const leftSchedule = schedule
     //     .filter(s => s.startDate >= versions[0].releaseTimestamp && !versions[0].schedule.includes(s))

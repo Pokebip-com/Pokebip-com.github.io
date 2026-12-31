@@ -1,8 +1,10 @@
 {
-  "change_version": "Change version:",
   "daily_missions": "Giornaliere",
   "disclaimer": "<b>Disclaimer:</b> Page is still WIP. Doesn't take special gifts and compensations into account. Some gem counts for older versions may be inaccurrate. For instance, some events might have had their rewards updated since their first release, or some events might not be taken into account either because I have not developped a way to show their gem count or because they are not in the game data anymore.",
   "events": "Eventi",
+  "gym": "Palestra",
+  "gym_login_bonus": "Bonus accesso cooperativo",
+  "gym_rank": "Grado Palestra (grado S)",
   "login_bonus": "Bonus\naccesso",
   "missions": "Missioni",
   "save_image_text": "Save image",
