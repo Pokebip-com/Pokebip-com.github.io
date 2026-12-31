@@ -1,6 +1,8 @@
-let roleSetsDiv;
-let toolboxDiv;
-let mainUl;
+// With the roles of the first three floors, only one set is left
+const FILTERED_FLOORS = 3;
+
+const filters = []; // { floor, side ("roleA" or "roleB"), role (0: none), setRole }
+const sets = [];    // { rows: rows of the set, by floor, card }
 
 async function getData() {
     await buildHeader("..");
@@ -14,189 +16,175 @@ async function getData() {
     await jsonCache.runPreload();
 }
 
-function createSelectInput() {
-    let input = document.createElement("input");
-    input.type = "search";
-    input.setAttribute("list", "roles-list");
-    input.addEventListener("input", () => setMainUL());
+const getFloorName = floor => `${jData.locale.roleSet.floor} ${floor}`;
 
-    return input;
+function getRoleIcon(role) {
+    const icon = document.createElement("img");
+    icon.src = `${jsonCache.baseDir}/data/icons/badges/${role}.png`;
+    icon.width = 28;
+    icon.height = 28;
+    icon.alt = "";
+    return icon;
 }
 
-function addRemoveBtnToRow(rowNum) {
-    let removeRowBtn = document.createElement("button");
-    removeRowBtn.id = "removeRowBtn";
-    removeRowBtn.innerText = "-";
+/**
+ * Icon and name of a role, or a dash without role.
+ */
+function getRoleContent(role) {
+    return role ? [getRoleIcon(role), jData.locale.common.role_name_standard[role]] : ["–"];
+}
 
-    removeRowBtn.addEventListener("click", () => {
-        let removeRow = document.getElementById(`toolRow_${rowNum}`);
-        removeRow.remove();
+/**
+ * Drop-down list of the roles. A <select> cannot show the icons in all the browsers.
+ */
+function getRoleSelect(floor, side) {
+    const filter = { floor, side, role: 0 };
+    const label = `${getFloorName(floor)} (${side === "roleA" ? 1 : 2})`;
 
-        addCreateBtnToRow(rowNum - 1);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "roleButton";
+    button.setAttribute("aria-haspopup", "listbox");
 
-        if(rowNum > 2) {
-            addRemoveBtnToRow(rowNum - 1);
+    const list = document.createElement("div");
+    list.className = "roleList";
+    list.role = "listbox";
+    list.ariaLabel = label;
+    list.hidden = true;
+
+    const setOpen = isOpen => {
+        list.hidden = !isOpen;
+        button.ariaExpanded = String(isOpen);
+    };
+
+    filter.setRole = role => {
+        filter.role = role;
+        button.replaceChildren(...getRoleContent(role));
+        button.classList.toggle("chosen", role > 0);
+        button.ariaLabel = `${label} : ${role ? jData.locale.common.role_name_standard[role] : "–"}`;
+        [...list.children].forEach((option, i) => option.ariaSelected = String(i === role));
+    };
+
+    // 0: no filter. The role "Multi" is not in the sets
+    list.append(...[0, 1, 2, 3, 4, 5].map(role => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.role = "option";
+        option.tabIndex = -1;
+        option.append(...getRoleContent(role));
+        option.onclick = () => {
+            filter.setRole(role);
+            setOpen(false);
+            button.focus();
+            showSets();
+        };
+        return option;
+    }));
+
+    button.onclick = () => {
+        setOpen(list.hidden);
+        if(!list.hidden) list.children[filter.role].focus({ preventScroll: true });
+    };
+
+    const div = document.createElement("div");
+    div.className = "roleSelect";
+    div.append(button, list);
+
+    div.addEventListener("keydown", event => {
+        if(event.key === "Escape" && !list.hidden) {
+            setOpen(false);
+            button.focus();
         }
+        else if(event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            if(list.hidden) return button.click();
 
-        setMainUL();
-    });
-
-    document.getElementById(`addRemBtn_${rowNum}`).appendChild(removeRowBtn);
-}
-
-function addCreateBtnToRow(rowNum) {
-    let div = document.getElementById(`addRemBtn_${rowNum}`);
-
-    let createRowBtn = document.createElement("button");
-    createRowBtn.id = "createRowBtn";
-    createRowBtn.innerText = "+";
-
-    createRowBtn.addEventListener("click", () => {
-        if(rowNum > 1) {
-            document.getElementById("removeRowBtn").remove();
+            const step = event.key === "ArrowDown" ? 1 : -1, count = list.children.length;
+            list.children[([...list.children].indexOf(document.activeElement) + step + count) % count].focus();
         }
-        appendSelectRow(rowNum + 1);
     });
 
-    div.appendChild(createRowBtn);
+    // Another part of the page is used
+    div.addEventListener("focusout", event => { if(!div.contains(event.relatedTarget)) setOpen(false); });
+    document.addEventListener("pointerdown", event => { if(!div.contains(event.target)) setOpen(false); });
+
+    setOpen(false);
+    filter.setRole(0);
+    filters.push(filter);
+    return div;
 }
 
-function appendSelectRow(rowNum) {
-    let row = document.createElement("p");
-    row.id = `toolRow_${rowNum}`;
+function printFilters() {
+    const title = document.getElementById("filtersTitle");
+    title.innerText = jData.locale.common.filters;
 
-    let label = document.createElement("label");
-    label.setAttribute("for", `toolRow_${rowNum}_A`);
-    label.style.fontWeight = "700";
-    label.innerText = `${jData.locale.roleSet.floor} ${rowNum}`;
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.id = "resetFilters";
+    resetBtn.innerText = jData.locale.roleSet.reset;
+    resetBtn.onclick = () => {
+        filters.forEach(filter => filter.setRole(0));
+        showSets();
+    };
 
-    let inputA = createSelectInput();
-    inputA.id = `toolRow_${rowNum}_A`;
+    const filtersDiv = document.getElementById("filters");
+    for(let floor = 1; floor <= FILTERED_FLOORS; floor++) {
+        const name = document.createElement("span");
+        name.innerText = getFloorName(floor);
 
-    let inputB = createSelectInput();
-    inputB.id = `toolRow_${rowNum}_B`;
-
-    let eraseBtn = document.createElement("button");
-    eraseBtn.innerText = jData.locale.roleSet.reset;
-    eraseBtn.addEventListener("click", () => {
-        inputA.value = "";
-        inputB.value = "";
-        setMainUL();
-    });
-
-    let addRemoveBtnDiv = document.createElement("div");
-    addRemoveBtnDiv.id = `addRemBtn_${rowNum}`;
-    addRemoveBtnDiv.style.width = "45px";
-
-    row.appendChild(label);
-    row.appendChild(eraseBtn);
-    row.appendChild(inputA);
-    row.appendChild(inputB);
-    row.appendChild(addRemoveBtnDiv);
-    toolboxDiv.appendChild(row);
-
-    if(rowNum < 3)
-        addCreateBtnToRow(rowNum);
-
-    if(rowNum > 1) {
-        document.getElementById("createRowBtn").remove();
-        addRemoveBtnToRow(rowNum);
+        const div = document.createElement("div");
+        div.append(name, getRoleSelect(floor, "roleA"), getRoleSelect(floor, "roleB"));
+        filtersDiv.append(div);
     }
+
+    title.after(resetBtn);
+}
+
+function getRoleCell(role) {
+    const td = document.createElement("td");
+    td.append(...getRoleContent(role));
+    return td;
+}
+
+function getSetCard(setId, rows) {
+    const table = document.createElement("table");
+    table.className = "cardTable setTable";
+    table.createCaption().innerText = `SET ${setId}`;
+    table.createTHead().innerHTML = `<tr><th>${jData.locale.roleSet.floor}</th><th colspan="2">${jData.locale.roleSet.roles}</th></tr>`;
+
+    const tbody = table.createTBody();
+    rows.forEach(({ floor, roleA, roleB }) => {
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.innerText = floor;
+        tbody.insertRow().append(th, getRoleCell(roleA), getRoleCell(roleB));
+    });
+
+    return table;
+}
+
+function printSets() {
+    const setIds = [...new Set(jData.proto.battleRallyRoleBonusSet.map(({ setId }) => setId))].sort((a, b) => a - b);
+
+    setIds.forEach(setId => {
+        const rows = filterBy(jData.proto.battleRallyRoleBonusSet, "setId", setId).sort((a, b) => a.floor - b.floor);
+        sets.push({ rows, card: getSetCard(setId, rows) });
+    });
+
+    document.getElementById("roleSetsDiv").append(...sets.map(({ card }) => card));
+}
+
+function showSets() {
+    const chosen = filters.filter(({ role }) => role > 0);
+
+    sets.forEach(({ rows, card }) => {
+        card.hidden = !chosen.every(({ floor, side, role }) => rows.some(row => row.floor === floor && row[side] === role));
+    });
 }
 
 getData().then(() => {
-    roleSetsDiv = document.getElementById("roleSetsDiv");
-    toolboxDiv = document.getElementById("toolbox");
-    mainUl = document.getElementById("mainUL");
-
     document.getElementById("pageTitle").innerText = `${jData.locale.common.menu_battle_rally} > ${jData.locale.common.submenu_rally_role_set}`;
-    document.getElementById("fieldsetLegend").innerText = jData.locale.common.filters;
 
-    let dataList = document.createElement("datalist");
-    dataList.id = "roles-list";
-
-    for(let i = 1; i < Object.keys(jData.locale.common.role_name_standard).length; i++) {
-        let option = document.createElement("option");
-        option.value = jData.locale.common.role_name_standard[i];
-        dataList.appendChild(option);
-    }
-
-    document.getElementById("contentDiv").appendChild(dataList);
-
-    appendSelectRow(1);
-
-    setMainUL();
+    printFilters();
+    printSets();
 });
-
-function setMainUL() {
-    mainUl.innerHTML = "";
-
-    for(let set = 1;;set++) {
-        let isSetVisible = true;
-
-        let setData = filterBy(jData.proto.battleRallyRoleBonusSet, "setId", set);
-
-        if(setData.length === 0) {
-            break;
-        }
-
-        setData.sort((a, b) => {
-            if(a.floor < b.floor)
-                return -1;
-            if(a.floor > b.floor)
-                return 1;
-            return 0;
-        });
-
-        let mainLi = document.createElement("li");
-        mainLi.classList.add("listh-no-style");
-        mainLi.style.width = "270px";
-        mainLi.style.textAlign = "left";
-
-        let table = document.createElement("table");
-        table.classList.add("bipcode");
-        table.style.width = "100%";
-
-        for(let i = 0; i < setData.length; i++) {
-            let inputA = document.getElementById(`toolRow_${i+1}_A`);
-            let inputB = document.getElementById(`toolRow_${i+1}_B`);
-            let values = Object.values(jData.locale.common.role_name_standard);
-
-            if(inputA && inputB && (
-                (values.includes(inputA.value) && inputA.value !== jData.locale.common.role_name_standard[setData[i].roleA])
-                || (values.includes(inputB.value) && inputB.value !== jData.locale.common.role_name_standard[setData[i].roleB])
-            )) {
-                isSetVisible = false;
-                break;
-            }
-
-            let tr = document.createElement("tr");
-
-            let floor = document.createElement("td");
-            floor.innerHTML = `<b>${jData.locale.roleSet.floor} ${setData[i].floor}</b>`;
-            tr.appendChild(floor);
-
-            let roleA = document.createElement("td");
-            roleA.innerText = jData.locale.common.role_name_standard[setData[i].roleA];
-            tr.appendChild(roleA);
-
-            let roleB = document.createElement("td");
-            roleB.innerText = jData.locale.common.role_name_standard[setData[i].roleB];
-            tr.appendChild(roleB);
-
-            table.appendChild(tr);
-        }
-
-        if(!isSetVisible) {
-            continue;
-        }
-
-        let h1 = document.createElement("h1");
-        h1.innerText = `SET ${set}`;
-        h1.style.margin = "0";
-        mainLi.appendChild(h1);
-
-        mainLi.appendChild(table);
-        mainUl.appendChild(mainLi);
-    }
-}

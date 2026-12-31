@@ -5,54 +5,321 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
 
+    <script src="../js/theme.js?v=1"></script>
+
     <style>
-        div#contentDiv li.puce::before {
-            content: "› ";
-            font-size: 18px;
-            font-weight: bolder;
+        /* Filters */
+        #toolbox {
+            position: relative;
+            max-width: 1040px;
+            margin: 0 auto 20px;
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            background-color: #f4f8fd;
         }
 
-        fieldset#toolbox {
-            max-width: 600px;
-            margin: 0 auto;
+        #filtersTitle {
+            padding: 6px 12px;
+            border-radius: 11px 11px 0 0;
+            background-color: #4879ab;
+            color: #fff;
+            font-weight: 700;
+            line-height: 24px;
+            text-align: center;
         }
 
-        fieldset#toolbox p {
-            display: flex;
-            justify-content: space-between;
-            margin: 0 auto;
-            max-width: 540px;
-            padding: 2px 10px;
+        #resetFilters {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            height: 28px;
+            padding: 0 12px;
+            border: 1px solid #000;
             border-radius: 8px;
-            line-height: 1rem;
+            background-color: #dc143c;
+            color: #fff;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        /* Small screens: the tools must not be wider than the page */
-        @media (max-width: 900px) {
+        #resetFilters:hover {
+            background-color: #be1a3b;
+        }
+
+        #filters {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px 20px;
+            padding: 12px;
+        }
+
+        #filters > div {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 6px;
+        }
+
+        #filters span {
+            grid-column: 1 / -1;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .roleSelect {
+            position: relative;
+            min-width: 0;
+        }
+
+        .roleSelect button {
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            width: 100%;
+            height: 36px;
+            padding: 0 6px;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .roleSelect img {
+            flex: none;
+        }
+
+        .roleSelect .roleButton {
+            overflow: hidden;
+            padding-right: 20px;
+            border: 1px solid #9dbad6;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+
+        /* Arrow */
+        .roleButton::after {
+            content: "";
+            position: absolute;
+            right: 9px;
+            width: 6px;
+            height: 6px;
+            border: solid currentColor;
+            border-width: 0 2px 2px 0;
+            transform: translateY(-2px) rotate(45deg);
+        }
+
+        .roleSelect .roleButton:hover {
+            border-color: #4879ab;
+        }
+
+        /* A filter is chosen */
+        .roleSelect .roleButton.chosen {
+            border-color: #4879ab;
+            background-color: #dbe8f6;
+        }
+
+        .roleList {
+            position: absolute;
+            z-index: 1;
+            top: calc(100% + 3px);
+            left: 0;
+            min-width: 100%;
+            overflow: hidden;
+            border: 1px solid #4879ab;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .roleList[hidden] {
+            display: none;
+        }
+
+        /* The list must stay in the page */
+        .roleSelect:last-child .roleList {
+            right: 0;
+            left: auto;
+        }
+
+        .roleList button:is(:hover, :focus) {
+            outline: 0;
+            background-color: #dbe8f6;
+        }
+
+        .roleList button[aria-selected="true"] {
+            font-weight: 700;
+        }
+
+        /* Sets */
+        #roleSetsDiv {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: 16px 12px;
+            padding-bottom: 2rem;
+        }
+
+        /* The title is the top of the card */
+        .cardTable.setTable {
+            width: 100%;
+            border-top: 0;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .setTable[hidden] {
+            display: none;
+        }
+
+        .setTable caption {
+            caption-side: top;
+            padding: 7px 12px;
+            border-radius: 12px 12px 0 0;
+            background-color: #4879ab;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .setTable thead th {
+            background-color: #c9dcf0;
+            font-size: 13px;
+        }
+
+        .cardTable.setTable :is(th, td) {
+            padding: 2px 4px;
+        }
+
+        .setTable th {
+            text-align: center;
+        }
+
+        .setTable td {
+            width: 46%;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .setTable img {
+            width: 25px;
+            height: 25px;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 1100px) {
             #toolbox {
-                min-width: 0;
-                max-width: 100%;
-                box-sizing: border-box;
+                max-width: 560px;
             }
 
-            #toolbox p {
-                gap: 4px;
-                padding: 2px 0;
+            #filters {
+                grid-template-columns: 1fr;
+                gap: 8px;
             }
 
-            #toolbox p label {
+            #filters > div {
+                grid-template-columns: auto 1fr 1fr;
+                align-items: center;
+            }
+
+            #filters span {
+                grid-column: auto;
                 white-space: nowrap;
             }
+        }
 
-            #toolbox p input {
-                flex: 1 1 0;
-                min-width: 0;
+        /* The names of the floors go above the lists */
+        @media (max-width: 480px) {
+            #filters > div {
+                grid-template-columns: 1fr 1fr;
             }
+
+            #filters span {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 389px) {
+            #filters {
+                padding: 8px;
+            }
+
+            #filters > div {
+                column-gap: 4px;
+            }
+
+            .roleSelect button {
+                gap: 2px;
+                padding-left: 4px;
+                font-size: 12px;
+            }
+
+            .roleSelect .roleButton {
+                padding-right: 14px;
+            }
+
+            .roleSelect .roleButton::after {
+                right: 5px;
+            }
+
+            .roleSelect img {
+                width: 20px;
+                height: 20px;
+            }
+
+            .cardTable.setTable :is(th, td) {
+                padding: 2px 3px;
+            }
+
+            .setTable td {
+                font-size: 12px;
+            }
+
+            .setTable img {
+                width: 20px;
+                height: 20px;
+                margin-right: 2px;
+            }
+        }
+
+        /* Dark theme (with css/dark.css) */
+        [data-theme="dark"] #toolbox {
+            border-color: #3d678c;
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] :is(#filtersTitle, .setTable caption) {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] :is(.roleSelect .roleButton, .roleList) {
+            border-color: #55748d;
+            background-color: #0e1a25;
+        }
+
+        [data-theme="dark"] .roleSelect .roleButton.chosen {
+            border-color: var(--dark-accent);
+            background-color: #234561;
+        }
+
+        [data-theme="dark"] .roleList button:is(:hover, :focus) {
+            background-color: #274155;
+        }
+
+        [data-theme="dark"] .setTable thead th {
+            background-color: #274155;
+            color: var(--dark-accent);
         }
     </style>
 
     <link rel="stylesheet" href="../../css/pokebip.css">
     <link rel="stylesheet" href="../../css/header.css?v=3">
+    <link rel="stylesheet" href="../../css/dark.css?v=1">
+    <link rel="stylesheet" href="../../css/skill-lists.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
@@ -61,17 +328,16 @@
 <body>
 <div id="contentDiv" style="max-width: 1200px;">
     <h1 id="pageTitle">Loading...</h1>
-    <fieldset id="toolbox">
-        <legend id="fieldsetLegend"></legend>
-    </fieldset>
-    <div id="roleSetsDiv">
-        <ul id="mainUL" class="listh-bipcode"></ul>
+    <div id="toolbox" role="group" aria-labelledby="filtersTitle">
+        <div id="filtersTitle"></div>
+        <div id="filters"></div>
     </div>
+    <div id="roleSetsDiv"></div>
 </div>
 
 <script defer src="../js/header.js?v=7"></script>
 <script defer src="../js/utils.js?v=8"></script>
-<script defer src="../js/role-sets.js?v=5"></script>
+<script defer src="../js/role-sets.js?v=7"></script>
 </body>
 
 </html>
