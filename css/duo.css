@@ -105,6 +105,41 @@
     min-width: min-content;
 }
 
+.iconText {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    gap: 5px;
+}
+
+.iconText img {
+    flex: none;
+    object-fit: contain;
+}
+
+/* These images have wide transparent margins */
+.iconText img[src*="/badges/"] {
+    margin: -8px -2px;
+}
+
+/* Bars of the move gauge */
+.moveGauge {
+    display: inline-flex;
+    vertical-align: middle;
+    gap: 1px;
+}
+
+/* The card already has a title: the labels are only in a pill */
+.moveCard .values dt {
+    width: fit-content;
+    margin: 0 auto 2px;
+    padding: 1px 7px;
+    border-radius: 9px;
+    background-color: var(--card-title);
+    color: white;
+    font-weight: 600;
+}
+
 .moveCard .values {
     border-bottom: 1px solid var(--card-line);
 }
@@ -268,6 +303,27 @@
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+}
+
+/* The labels look like the titles of the other cards */
+.pairInfos {
+    overflow: hidden;
+}
+
+.pairInfos .values > div {
+    padding: 0;
+}
+
+.pairInfos dt {
+    padding: 5px 8px;
+    background-color: var(--card-title);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pairInfos dd {
+    padding: 6px 8px;
 }
 
 .pairSummary h2 {
@@ -715,4 +771,107 @@
     .tileHead:nth-child(2) {
         display: grid;
     }
+}
+
+/* ---------- Dark theme (with css/dark.css) ---------- */
+[data-theme="dark"] #contentDiv {
+    --card-title: var(--dark-title);
+    --card-background: var(--dark-surface);
+    --card-line: var(--dark-line);
+    --card-label: var(--dark-muted);
+}
+
+[data-theme="dark"] .card,
+[data-theme="dark"] .statSettings,
+[data-theme="dark"] .teamSkills li,
+[data-theme="dark"] .tab,
+[data-theme="dark"] #contentDiv table.cardTable {
+    border-color: #3d678c;
+}
+
+[data-theme="dark"] .cardText > b:first-child {
+    color: var(--dark-accent);
+}
+
+[data-theme="dark"] .subSkill,
+[data-theme="dark"] .cookieSkill .subSkill {
+    background-color: #16293a;
+    color: #cfe6f8;
+}
+
+[data-theme="dark"] .cookieSkill .subSkill {
+    background-color: #2b4a63;
+}
+
+[data-theme="dark"] .lastUpdate summary:hover {
+    background-color: #3a6f9f;
+}
+
+[data-theme="dark"] #contentDiv .statsTable tr + tr th {
+    background-color: var(--dark-surface-2);
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .statsTable td b[style*="green"] {
+    color: #7fd99a !important;
+}
+
+[data-theme="dark"] .statsTable td b[style*="darkred"] {
+    color: #ff9c9c !important;
+}
+
+[data-theme="dark"] .tileBonus {
+    color: #7fd99a;
+}
+
+[data-theme="dark"] .selectedTiles li {
+    background-color: var(--dark-surface-2);
+}
+
+[data-theme="dark"] .energyGauge > div {
+    background-color: #0e1a25;
+}
+
+[data-theme="dark"] .energyGauge.tooMuch {
+    --gauge-color: #ff7b7b;
+}
+
+[data-theme="dark"] .tile.newTile {
+    background-color: #1f5a35;
+    border-color: #4fae71;
+}
+
+[data-theme="dark"] .tab button {
+    background-color: var(--dark-surface-2);
+    border-color: #3d678c;
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .tab button:hover {
+    background-color: #2b4a63;
+}
+
+[data-theme="dark"] .tab button.active,
+[data-theme="dark"] .tab button.active:hover {
+    background: #3a73a8;
+    color: white;
+}
+
+[data-theme="dark"] .radio-tile-group .input-container .radio-tile-label {
+    color: #7fe06f;
+}
+
+[data-theme="dark"] .radio-tile-group .input-container .radio-button:checked + .radio-tile,
+[data-theme="dark"] .radio-tile-group .input-container .radio-button:checked + .radio-tile .radio-tile-label {
+    background-color: #167a08;
+    color: white;
+}
+
+/* Lighter background: many outfits and Pokémon are dark */
+[data-theme="dark"] .pairPicture {
+    background-color: #3d566b;
+}
+
+[data-theme="dark"] .tileCategory {
+    color: white;
 }

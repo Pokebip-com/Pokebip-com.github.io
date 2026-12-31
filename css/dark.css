@@ -1,0 +1,106 @@
+/* Dark theme of masters/, on top of the light one: only colors here */
+[data-theme="dark"] {
+    color-scheme: dark;
+    --dark-page: #12202d;
+    --dark-surface: #1a2c3c;
+    --dark-surface-2: #223849;
+    --dark-title: #2f5f8c;
+    --dark-text: #dae8f3;
+    --dark-muted: #a9bfd0;
+    --dark-line: #34506a;
+    --dark-accent: #8cc3ec;
+}
+
+[data-theme="dark"] body {
+    background-color: var(--dark-page);
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .navbar {
+    --menu-color: #0b151e;
+}
+
+[data-theme="dark"] .subnav-content {
+    --menu-color: #1d4568;
+}
+
+[data-theme="dark"] #contentDiv a {
+    color: #f3a6a6;
+}
+
+[data-theme="dark"] #contentDiv a:hover {
+    color: #ffcccc;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2 {
+    background-color: var(--dark-title);
+    text-shadow: 1px 1px 0 #0b151e;
+}
+
+[data-theme="dark"] h3 {
+    border-color: var(--dark-accent);
+    color: var(--dark-accent);
+}
+
+[data-theme="dark"] table.bipcode,
+[data-theme="dark"] table.bipcode th,
+[data-theme="dark"] table.bipcode td {
+    border-color: var(--dark-line);
+}
+
+[data-theme="dark"] table.bipcode th {
+    background-color: var(--dark-title);
+}
+
+[data-theme="dark"] table.bipcode tr {
+    background-color: var(--dark-surface);
+}
+
+[data-theme="dark"] table.bipcode tr:hover td {
+    background-color: var(--dark-surface-2);
+}
+
+[data-theme="dark"] input:not([type="checkbox"], [type="radio"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    border: 1px solid #55748d;
+    background-color: #0e1a25;
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .custom-tooltip-trigger {
+    border-bottom-color: currentColor;
+}
+
+[data-theme="dark"] .custom-tooltip-text,
+[data-theme="dark"] .tooltip {
+    background-color: #050b10;
+    box-shadow: 0 0 0 1px #55748d;
+}
+
+/* Search of a pair */
+[data-theme="dark"] .modal-content {
+    background-color: var(--dark-surface);
+    border-color: #3d678c;
+}
+
+[data-theme="dark"] #pairSearchResults li {
+    border-bottom-color: var(--dark-line);
+}
+
+[data-theme="dark"] #pairSearchResults li:hover {
+    background-color: var(--dark-surface-2);
+}
+
+[data-theme="dark"] #pairSearchResults li .pair-name {
+    color: var(--dark-text);
+}
+
+/* Stars of the potential: the outline of the light theme (getStarsRarityString) covers a part of the small stars.
+   The shadows are behind the text, so the outline is only outside and the color of the star stays visible. */
+[data-theme="dark"] [style*="text-stroke"],
+[data-theme="dark"] #pairSearchResults li .pair-stars {
+    -webkit-text-stroke-width: 0 !important;
+    text-shadow: .7px 0 black, -.7px 0 black, 0 .7px black, 0 -.7px black, .5px .5px black, -.5px .5px black, .5px -.5px black, -.5px -.5px black;
+}

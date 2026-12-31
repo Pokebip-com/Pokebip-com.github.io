@@ -354,6 +354,26 @@ function addScrollArrows(container, navScroll) {
 }
 
 /**
+ * Button to change the theme, only on the pages that load theme.js.
+ */
+function addThemeButton(headerBody) {
+    if (typeof siteTheme === "undefined") return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "themeButton";
+    button.title = jData.locale.common.menu_theme ?? "Light / dark theme";
+    button.ariaLabel = button.title;
+    button.innerHTML = `<svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>`
+        + `<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/>`
+        + `<path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>`;
+    button.addEventListener("click", siteTheme.toggle);
+
+    headerBody.classList.add("withThemeButton");
+    headerBody.appendChild(button);
+}
+
+/**
  * Keeps the page below the header, whatever its height.
  */
 function keepPageBelowHeader(headerBody) {
@@ -444,6 +464,7 @@ async function buildHeader(baseDir = ".") {
     body.appendChild(headerBody);
 
     addScrollArrows(headerBody, navScroll);
+    addThemeButton(headerBody);
     keepPageBelowHeader(headerBody);
 
     let toastRegion = document.createElement('div');

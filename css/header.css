@@ -149,8 +149,68 @@ body {
     transform: rotate(45deg);
 }
 
+/* Button of the theme: it has its own place next to the menu, which is scrolled when it is too wide */
+.withThemeButton {
+    --theme-button-width: 58px;
+    display: flex;
+}
+
+.withThemeButton > .navScroll {
+    flex: 1;
+    min-width: 0;
+}
+
+.withThemeButton > .navArrowRight {
+    right: var(--theme-button-width);
+}
+
+.themeButton {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--theme-button-width);
+    padding: 0;
+    border: none;
+    background: none;
+    color: white;
+    cursor: pointer;
+}
+
+.themeButton:hover {
+    background-color: #1f5c9b;
+}
+
+.themeButton:focus-visible {
+    outline: 3px solid #ffb400;
+    outline-offset: -3px;
+}
+
+.themeButton svg {
+    width: 26px;
+    height: 26px;
+}
+
+.themeButton .sun,
+[data-theme="dark"] .themeButton .moon {
+    display: none;
+}
+
+[data-theme="dark"] .themeButton .sun {
+    display: block;
+}
+
 /* Small screens */
 @media (max-width: 900px) {
+    .withThemeButton {
+        --theme-button-width: 46px;
+    }
+
+    .themeButton svg {
+        width: 22px;
+        height: 22px;
+    }
+
     .navbar a,
     .subnav .subnavbtn {
         font-size: 18px;

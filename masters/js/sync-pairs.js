@@ -44,7 +44,7 @@ let allPairs = [];
 
 let landingPairId;
 
-let syncLevel = 5;
+let syncLevel = 1;
 
 // Selected tiles of the grid, and functions that display the stats of each tab again when they change
 let selectedPanels = [];
@@ -115,11 +115,16 @@ class SyncGridShareManager {
 
     applyState(token) {
         const bytes = this.b64urlDecode(token);
-        for (const el of this.sorted) {
+        const selected = this.sorted.filter(el => {
             const idx = this.indexById.get(this.getCellId(el));
-            const bit = (bytes[idx >> 3] >> (idx & 7)) & 1;
-            if (bit) changeSelection(el);
-        }
+            return (bytes[idx >> 3] >> (idx & 7)) & 1;
+        });
+
+        // The level is not in the link: without it, the tiles that need a higher one would be lost
+        const neededLevel = Math.max(1, ...selected.map(el => el.panel.level));
+        if (neededLevel > syncLevel) setSyncLevel(neededLevel);
+
+        selected.forEach(changeSelection);
     }
 
     readTokenFromURL() {
@@ -363,6 +368,38 @@ function createValues(values) {
     return createNode("dl", "values", values.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join(""));
 }
 
+/**
+ * Name with its icon. The icon is only decorative: the name is always written.
+ */
+function getIconText(src, text, width = 18, height = 18) {
+    return `<span class="iconText"><img src="${src}" alt="" width="${width}" height="${height}" decoding="async">${text}</span>`;
+}
+
+function getTypeHtml(type) {
+    const name = jData.lsd.motifTypeName[type];
+    // No icon for the Stellar type (99)
+    return type >= 1 && type <= 18 ? getIconText(`./data/icons/types/${type}.png`, name) : name;
+}
+
+function getCategoryHtml(category) {
+    const icon = { "Physical": "physical", "Special": "special", "Status": "status" }[category];
+    const name = jData.locale.common.category_names[category];
+    return icon ? getIconText(`./data/custom/moves/${icon}.png`, name, 32, 16) : name;
+}
+
+function getExRoleHtml(trainerId) {
+    // The physical (0) and special (1) attackers have the same icon
+    const icon = Math.max(getExRoleId(trainerId), 1);
+    return getIconText(`./data/custom/guild/ex-role-${icon}-on.png`, getExRoleText(trainerId), 35);
+}
+
+/**
+ * One segment for each bar of the move gauge that is used.
+ */
+function getGaugeHtml(gauge) {
+    return `<span class="moveGauge" role="img" aria-label="${gauge}" title="${gauge}">${`<img src="./data/custom/moves/gauge.png" alt="" width="19" height="10" decoding="async">`.repeat(gauge)}</span>`;
+}
+
 function addSectionTitle(contentDiv, text) {
     const title = createNode("h3", "pairSection");
     title.innerText = text;
@@ -406,13 +443,15 @@ function setPairOverview(contentDiv, monsterName, monsterId, monsterBaseId, vari
 
     pictures.appendChild(createPicture(monsterName, `./data/actor/Monster/${pokemonActorId}/${pokemonActorId}_256.png`));
 
-    const infos = createNode("div", "card");
+    const trainer = findBy(jData.proto.trainer, "trainerId", trainerId);
+
+    const infos = createNode("div", "card pairInfos");
     infos.appendChild(createValues([
-        [jData.locale.syncPairs.role, getRoleByTrainerId(trainerId)],
-        [jData.locale.syncPairs.ex_role, getExRoleText(trainerId)],
+        [jData.locale.syncPairs.role, getIconText(`./data/icons/badges/${trainer.role}.png`, getRoleByTrainerId(trainerId), 32, 32)],
+        ...(hasExRoleUnlocked(trainerId) ? [[jData.locale.syncPairs.ex_role, getExRoleHtml(trainerId)]] : []),
         [jData.locale.syncPairs.potential_base, getStarsRarityString(trainerId)],
-        [jData.locale.syncPairs.type, variation && variation.type > 0 ? jData.lsd.motifTypeName[variation.type] : getTrainerTypeName(trainerId)],
-        [jData.locale.syncPairs.weakness, variation && variation.weakness > 0 ? jData.lsd.motifTypeName[variation.weakness] : getTrainerWeaknessName(trainerId)]
+        [jData.locale.syncPairs.type, getTypeHtml(variation && variation.type > 0 ? variation.type : trainer.type)],
+        [jData.locale.syncPairs.weakness, getTypeHtml(variation && variation.weakness > 0 ? variation.weakness : trainer.weakness)]
     ]));
 
     const summary = createNode("div", "pairSummary");
@@ -845,20 +884,21 @@ function createPairMoveCard(moveId, convertNormalTo = -1, moveOverrideData = [])
 }
 
 /**
- * Card of a move. isFull adds the values that the sync and max moves do not have.
+ * Card of a move, without the values it does not have (no power, no limit of uses...).
+ * isFull adds the values that the sync and max moves never have.
  */
 function createMoveCard(mov, { type = mov.type, power = mov.power, gauge = 0, isFull = false } = {}) {
     const locale = jData.locale.syncPairs;
     const card = createCard(jData.lsd.moveName[mov.moveId].replaceAll("\n", " "), "moveCard");
 
     card.appendChild(createValues([
-        [locale.move_type, jData.lsd.motifTypeName[type]],
-        [locale.move_category, jData.locale.common.category_names[mov.category]],
-        [locale.move_power, mov.power > 0 ? `<span class="movePower" data-move-id="${mov.moveId}" data-power="${power}">${power}-${Math.floor(power * 1.2)}</span>` : "—"],
-        ...(isFull ? [[locale.move_accuracy, mov.accuracy ? `<span class="moveAccuracy" data-move-id="${mov.moveId}" data-accuracy="${mov.accuracy}">${mov.accuracy}</span>` : "—"], [locale.move_gauge, gauge || "—"]] : []),
-        [locale.move_target, jData.lsd.moveTargetType[targetToId[mov.target]] || "—"],
-        ...(isFull ? [[locale.move_uses, mov.uses || "—"]] : [])
-    ]));
+        [locale.move_type, type > 0 && getTypeHtml(type)],
+        [locale.move_category, getCategoryHtml(mov.category)],
+        [locale.move_power, mov.power > 0 && `<span class="movePower" data-move-id="${mov.moveId}" data-power="${power}">${power}-${Math.floor(power * 1.2)}</span>`],
+        ...(isFull ? [[locale.move_accuracy, mov.accuracy > 0 && `<span class="moveAccuracy" data-move-id="${mov.moveId}" data-accuracy="${mov.accuracy}">${mov.accuracy}</span>`], [locale.move_gauge, gauge > 0 && getGaugeHtml(gauge)]] : []),
+        [locale.move_target, jData.lsd.moveTargetType[targetToId[mov.target]]],
+        ...(isFull ? [[locale.move_uses, mov.uses]] : [])
+    ].filter(([, value]) => value)));
 
     addCardText(card, getMoveDescr(mov.moveId));
 
@@ -1148,6 +1188,20 @@ function setTileBackground(g) {
         iconLayer.setAttribute("href", `./data/sync-grids/icons/${tileIcon}.png`);
         bgLayer.setAttribute("href", `./data/sync-grids/${panelType}.png`);
     }
+}
+
+/**
+ * Changes the level of the moves: some tiles are locked under the level they need.
+ */
+function setSyncLevel(level) {
+    syncLevel = level;
+
+    for (let i = 1; i < 6; i++) {
+        document.getElementById(`syncLevel${i}`).style.backgroundImage = `url("./data/sync-grids/icons/level${i > syncLevel ? "-off" : ""}.png")`;
+    }
+
+    document.querySelectorAll("[data-level]").forEach(setTileBackground);
+    updateGridPanel();
 }
 
 function changeSelection(g) {
@@ -1754,18 +1808,7 @@ function setGridPicker(ap, gridPickerDiv) {
         levelDiv.setAttribute("data-sync-level", `${i}`);
         levelDiv.id = `syncLevel${i}`
 
-        levelDiv.addEventListener("click", () => {
-            syncLevel = i;
-
-            for (let j = 1; j < 6; j++) {
-                document.getElementById(`syncLevel${j}`).style.backgroundImage = `url("./data/sync-grids/icons/level${j > syncLevel ? "-off" : ""}.png")`;
-            }
-
-            let tiles = document.querySelectorAll(`[data-level]`);
-
-            tiles.forEach(setTileBackground);
-            updateGridPanel();
-        });
+        levelDiv.addEventListener("click", () => setSyncLevel(i));
 
         levelContainer.appendChild(levelDiv);
     }
