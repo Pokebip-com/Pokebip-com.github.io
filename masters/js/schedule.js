@@ -17,10 +17,6 @@ let scoutQty, cbQty, eventQty, shopQty, salonQty, charaQty, missionQty, musicQty
 
 let scheduleDiv;
 let versionSelect;
-let toolsDiv;
-let startDateInput;
-let endDateInput;
-let downloadAll;
 
 let latestCyclicRankingSchedule = {};
 
@@ -229,258 +225,6 @@ function getSchedule() {
     jData.proto.schedule = usableSchedule;
 }
 
-function getScoutNewsText(schedule) {
-    let scheduleScouts = filterBy(jData.proto.scout, "scheduleId", schedule.scheduleId);
-
-    if (scheduleScouts.length === 0)
-        return;
-
-    let newsText = "";
-
-    for (const schedScout of scheduleScouts) {
-        let scoutBanners = filterBy(jData.proto.abilityPanel, "bannerId", schedScout.bannerId);
-
-        scoutBanners.forEach(sb => {
-            newsText += `[h3]${jData.lsd.bannerText[sb.text1Id].replaceAll("\n", " ")}`;
-
-            if (jData.lsd.bannerText[sb.text2Id]) {
-                newsText += ` ${jData.lsd.bannerText[sb.text2Id].replaceAll("\n", " ")}`;
-            }
-
-            newsText += "[/h3]\n\n";
-        });
-
-        newsText += "[center][img]-[/img][/center]\n\n";
-
-        let sPickups = filterBy(jData.proto.scoutPickup, "scoutId", schedScout.scoutId);
-
-        if (sPickups.length > 0) {
-            newsText += "[listh]\n" +
-                "[item|nostyle][table]\n" +
-                "\t[tr][th|colspan=3]Duos à l'affiche[/th][th]Rôles[/th][th]Type[/th][th]Potentiel[/th][th]Plateau[/th][/tr]\n";
-
-            for (const sp of sPickups) {
-                newsText += "\t[tr]\n" +
-                    `\t\t[td]${getTrainerNumber(sp.trainerId)}[/td]\n` +
-                    `\t\t[td][url=/page/jeuxvideo/pokemon-masters/duos/LIEN-DU-DUO]` +
-                    `[img|w=80]/pages/jeuxvideo/pokemon-masters/images/personnages/bustes/PERSO.png[/img]\n` +
-                    `\t\t[b]${((getTrainerName(sp.trainerId)).replaceAll("\n", "[br]"))}[/b][/url][/td]\n` +
-                    `\t\t[td]` +
-                    `[img|w=80]/pages/icones/poke/MX/NUMERO.png[/img]\n` +
-                    `\t\t[b]${getMonsterNameByTrainerId(sp.trainerId)}[/b][/td]\n` +
-                    `\t\t[td][type=${removeAccents(getRoleByTrainerId(sp.trainerId).toLowerCase()).replace(" ", "-")}|MX]`;
-
-                let exRole = getExRoleText(sp.trainerId);
-
-                if (exRole !== null) {
-                    newsText += `[br][type=${removeAccents(exRole.toLowerCase())}-ex|MX]`;
-                }
-
-                newsText += `[/td]\n` +
-                    `\t\t[td][type=${removeAccents(getTrainerTypeName(sp.trainerId).toLowerCase())}|MX][/td]\n` +
-                    `\t\t[td]${"★".repeat(getTrainerRarity(sp.trainerId))}`;
-
-                if (hasExUnlocked(sp.trainerId)) {
-                    newsText += `[br][type=ex|MX]`;
-                }
-
-                newsText += `[/td]\n` +
-                    `\t\t[td]${getAbilityPanelQty(sp.trainerId)} cases[/td]\n` +
-                    `\t[/tr]\n`;
-            }
-
-            newsText += "[/table][/item]\n\n" +
-                "[item|nostyle][table]\n" +
-                "\t[tr][th]Fin de l'affiche[/th][/tr]\n" +
-                `\t[tr][td]${getDayMonthDate(new Date(schedule.endDate * 1000 - 1))}[/td][/tr]\n` +
-                "[/table][/item]\n" +
-                "[/listh]\n\n";
-        }
-    }
-
-    return newsText;
-}
-
-function getLegBatNewsText(schedule) {
-
-}
-
-function getHomeAppealEventNewsText(schedule) {
-
-}
-
-function getEventNewsText(schedule) {
-
-}
-
-function getShopOffersNewsText(schedule) {
-
-}
-
-function getSalonGuestNewsText(schedule) {
-
-}
-
-function getPairChangesNewsText(schedule) {
-
-}
-
-function getLoginBonusNewsText(schedule) {
-
-}
-
-function downloadData() {
-    let version = jData.custom.versionReleaseDates.find(v => v.version === versionSelect.value);
-    if(version === undefined)
-        return;
-
-    let newsText = "";
-    let startDate = new Date(`${startDateInput.value}T06:00:00Z`);
-    let endDate = new Date(`${endDateInput.value}T05:59:59Z`);
-
-    // -------- INTRODUCTION -------- //
-    newsText += "[h2]Programme[/h2]\n" +
-        "Cet article liste les évènements de Pokémon Masters EX annoncés officiellement pour cette semaine. " +
-        "Nous le complèterons au fur et à mesure des annonces ou de l'arrivée des évènements en jeu jusqu'au " +
-        `${getDayMonthDate(endDate)}.\n\n` +
-        "Cliquez sur les dates en rouge dans le calendrier ci-dessous pour accéder rapidement au contenu prévu. " +
-        `Les débuts d'évènements se font à ` +
-        `${startDate.toLocaleTimeString('fr-fr', {hour: 'numeric', minute: '2-digit'}).replace(":", "h")} ` +
-        `et les fins à ` +
-        `${endDate.toLocaleTimeString('fr-fr', {hour: 'numeric', minute: '2-digit'}).replace(":", "h")} ` +
-        `aux dates indiquées.\n\n`;
-
-    startDate.setHours(0, 0, 0);
-    endDate.setHours(23, 59, 59);
-
-    let schedule = version.schedule.sort().filter(sched => sched.startDate*1000 >= startDate.getTime() && sched.startDate*1000 <= endDate.getTime());
-    let startDates = [...new Set(schedule.map(s => s.startDate))]
-        .sort()
-        .map(t => new Date(t*1000));
-
-    // -------- CALENDRIER -------- //
-    newsText += "[listh]\n";
-
-    let date = getMonday(startDates[0]);
-    let lastPrintMonth = -1;
-
-    do {
-        if(lastPrintMonth !== date.getMonth()) {
-            if(lastPrintMonth !== -1) {
-                newsText += "[/table][/item]\n\n";
-            }
-
-            let monthName = date.toLocaleString(locale, {month: 'long'});
-            monthName = monthName.replace(/^./, monthName[0].toUpperCase());
-
-            newsText += "[item|nostyle][table]\n" +
-                `\t[tr][th|colspan=7]${monthName}[/th][/tr]\n` +
-                "\t[tr][th]Lun.[/th][th]Mar.[/th][th]Mer.[/th][th]Jeu.[/th][th]Ven.[/th][th]Sam.[/th][th]Dim.[/th][/tr]\n";
-
-            lastPrintMonth = date.getMonth();
-        }
-
-        newsText += "\t[tr|color=grey]";
-
-        for(let i = 0; i < 7; i++) {
-            newsText += "[td]";
-
-            if(date.getMonth() === lastPrintMonth && (date.getDay()+6)%7 === i) {
-
-                if(startDates.map(sd => sd.getTime()).includes(date.getTime())) {
-                    newsText += `[b][url=#${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}]` +
-                        `${date.getDate().toString()}[/url][/b]`;
-                }
-                else {
-                    newsText += `${date.getDate().toString()}`;
-                }
-                date.setDate(date.getDate() + 1);
-            }
-            else {
-                newsText += " ";
-            }
-
-            newsText += "[/td]";
-        }
-
-        newsText += "[/tr]\n";
-
-    } while(date <= endDate);
-
-    // -------- DIAMANTS RESTANTS -------- //
-    newsText += "[/table][/item]\n" +
-        "[/listh]\n\n" +
-        "[h2]Diamants encore obtenables[/h2]\n" +
-        "Le tableau ci-dessous indique les Diamants encore obtenables des évènements et autres offres déjà sorties.\n\n" +
-        "[listh]\n" +
-        "[item|nostyle|width=400px][table]\n" +
-        "[tr][th]Période[/th][th]Évènements[/th][th|colspan=3]Diamants[/th][/tr]\n" +
-        "[tr][td]JJ/MM[br]JJ/MM[/td][td]<\NOM>[/td][td]1234[/td][/tr]\n" +
-        "[/table][/item]\n" +
-        "[/listh]\n\n";
-
-    // -------- ÉVÉNEMENTS ET SCOUTS -------- //
-
-    startDates.forEach(timestamp => {
-        treatedEvents = [];
-
-        let date = new Date(timestamp);
-
-        newsText += `[ancre=${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}][h2]${getDayMonthDate(date)}[/h2]\n`;
-
-        schedule.filter(s => s.startDate*1000 === timestamp.getTime()).forEach(sched => {
-
-            switch(sched.scheduleType.name) {
-                case "scout":
-
-                    newsText += getScoutNewsText(sched);
-                    break;
-
-                case "event":
-                    if(sched.isLegendaryBattle) {
-                        getLegBatNewsText(sched);
-                        break;
-                    }
-
-                    if(sched.isHomeAppeal) {
-                        getHomeAppealEventNewsText(sched)
-                        break;
-                    }
-
-                    getEventNewsText(sched);
-                    break;
-
-                case "shop":
-                    getShopOffersNewsText(sched);
-                    break;
-
-                case "salon":
-                    getSalonGuestNewsText(sched);
-                    break;
-
-                case "chara":
-                    getPairChangesNewsText(sched);
-                    break;
-
-                case "loginBonus":
-                    getLoginBonusNewsText(sched);
-                    break;
-            }
-        });
-    });
-
-    // -------- FOOTER -------- //
-    newsText += `\n\n` +
-        `[h2]Liens utiles[/h2]\n` +
-        `[b][>>] [url=/page/jeuxvideo/pokemon-masters/accueil]Dossier Pokémon Masters EX[/url][/b]\n` +
-        `[b][>>] [url=/page/jeuxvideo/pokemon-masters/archive-events]Archive des événements[/url][/b]\n\n` +
-        `[color=grey]Sources : Annonces officielles et datamine de Pokémon Masters EX\n` +
-        `Discord et Reddit : r/PokemonMasters\n` +
-        `Twitter : Absol-utely (@absolutelypm)[/color]`
-
-    console.log(newsText);
-}
-
 function getCyclingRankingEvents(i) {
     if(jData.custom.versionReleaseDates[i].hasCyclingRankingEventData) {
         return;
@@ -587,9 +331,8 @@ function getCyclingRankingEvents(i) {
 }
 
 function scheduleByVersion() {
-    while(versionSelect.length > 0) {
-        versionSelect.remove(0);
-    }
+    versionSelect.replaceChildren();
+    let yearGroup;
 
     jData.proto.schedule.filter(s => Object.keys(jData.proto.cyclicRankingData).includes(s.scheduleId))
         .map(s => {
@@ -606,8 +349,15 @@ function scheduleByVersion() {
 
         let option = {};
         option.value = jData.custom.versionReleaseDates[i].version;
-        option.text = `Version ${jData.custom.versionReleaseDates[i].version} (${date.toLocaleDateString(locale, {year: 'numeric', month: 'short', day: 'numeric'})})`;
-        versionSelect.add(new Option(option.text, option.value));
+        option.text = `Ver. ${jData.custom.versionReleaseDates[i].version} (${date.toLocaleDateString(locale, {year: 'numeric', month: 'short', day: 'numeric'})})`;
+
+        const year = date.getFullYear().toString();
+        if(yearGroup?.label !== year) {
+            yearGroup = document.createElement("optgroup");
+            yearGroup.label = year;
+            versionSelect.appendChild(yearGroup);
+        }
+        yearGroup.appendChild(new Option(option.text, option.value));
     }
 }
 
@@ -1361,79 +1111,25 @@ function printCalendars(startDates) {
     calendarDiv.innerHTML = "";
     const today = new Date();
 
-    if(isAdminMode) {
-        const startDateString = `${startDates[0].getFullYear()}-${(startDates[0].getMonth()+1).toString().padStart(2, '0')}-${startDates[0].getDate().toString().padStart(2, '0')}`;
-        const endDateString = `${endDate.getFullYear()}-${(endDate.getMonth()+1).toString().padStart(2, '0')}-${endDate.getDate().toString().padStart(2, '0')}`;
-
-        startDateInput.setAttribute("value", startDateString);
-        startDateInput.setAttribute("min", startDateString);
-        startDateInput.setAttribute("max", endDateString);
-
-        endDateInput.setAttribute("value", endDateString);
-        endDateInput.setAttribute("min", startDateString);
-        endDateInput.setAttribute("max", endDateString);
-    }
-
     let calTable;
     let calUl = document.createElement("ul");
-    calUl.classList.add("listh-bipcode");
+    calUl.className = "calendars";
+    const weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
     calendarDiv.appendChild(calUl);
 
     do {
         if(lastPrintMonth !== date.getMonth()) {
 
-            let calLi = document.createElement("li");
-            calTable = document.createElement("table");
-            let calThead = document.createElement("thead");
-            let calTrMonth = document.createElement("tr");
-            let calThMonth = document.createElement("th");
+            const month = date.toLocaleString(locale, {month: 'long'});
+            const calLi = document.createElement("li");
+            calLi.innerHTML = `<table>
+                <caption>${month.charAt(0).toUpperCase() + month.slice(1)}</caption>
+                <thead><tr>${weekdays.map(day => `<th scope="col">${jData.locale.schedule[`cal_${day}`]}</th>`).join("")}</tr></thead>
+                <tbody></tbody>
+            </table>`;
 
-            calLi.classList.add("listh-no-style");
-            calTable.classList.add("bipcode");
-
-            calThMonth.innerText = date.toLocaleString(locale, {month: 'long'});
-            calThMonth.innerText = calThMonth.innerText.replace(/^./, calThMonth.innerText[0].toUpperCase());
-            calThMonth.colSpan = 7;
-
-            calTrMonth.appendChild(calThMonth);
-            calThead.appendChild(calTrMonth);
-
-            let calTrDays = document.createElement("tr");
-
-            let calThMon = document.createElement("th");
-            calThMon.innerText = jData.locale.schedule.cal_monday;
-            calTrDays.appendChild(calThMon);
-
-            let calThTue = document.createElement("th");
-            calThTue.innerText = jData.locale.schedule.cal_tuesday;
-            calTrDays.appendChild(calThTue);
-
-            let calThWed = document.createElement("th");
-            calThWed.innerText = jData.locale.schedule.cal_wednesday;
-            calTrDays.appendChild(calThWed);
-
-            let calThThu = document.createElement("th");
-            calThThu.innerText = jData.locale.schedule.cal_thursday;
-            calTrDays.appendChild(calThThu);
-
-            let calThFri = document.createElement("th");
-            calThFri.innerText = jData.locale.schedule.cal_friday;
-            calTrDays.appendChild(calThFri);
-
-            let calThSat = document.createElement("th");
-            calThSat.innerText = jData.locale.schedule.cal_saturday;
-            calTrDays.appendChild(calThSat);
-
-            let calThSun = document.createElement("th");
-            calThSun.innerText = jData.locale.schedule.cal_sunday;
-            calTrDays.appendChild(calThSun);
-
-            calThead.appendChild(calTrDays);
-
-            calTable.appendChild(calThead);
-
-            calLi.appendChild(calTable)
+            calTable = calLi.querySelector("tbody");
             calUl.appendChild(calLi);
 
             lastPrintMonth = date.getMonth();
@@ -1799,8 +1495,22 @@ function initCategoryFilter() {
     filterBtn.hidden = false;
 }
 
+// The versions are listed from the newest to the oldest
+function updateVersionButtons() {
+    const { options, selectedIndex } = versionSelect;
+
+    [["previousVersion", options[selectedIndex + 1]], ["nextVersion", options[selectedIndex - 1]]].forEach(([id, option]) => {
+        const button = document.getElementById(id);
+        button.disabled = !option;
+        button.querySelector("span").innerText = option?.value ?? "";
+        button.ariaLabel = `${button.title} ${option?.value ?? ""}`;
+        button.onclick = () => setVersion(option.value);
+    });
+}
+
 function setVersion(id, setUrl = true) {
     versionSelect.value = id;
+    updateVersionButtons();
     getVersionSchedule(id);
 
     setVersionInfos(id);
@@ -1830,9 +1540,13 @@ function changeHtmlTexts() {
     versionSelect.id = "versionSelect";
 
     document.getElementById("verSelDiv").appendChild(versionSelect);
-    document.getElementById("changeVersion").innerText = jData.locale.schedule.change_version;
-    document.getElementById("downloadDataLegend").innerText = jData.locale.schedule.download_data_legend;
-    document.getElementById("downloadData").innerText = jData.locale.schedule.download_data_btn;
+    document.getElementById("changeVersion").innerText = jData.locale.schedule.change_version.replace(/\s*:$/, "");
+
+    [["previousVersion", "previous_version"], ["nextVersion", "next_version"]].forEach(([id, key]) => {
+        const button = document.getElementById(id);
+        button.title = jData.locale.schedule[key];
+        button.hidden = false;
+    });
     document.getElementById("calendarTitle").innerText = jData.locale.schedule.calendar_title;
 }
 
@@ -1841,22 +1555,11 @@ async function init() {
     versionSelect = document.getElementById("versionSelect");
     scheduleDiv = document.getElementById("scheduleDiv");
     initIconTooltip();
-    toolsDiv = document.getElementById('adminTools');
 
     await buildHeader();
     await getData();
 
     changeHtmlTexts();
-
-    if(isAdminMode) {
-        toolsDiv.style.display = "table";
-
-        startDateInput = document.getElementById("startDate");
-        endDateInput = document.getElementById("endDate");
-
-        downloadAll = document.getElementById("downloadData");
-        downloadAll.onclick = downloadData;
-    }
 
     scheduleByVersion();
     initCategoryFilter();
@@ -1874,7 +1577,14 @@ async function init() {
 
     setVersion(versionSelect.value, false);
 
-    //downloadData()
+    // "Previous" and "next" buttons of the browser
+    window.addEventListener("popstate", () => {
+        const id = new URL(window.location).searchParams.get('version') ?? versionSelect.options[0].value;
+
+        if(id !== versionSelect.value && [...versionSelect.options].some(option => option.value === id)) {
+            setVersion(id, false);
+        }
+    });
 
     // const leftSchedule = schedule
     //     .filter(s => s.startDate >= versions[0].releaseTimestamp && !versions[0].schedule.includes(s))

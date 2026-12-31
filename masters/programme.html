@@ -5,6 +5,8 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
 
+        <script src="./js/theme.js?v=1"></script>
+
         <style>
             html {
                 scroll-behavior: smooth;
@@ -15,42 +17,216 @@
                 position: relative;
             }
 
-            table.bipcode .calClick {
+            /* Choice of the version: the list, between the previous and next versions */
+            #versionBar {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                width: 560px;
+                max-width: 100%;
+                min-height: 80px;
+                box-sizing: border-box;
+                margin: 0 auto 18px;
+                overflow: hidden;
+                border: 1px solid #4879ab;
+                border-radius: 12px;
+                background-color: #f4f8fd;
+                box-shadow: 0 2px 8px #00000026;
+            }
+
+            #changeVersion {
+                grid-column: 1 / -1;
+                min-height: 20px;
+                padding: 5px 10px;
+                background-color: #4879ab;
+                color: #fff;
+                font-size: 14px;
+                font-weight: 700;
+                line-height: 20px;
+                text-align: center;
+            }
+
+            #versionBar button {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                min-width: 88px;
+                padding: 0 12px;
+                border: 0;
+                background: none;
+                color: #1f5c9b;
+                font: 700 15px "Open Sans", sans-serif;
                 cursor: pointer;
-                text-shadow: #00000050 1px 1px;
-                background-color: #bed77b;
+                transition: background-color 0.15s;
             }
 
-            table.bipcode tr:hover .calClick {
-                background-color: #c6e181;
+            #versionBar button:last-child {
+                justify-content: flex-end;
             }
 
-            table.bipcode .calClick a:hover {
-                color: #970e0e
+            #versionBar button:hover {
+                background-color: #d5e5f5;
             }
 
-            table.bipcode .calClick a {
+            #versionBar button:disabled {
+                visibility: hidden;
+            }
+
+            #versionBar svg {
+                flex: none;
+                width: 20px;
+                height: 20px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 3;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            #versionBar #versionSelect {
+                width: 100%;
+                height: 48px;
+                box-sizing: border-box;
+                padding: 0 8px;
+                border: solid #a9c0da;
+                border-width: 0 1px;
+                background-color: transparent;
+                color: #1f1c1c;
+                font: 700 16px "Open Sans", sans-serif;
+                text-align: center;
+                text-align-last: center;
+                cursor: pointer;
+            }
+
+            #versionBar #versionSelect:hover {
+                background-color: #e2edf8;
+            }
+
+            #versionSelect option, #versionSelect optgroup {
+                background-color: #f4f8fd;
+            }
+
+            #versionBar button:focus-visible, #versionBar #versionSelect:focus-visible {
+                outline: 3px solid #ffb400;
+                outline-offset: -3px;
+            }
+
+            @media (max-width: 480px) {
+                #versionBar button, #versionBar button:last-child {
+                    justify-content: center;
+                    min-width: 44px;
+                    padding: 0;
+                }
+
+                /* Only the arrows: the list needs the room for the date */
+                #versionBar button span {
+                    display: none;
+                }
+
+                #versionBar #versionSelect {
+                    padding: 0;
+                    font-size: 14px;
+                }
+            }
+
+            /* Calendar: one card for each month */
+            .calendars {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 16px;
+                margin: 18px 0 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            .calendars li {
+                width: 330px;
+                max-width: 100%;
+                box-sizing: border-box;
+                margin: 0;
+                overflow: hidden;
+                border: 1px solid #4879ab;
+                border-radius: 12px;
+                background-color: #f4f8fd;
+                box-shadow: 0 2px 8px #00000026;
+            }
+
+            .calendars table {
+                width: 100%;
+                table-layout: fixed;
+                border-spacing: 4px;
+            }
+
+            .calendars caption {
+                padding: 7px 10px;
+                background-color: #4879ab;
+                color: #fff;
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+            .calendars th {
+                padding: 4px 0 2px;
+                color: #4a6078;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .calendars td {
+                height: 36px;
+                padding: 0;
+                border-radius: 8px;
+                color: #4a6078;
+                font-size: 15px;
+                text-align: center;
+            }
+
+            .calendars td a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                border-radius: inherit;
+                text-decoration: none;
+            }
+
+            #contentDiv .calendars td a,
+            #contentDiv .calendars td a:hover {
                 color: #1f1c1c;
             }
 
-            table.bipcode .calClick.calToday {
-                background-color: #89a939;
+            .calendars td a:focus-visible {
+                outline: 3px solid #1f5c9b;
+                outline-offset: 1px;
             }
 
-            table.bipcode tr:hover .calClick.calToday {
-                background-color: #9bbd43;
+            /* Days with an entry */
+            .calendars .calClick {
+                background-color: #bed77b;
+                cursor: pointer;
+                transition: background-color 0.15s, transform 0.15s;
             }
 
-            table.bipcode .calToday a:hover {
-                color: #970e0e
+            .calendars .calClick:hover {
+                background-color: #a9c95a;
+                transform: translateY(-2px);
             }
 
-            table.bipcode .calToday {
-                background-color: #facfd1;
+            /* Current day, without then with an entry */
+            .calendars .calToday {
+                background-color: #f2a3ad;
+                box-shadow: 0 0 0 2px #2c4259;
+                color: #1f1c1c;
+                font-weight: 700;
             }
 
-            table.bipcode tr:hover .calToday {
-                background-color: #ffddde;
+            .calendars .calClick.calToday {
+                background-color: #8fc31f;
+            }
+
+            .calendars .calClick.calToday:hover {
+                background-color: #9fd32f;
             }
 
             div#scheduleDiv li:before {
@@ -600,10 +776,141 @@
             #iconTooltip[hidden] {
                 display: none;
             }
+
+            /* ---------- Dark theme (with css/dark.css) ---------- */
+            [data-theme="dark"] .entry {
+                border-color: var(--dark-line);
+                background-color: #162634;
+            }
+
+            [data-theme="dark"] #scheduleDiv .pairChange,
+            [data-theme="dark"] #scheduleDiv .giftList li,
+            [data-theme="dark"] #scheduleDiv .priceList li,
+            [data-theme="dark"] #scheduleDiv .packList li {
+                border-color: #3d678c;
+                background-color: var(--dark-surface-2);
+                color: var(--dark-text);
+            }
+
+            /* Paid gems */
+            [data-theme="dark"] #scheduleDiv .priceList li.paidPrice,
+            [data-theme="dark"] #scheduleDiv .packContent {
+                background-color: #e0c86e;
+                color: #1f1c1c;
+            }
+
+            [data-theme="dark"] .giftStep,
+            [data-theme="dark"] .packPrice {
+                background-color: var(--dark-title);
+            }
+
+            [data-theme="dark"] .packPlus {
+                color: var(--dark-accent);
+            }
+
+            [data-theme="dark"] .giftItem b {
+                background-color: #050b10;
+            }
+
+            [data-theme="dark"] #iconTooltip {
+                background-color: #050b10;
+                box-shadow: 0 0 0 1px #55748d;
+            }
+
+            [data-theme="dark"] #versionBar {
+                border-color: #3d678c;
+                background-color: var(--dark-surface);
+            }
+
+            [data-theme="dark"] #changeVersion {
+                background-color: var(--dark-title);
+            }
+
+            [data-theme="dark"] #versionBar button {
+                color: var(--dark-accent);
+            }
+
+            [data-theme="dark"] #versionBar button:hover,
+            [data-theme="dark"] #versionBar #versionSelect:hover {
+                background-color: #2b4a63;
+            }
+
+            [data-theme="dark"] #versionBar #versionSelect {
+                border: solid var(--dark-line);
+                border-width: 0 1px;
+                background-color: transparent;
+                color: var(--dark-text);
+            }
+
+            [data-theme="dark"] #versionSelect option,
+            [data-theme="dark"] #versionSelect optgroup {
+                background-color: var(--dark-surface);
+            }
+
+            [data-theme="dark"] .calendars li {
+                border-color: #3d678c;
+                background-color: var(--dark-surface);
+            }
+
+            [data-theme="dark"] .calendars caption {
+                background-color: var(--dark-title);
+            }
+
+            [data-theme="dark"] .calendars th,
+            [data-theme="dark"] .calendars td {
+                color: var(--dark-muted);
+            }
+
+            [data-theme="dark"] #contentDiv .calendars td a,
+            [data-theme="dark"] #contentDiv .calendars td a:hover {
+                color: white;
+            }
+
+            [data-theme="dark"] .calendars td a:focus-visible {
+                outline-color: #ffb400;
+            }
+
+            [data-theme="dark"] .calendars .calClick {
+                background-color: #3f5f2a;
+            }
+
+            [data-theme="dark"] .calendars .calClick:hover {
+                background-color: #4d7433;
+            }
+
+            [data-theme="dark"] .calendars .calToday {
+                background-color: #f2a3ad;
+                box-shadow: 0 0 0 2px white;
+                color: #1f1c1c;
+            }
+
+            [data-theme="dark"] .calendars .calClick.calToday {
+                background-color: #b9e04a;
+            }
+
+            [data-theme="dark"] .calendars .calClick.calToday:hover {
+                background-color: #c8ec62;
+            }
+
+            [data-theme="dark"] #contentDiv .calendars .calToday a,
+            [data-theme="dark"] #contentDiv .calendars .calToday a:hover {
+                color: #1f1c1c;
+            }
+
+            [data-theme="dark"] #filterMenu {
+                border-color: #3d678c;
+                background-color: var(--dark-surface);
+                color: var(--dark-text);
+            }
+
+            [data-theme="dark"] #filterTitle {
+                color: var(--dark-accent);
+            }
         </style>
 
         <link rel="stylesheet" href="../css/pokebip.css">
         <link rel="stylesheet" href="../css/header.css?v=3">
+        <link rel="stylesheet" href="../css/dark.css?v=1">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming,filter_alt" rel="stylesheet" />
@@ -612,21 +919,13 @@
     <body>
         <div id="contentDiv">
             <div id="tools">
-                <label for="verSelDiv"><b id="changeVersion"></b></label> <span id="verSelDiv"></span>
-                <fieldset id="adminTools" style="display: none; margin-top: 10px; line-height: 1.6rem; width: fit-content; border-radius: 8px;">
-                    <legend><b id="downloadDataLegend">Télécharger les données</b></legend>
-                    <p style="display: table-row;">
-                        <label for="startDate" style="display: table-cell; text-align: right;"><b>Début :</b></label> <input type="date" id="startDate" style="display: table-cell; margin-left: 5px;" />
-                    </p>
-                    <p style="display: table-row;">
-                        <label for="endDate" style="display: table-cell; text-align: right;"><b>Fin :</b></label> <input type="date" id="endDate" style="display: table-cell; margin-left: 5px;" />
-                    </p>
-                    <p style="display: table-row;">
-                        <label for="downloadData" style="display: table-cell; text-align: right;"></label> <button id="downloadData" style="display: table-cell; margin-left: 5px;">Télécharger</button>
-                    </p>
-                </fieldset>
+                <div id="versionBar">
+                    <label for="versionSelect" id="changeVersion"></label>
+                    <button type="button" id="previousVersion" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+                    <div id="verSelDiv"></div>
+                    <button type="button" id="nextVersion" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                </div>
             </div>
-            <br />
             <div id="calendarDiv">
                 <h1 id="calendarTitle">Loading Data...</h1>
                 <div id="calendar" style="margin: 0 auto; text-align: center;"></div>
@@ -650,7 +949,7 @@
         </div>
         <script defer src="./js/header.js?v=7"></script>
         <script defer src="./js/utils.js?v=8"></script>
-        <script defer src="./js/schedule.js?v=16"></script>
+        <script defer src="./js/schedule.js?v=17"></script>
     </body>
 
 </html>
