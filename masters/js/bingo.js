@@ -70,12 +70,67 @@ function appendItems(td, itemSet) {
 }
 
 function appendReward(td, mission) {
+    const rewards = document.createElement("div");
+    rewards.className = "missionRewards";
+
     for (let i = 0; i < mission.itemSetIds.length; i++) {
         let is = jData.proto.itemSet.find(is => is.itemSetId === mission.itemSetIds[i]);
         if (!is) continue;
 
-        appendItems(td, is);
+        appendItems(rewards, is);
     }
+
+    // The names are only in the tooltip of the pictures
+    rewards.querySelectorAll(".itemPicture").forEach(picture => {
+        const name = picture.nextElementSibling;
+        const label = `${name.innerText} ×${picture.querySelector("b")?.innerText ?? 1}`;
+        name.remove();
+
+        picture.dataset.tooltip = label;
+        picture.ariaLabel = label;
+        picture.role = "img";
+        picture.tabIndex = 0;
+    });
+
+    td.appendChild(rewards);
+}
+
+// Tooltip of the rewards of the card: on hover, tap or keyboard focus (same as in schedule.js)
+function initIconTooltip() {
+    const tooltip = document.createElement("div");
+    tooltip.id = "iconTooltip";
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+
+    const getIcon = target => target instanceof Element ? target.closest("[data-tooltip]") : null;
+    const hide = () => tooltip.hidden = true;
+    const show = event => {
+        const icon = getIcon(event.target);
+        if(!icon)
+            return;
+
+        tooltip.textContent = icon.dataset.tooltip;
+        tooltip.hidden = false;
+
+        // Above the picture (or below it if there is no room), without leaving the screen
+        const margin = 6;
+        const rect = icon.getBoundingClientRect();
+        const maxLeft = document.documentElement.clientWidth - tooltip.offsetWidth - margin;
+        const left = rect.left + (rect.width - tooltip.offsetWidth) / 2;
+        const top = rect.top - tooltip.offsetHeight - margin;
+        tooltip.style.left = `${Math.max(margin, Math.min(left, maxLeft))}px`;
+        tooltip.style.top = `${top < margin ? rect.bottom + margin : top}px`;
+    };
+
+    bingoMission.addEventListener("mouseover", show);
+    bingoMission.addEventListener("focusin", show);
+    bingoMission.addEventListener("click", show);
+    bingoMission.addEventListener("mouseout", event => getIcon(event.target) && hide());
+    bingoMission.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", event => !getIcon(event.target) && hide(), { passive: true });
+    document.addEventListener("keydown", event => event.key === "Escape" && hide());
+    window.addEventListener("scroll", hide, { passive: true });
+    window.addEventListener("pagehide", hide);
 }
 
 function createBingoCard(bingoId) {
@@ -98,42 +153,23 @@ function createBingoCard(bingoId) {
     let table = document.createElement("table");
     table.classList.add("cardTable");
 
-    let thead = document.createElement("thead");
-
-    let tr = document.createElement("tr");
-
-    let th = document.createElement("th");
-    th.innerText = " ";
-    tr.appendChild(th);
-
-    for(let i = 0; i < sqrSize; i++) {
-        let th = document.createElement("th");
-        th.innerText = i+1;
-        tr.appendChild(th);
-    }
-
-    thead.appendChild(tr);
+    table.ariaLabel = document.getElementById("pageTitle").innerText;
 
     let tbody = document.createElement("tbody");
 
     for(let i = 0; i < sqrSize; i++) {
         let tr = document.createElement("tr");
-        let th = document.createElement("th");
-        th.rowSpan = 1;
-        th.innerText = i+1;
-        tr.appendChild(th);
 
         for(let j = 0; j < sqrSize; j++) {
             let td = document.createElement("td");
-            appendMission(td, missionCard[i * sqrSize + j].mission, i * sqrSize + j + 1);
             appendReward(td, missionCard[i * sqrSize + j].mission);
+            appendMission(td, missionCard[i * sqrSize + j].mission, i * sqrSize + j + 1);
             tr.appendChild(td);
         }
 
         tbody.appendChild(tr);
     }
 
-    table.appendChild(thead);
     table.appendChild(tbody);
     bingoMission.appendChild(table);
 
@@ -262,6 +298,8 @@ function setup() {
     bingoList.ariaLabel = document.getElementById("pageTitle").innerText;
     bingoMission = document.getElementById("bingoMissionDiv");
     bingoReward = document.getElementById("bingoRewardDiv");
+
+    initIconTooltip();
 
     populateSelect();
 }

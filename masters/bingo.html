@@ -65,9 +65,8 @@
             table-layout: fixed;
         }
 
-        #bingoMissionDiv th:first-child {
-            width: 20px;
-            padding: 6px;
+        #bingoMissionDiv tbody tr:hover > * {
+            background-color: transparent;
         }
 
         #bingoMissionDiv td + td {
@@ -80,7 +79,7 @@
         }
 
         .missionText {
-            margin-bottom: 8px;
+            margin-top: 6px;
             font-size: 14px;
             line-height: 1.35;
             text-align: center;
@@ -93,15 +92,31 @@
             display: none;
         }
 
-        #bingoMissionDiv .item {
-            flex-direction: column;
-            gap: 4px;
-            text-align: center;
+        .missionRewards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
         }
 
-        #bingoMissionDiv .item > span:last-child {
-            max-width: 100%;
-            overflow-wrap: anywhere;
+        #iconTooltip {
+            position: fixed;
+            z-index: 100;
+            width: max-content;
+            max-width: min(280px, calc(100vw - 12px));
+            padding: 5px 9px;
+            box-sizing: border-box;
+            border-radius: 6px;
+            background-color: #333;
+            color: #fff;
+            font-size: 13px;
+            line-height: 1.3;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #iconTooltip[hidden] {
+            display: none;
         }
 
         /* Rewards */
@@ -239,6 +254,11 @@
             border-color: var(--dark-line);
         }
 
+        [data-theme="dark"] #iconTooltip {
+            background-color: #050b10;
+            box-shadow: 0 0 0 1px #55748d;
+        }
+
         [data-theme="dark"] #bingoRewardDiv tbody th {
             background-color: #274155;
         }
@@ -274,7 +294,7 @@
 <script defer src="./js/utils.js?v=8"></script>
 <script defer src="./js/skill-lists.js?v=3"></script>
 <script defer src="./js/mission-texts.js?v=1"></script>
-<script defer src="./js/bingo.js?v=7"></script>
+<script defer src="./js/bingo.js?v=8"></script>
 </body>
 
 </html>
