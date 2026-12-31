@@ -5,6 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
 
+    <script src="./js/theme.js?v=1"></script>
+
     <style>
         html {
             scroll-behavior: smooth;
@@ -78,10 +80,63 @@
             color: #d96b6b;
         }
 
-        .passiveName-best {
+        table:not(.allBest) .passiveName-best {
             color: #ff001e;
             font-weight: bold;
             background-color: rgba(255, 0, 30, 0.03) !important;
+        }
+
+        /* Lists of feathers */
+        #featherListDiv li {
+            box-sizing: border-box;
+            width: 104px;
+            padding: 6px 3px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        #featherListDiv .numberedFeathers li {
+            width: 58px;
+        }
+
+        .featherImg {
+            display: block;
+            margin: 0 auto 3px;
+            background-size: 100% 100%;
+        }
+
+        /* Feather */
+        .slots {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        #skillGearsDiv .teamSkills li {
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        #skillGearsDiv caption {
+            caption-side: top;
+            padding: 4px;
+            color: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #passiveSkills td {
+            padding: 4px 10px;
+            text-align: left;
+            white-space: pre-line;
+        }
+
+        .bestValue,
+        .allBest td:first-child {
+            color: #d6001a;
+            font-weight: 700;
         }
 
         /* Small screens: the tools must not be wider than the page */
@@ -100,12 +155,31 @@
                 flex-wrap: wrap;
                 max-width: 100%;
             }
+
+            #toolbox > div > div {
+                max-width: 100%;
+            }
+        }
+
+        /* Dark theme (with css/dark.css) */
+        [data-theme="dark"] .listh-click:hover > a {
+            color: #ffcccc;
+        }
+
+        [data-theme="dark"] .bestValue,
+        [data-theme="dark"] .allBest td:first-child {
+            color: #ff8f9c;
+        }
+
+        [data-theme="dark"] table:not(.allBest) .passiveName-best {
+            color: #ff8f9c;
+            background-color: rgba(255, 90, 110, 0.12) !important;
         }
     </style>
 
     <link rel="stylesheet" href="../css/pokebip.css">
     <link rel="stylesheet" href="../css/header.css?v=3">
-    <link rel="stylesheet" href="../css/header.css?v=3">
+    <link rel="stylesheet" href="../css/dark.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
@@ -128,7 +202,7 @@
 <script defer src="./js/header.js?v=7"></script>
 <script defer src="./js/moves-passive-skills.js?v=5"></script>
 <script defer src="./js/utils.js?v=8"></script>
-<script defer src="./js/skill-gears.js?v=5"></script>
+<script defer src="./js/skill-gears.js?v=6"></script>
 </body>
 
 </html>

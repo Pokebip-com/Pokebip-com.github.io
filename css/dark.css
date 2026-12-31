@@ -61,6 +61,15 @@
     background-color: var(--dark-surface-2);
 }
 
+[data-theme="dark"] ul.listh-bipcode > li:not(.listh-no-style) {
+    border-color: #3d678c;
+    background-color: var(--dark-surface);
+}
+
+[data-theme="dark"] fieldset {
+    border-color: #3d678c;
+}
+
 [data-theme="dark"] input:not([type="checkbox"], [type="radio"]),
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
