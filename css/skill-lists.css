@@ -56,27 +56,9 @@ table:not(.allBest) .passiveName-best {
     background-color: #e2edf8;
 }
 
-/* The tooltips must be able to go out of the table */
 #passiveSkills {
     max-width: 100%;
     margin: 14px auto;
-    overflow: visible;
-}
-
-#passiveSkills thead th:first-child {
-    border-top-left-radius: 11px;
-}
-
-#passiveSkills thead th:last-child {
-    border-top-right-radius: 11px;
-}
-
-#passiveSkills tbody tr:last-child td:first-child {
-    border-bottom-left-radius: 11px;
-}
-
-#passiveSkills tbody tr:last-child td:last-child {
-    border-bottom-right-radius: 11px;
 }
 
 /* Rate */
@@ -104,6 +86,26 @@ table:not(.allBest) .passiveName-best {
     color: #d6001a;
 }
 
+/* Skills that make up a skill */
+.subSkills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 6px 0 2px;
+    padding: 0;
+    list-style: none;
+}
+
+.subSkills li {
+    margin: 0;
+    padding: 2px 10px;
+    border: 1px solid #9dbad6;
+    border-radius: 12px;
+    background-color: #dbe8f6;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 @media (max-width: 700px) {
     /* The description is under the name and the rate */
     #passiveSkills,
@@ -126,7 +128,6 @@ table:not(.allBest) .passiveName-best {
 
     #passiveSkills tbody tr > td {
         border: 0;
-        border-radius: 0 !important;
         background-color: transparent;
     }
 
@@ -176,4 +177,9 @@ table:not(.allBest) .passiveName-best {
 [data-theme="dark"] table:not(.allBest) .passiveName-best {
     color: #ff8f9c;
     background-color: rgba(255, 90, 110, 0.12) !important;
+}
+
+[data-theme="dark"] .subSkills li {
+    border-color: #55748d;
+    background-color: #274155;
 }
