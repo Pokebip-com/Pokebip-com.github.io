@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="./js/theme.js?v=1"></script>
     <title>Pokémon Masters EX — Tower Data Prototype</title>
     <link rel="preconnect" href="https://api.fontshare.com">
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
@@ -33,7 +34,7 @@
             --color-border: #9fb5c9;
             --color-border-soft: #c7d5e1;
             --color-chip: #edf5fb;
-            --color-warning: #81643b;
+            --color-warning: #6b5230;
             --color-success: #2e7759;
             --radius-sm: .375rem;
             --radius-md: .625rem;
@@ -66,8 +67,11 @@
             --shadow-md: 0 14px 36px rgba(0,0,0,.28);
         }
 
+        [data-theme="dark"] .num-badge { color: #12202d; }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { color-scheme: light dark; }
+        html { color-scheme: light; }
+        html[data-theme="dark"] { color-scheme: dark; }
         body {
             min-height: 100vh;
             font-family: var(--font-body);
@@ -365,6 +369,7 @@
             gap: var(--space-2);
         }
 
+        .pokemon-tab.is-active .muted { color: var(--color-text); }
         .pokemon-tab.is-active {
             background: var(--color-primary-soft);
             border-color: color-mix(in oklab, var(--color-primary) 32%, var(--color-border));
@@ -721,7 +726,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
-                </span>
+            </button>
         </div>
     </header>
 
@@ -751,6 +756,6 @@
 <script defer src="./js/header.js?v=9"></script>
 <script defer src="./js/utils.js?v=8"></script>
 <script defer src="./js/moves-passive-skills.js?v=5"></script>
-<script defer src="./js/tower-data.js?v=5"></script>
+<script defer src="./js/tower-data.js?v=6"></script>
 </body>
 </html>

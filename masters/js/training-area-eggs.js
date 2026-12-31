@@ -21,19 +21,15 @@ async function getData() {
 
 function setTable(eggGroup) {
     let li = document.createElement("li");
-    li.classList.add("listh-bipcode");
-    li.style.textAlign = "center";
-    li.style.padding = "0";
 
     let groupTable = document.createElement("table");
 
-    groupTable.classList.add("bipcode");
-    groupTable.style.textAlign = "center";
+    groupTable.classList.add("cardTable");
 
     let thead = document.createElement("thead");
 
     let headerRow = document.createElement("tr");
-    let headers = ["Pokémon", "Type", "Role", "Nb passifs", "Shiny ?"];
+    let headers = ["Pokémon", "Type", "Role", "Nb passifs", "Shiny"];
     headers.forEach(headerText => {
         let th = document.createElement("th");
         th.innerText = headerText;
@@ -47,6 +43,9 @@ function setTable(eggGroup) {
     let lastMonName = "";
     let lastGender = -1;
     let types = [];
+
+    // One row per role of a Pokémon: the numbers of passive skills are together
+    let lastRow = null;
 
     jData.proto.eggLotGroup
         .filter(elg => elg.eggLotGroupId === eggGroup)
@@ -72,34 +71,23 @@ function setTable(eggGroup) {
             lastMonName = farmMon.monName;
             lastGender = farmMon.gender;
 
-            let groupRow = document.createElement("tr");
+            const key = `${farmMon.monName}|${farmMon.type}|${farmMon.role}`;
+            if(lastRow?.key !== key) {
+                const groupRow = tbody.insertRow();
 
-            const nbPassives = farmMon.nbPassives;
-            const isShiny = farmMon.isShiny;
-            const role = farmMon.role;
-            const mon = farmMon.monName;
+                const monTh = document.createElement("th");
+                monTh.scope = "row";
+                monTh.innerText = farmMon.monName;
+                groupRow.appendChild(monTh);
 
-            let monTd = document.createElement("td");
-            monTd.innerText = mon;
-            groupRow.appendChild(monTd);
+                groupRow.insertCell().innerText = farmMon.type;
+                groupRow.insertCell().innerText = farmMon.role;
+                lastRow = { key, normal: [], shiny: [], normalTd: groupRow.insertCell(), shinyTd: groupRow.insertCell() };
+            }
 
-            let typeTd = document.createElement("td");
-            typeTd.innerText = farmMon.type;
-            groupRow.appendChild(typeTd);
-
-            let roleTd = document.createElement("td");
-            roleTd.innerText = role;
-            groupRow.appendChild(roleTd);
-
-            let nbPassivesTd = document.createElement("td");
-            nbPassivesTd.innerText = nbPassives;
-            groupRow.appendChild(nbPassivesTd);
-
-            let shinyTd = document.createElement("td");
-            shinyTd.innerText = isShiny ? "Oui" : "Non";
-            groupRow.appendChild(shinyTd);
-
-            tbody.appendChild(groupRow);
+            (farmMon.isShiny ? lastRow.shiny : lastRow.normal).push(farmMon.nbPassives);
+            lastRow.normalTd.innerText = lastRow.normal.join(", ") || "–";
+            lastRow.shinyTd.innerText = lastRow.shiny.join(", ") || "–";
         });
     groupTable.appendChild(tbody);
 
@@ -108,9 +96,11 @@ function setTable(eggGroup) {
         .map(t => t.typeName)
     )];
 
-    let h1 = document.createElement("h1");
-    h1.innerText = types.slice(0, -1).join(", ") + (types.length > 1 ? " & " + types[types.length - 1] : "");
-    li.appendChild(h1);
+    const title = document.createElement("p");
+    title.className = "groupTitle";
+    title.innerText = types.slice(0, -1).join(", ") + (types.length > 1 ? " & " : "") + (types.at(-1) ?? "");
+    groupTable.ariaLabel = title.innerText;
+    li.appendChild(title);
 
     li.appendChild(groupTable);
     tablesDiv.appendChild(li);

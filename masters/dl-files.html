@@ -5,16 +5,87 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=0.75, maximum-scale=5.0, user-scalable=yes">
 
+    <script src="./js/theme.js?v=1"></script>
+
     <style>
-        div#contentDiv li::before {
-            content: "› ";
-            font-size: 18px;
-            font-weight: bolder;
+        .card {
+            box-sizing: border-box;
+            margin: 0 auto 16px;
+            padding: 14px 16px;
+            border: 1px solid #4879ab;
+            border-radius: 12px;
+            background-color: #f4f8fd;
+            text-align: center;
+        }
+
+        .card > strong {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .dlActions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .card :is(button, select) {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .card button {
+            border: 0;
+            background-color: #4879ab;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .card button:hover {
+            background-color: #3a6592;
+        }
+
+        .card button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .card select {
+            border: 1px solid #9dbad6;
+            background-color: #fff;
+            color: inherit;
+        }
+
+        #dlInfos {
+            display: block;
+            min-height: 1.5em;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        /* Dark theme (with css/dark.css) */
+        [data-theme="dark"] .card {
+            border-color: #3d678c;
+            background-color: var(--dark-surface);
+        }
+
+        [data-theme="dark"] .card button {
+            background-color: var(--dark-title);
+        }
+
+        [data-theme="dark"] .card button:hover {
+            background-color: #3d74a8;
         }
     </style>
 
     <link rel="stylesheet" href="../css/pokebip.css">
     <link rel="stylesheet" href="../css/header.css?v=3">
+    <link rel="stylesheet" href="../css/dark.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_drop_down,arrow_upward,event_upcoming" rel="stylesheet" />
@@ -23,14 +94,18 @@
 <body>
 <div id="contentDiv" style="max-width: 600px;">
     <h1 id="pageTitle">Download Files</h1>
-    <button id="dlProtosBtn">Download Proto files</button>
-    <button id="dlLsdBtn">Download LSD files</button>
-    <br>
-    <br>
-    <strong>Download files added and updated in version:</strong> <select id="versionSelect"></select> <button id="dlVersionFilesBtn">Download</button>
-    <br>
-    <br>
-    <span id="dlInfos"></span>
+    <div class="card dlActions">
+        <button type="button" id="dlProtosBtn">Download Proto files</button>
+        <button type="button" id="dlLsdBtn">Download LSD files</button>
+    </div>
+    <div class="card">
+        <strong id="versionLabel">Download files added and updated in version:</strong>
+        <div class="dlActions">
+            <select id="versionSelect" aria-labelledby="versionLabel"></select>
+            <button type="button" id="dlVersionFilesBtn">Download</button>
+        </div>
+    </div>
+    <span id="dlInfos" role="status"></span>
 </div>
 
 <script defer src="./js/header.js?v=9"></script>

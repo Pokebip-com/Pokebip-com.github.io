@@ -54,8 +54,7 @@ const towerData = {
 const state = {
     towerId: null,
     floorNum: 1,
-    npc: "center",
-    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    npc: "center"
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -413,12 +412,8 @@ function bindEvents() {
         render();
     });
 
-    const root = document.documentElement;
-    root.setAttribute('data-theme', state.theme);
-    $('[data-theme-toggle]').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', state.theme);
-    });
+    // Setting shared with the other pages (js/theme.js)
+    $('[data-theme-toggle]').addEventListener('click', siteTheme.toggle);
 
     window.addEventListener('resize', hideTooltip);
     window.addEventListener('scroll', hideTooltip, true);

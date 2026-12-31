@@ -138,8 +138,6 @@ function getPairData(t) {
 
 function setTable() {
     idTable.innerHTML = "";
-    idTable.classList.add("bipcode");
-    idTable.style.textAlign = "center";
 
     let thead = document.createElement("thead");
 
@@ -191,6 +189,32 @@ function setTable() {
     idTable.appendChild(tbody);
 }
 
+// Text without accents nor capitals
+function getSearchText(text) {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function initSearch() {
+    const rows = [...idTable.tBodies[0].rows].map(row => ({
+        row,
+        text: getSearchText([...row.cells].map(cell => cell.innerText).join(" ")),
+    }));
+    const searchInput = document.getElementById("searchInput");
+
+    const search = () => {
+        const words = getSearchText(searchInput.value).split(/\s+/).filter(Boolean);
+        let count = 0;
+        for(const { row, text } of rows) {
+            row.hidden = !words.every(word => text.includes(word));
+            if(!row.hidden) count++;
+        }
+        document.getElementById("resultsCount").innerText = `${count.toLocaleString(lng)} / ${rows.length.toLocaleString(lng)}`;
+    };
+
+    searchInput.addEventListener("input", search);
+    search();
+}
+
 async function init() {
     idTable = document.getElementById("idTable");
 
@@ -198,6 +222,7 @@ async function init() {
     await getData();
 
     setTable();
+    initSearch();
 }
 
 init().then();

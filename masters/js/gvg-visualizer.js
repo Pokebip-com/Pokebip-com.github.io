@@ -82,8 +82,6 @@ printEnemies = (enemyIds, battleParams) => {
         let monster = findBy(jData.proto.monsterBase, "actorId", npc.monsterActorId);
         const monsterName = jData.lsd.monsterName[monster.monsterNameId];
 
-        console.log(npc);
-
         let h2 = document.createElement("h2");
         h2.innerText = `${monsterName} (${enemyType})`;
         div.appendChild(h2);
@@ -405,6 +403,7 @@ printEnemies = (enemyIds, battleParams) => {
 printRound = (roundId, themeId, roundNum) => {
     let div = document.createElement("div");
     div.id = roundId;
+    div.className = "round";
 
     const bossRound = jData.proto.gvGBossRound.find(br => br.gvgBossRoundId.toString() === roundId.toString());
     const storyQuest = jData.proto.storyQuest.find(sq => sq.storyQuestId.toString() === bossRound.storyQuestId.toString());

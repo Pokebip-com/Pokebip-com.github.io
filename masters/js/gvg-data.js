@@ -105,8 +105,7 @@ const state = {
     roundNum: 1,
     bossRoundId: "",
     npc: "center",
-    cycleId: 'cycle-1',
-    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    cycleId: 'cycle-1'
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -547,12 +546,8 @@ function bindEvents() {
         render();
     });
 
-    const root = document.documentElement;
-    root.setAttribute('data-theme', state.theme);
-    $('[data-theme-toggle]').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', state.theme);
-    });
+    // Setting shared with the other pages (js/theme.js)
+    $('[data-theme-toggle]').addEventListener('click', siteTheme.toggle);
 
     window.addEventListener('resize', hideTooltip);
     window.addEventListener('scroll', hideTooltip, true);

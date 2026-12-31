@@ -36,6 +36,21 @@
             font-size: 15px;
         }
 
+        #valueSelect {
+            box-sizing: border-box;
+            width: 100%;
+            height: 38px;
+            margin-top: 8px;
+            padding: 0 8px;
+            border: 1px solid #9dbad6;
+            border-radius: 8px;
+            background-color: #fff;
+            color: inherit;
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
         #resultsCount {
             margin: 8px 0 0;
             font-size: 14px;
@@ -154,7 +169,7 @@
             background-color: var(--dark-surface);
         }
 
-        [data-theme="dark"] #searchInput {
+        [data-theme="dark"] :is(#searchInput, #valueSelect) {
             border-color: #55748d;
             background-color: #0e1a25;
         }
@@ -183,6 +198,7 @@
     <div id="passivesListDiv" hidden>
         <div id="toolbox">
             <input type="search" id="searchInput" autocomplete="off">
+            <select id="valueSelect"></select>
             <p id="resultsCount" role="status"></p>
         </div>
         <table id="passivesTable" class="cardTable">
@@ -202,8 +218,8 @@
 <script defer src="./js/header.js?v=9"></script>
 <script defer src="./js/utils.js?v=8"></script>
 <script defer src="./js/moves-passive-skills.js?v=5"></script>
-<script defer src="./js/passives-extra-list.js?v=6"></script>
-<script defer src="./js/passives-list.js?v=6"></script>
+<script defer src="./js/passives-extra-list.js?v=7"></script>
+<script defer src="./js/passives-list.js?v=7"></script>
 </body>
 
 </html>

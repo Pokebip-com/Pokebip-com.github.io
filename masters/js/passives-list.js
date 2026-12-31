@@ -97,7 +97,8 @@ function displayMore() {
 
 function setResults() {
     const words = getSearchText(document.getElementById("searchInput").value).split(/\s+/).filter(Boolean);
-    results = passives.filter(passive => words.every(word => passive.search.includes(word)));
+    results = passives.filter(passive => words.every(word => passive.search.includes(word))
+        && (!isExtraList || matchesValueFilter(passive)));
 
     document.getElementById("resultsCount").innerText = jData.locale.passivesList.count
         .replace("{{count}}", results.length.toLocaleString(lng));
@@ -134,6 +135,9 @@ function setup() {
             setResults();
         }, 150);
     });
+
+    if(isExtraList)
+        initValueFilter(passives, setResults);
 
     setResults();
     document.getElementById("passivesListDiv").hidden = false;
