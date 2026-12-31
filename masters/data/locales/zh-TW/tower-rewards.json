@@ -1,1 +1,4 @@
-{}
+{
+  "chance_each": "每個獎勵{{chance}}",
+  "from_date": "{{date}}起"
+}

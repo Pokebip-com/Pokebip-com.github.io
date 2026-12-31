@@ -1,1 +1,4 @@
-{}
+{
+  "chance_each": "各{{chance}}",
+  "from_date": "{{date}}から"
+}

@@ -1,1 +1,4 @@
-{}
+{
+  "chance_each": "{{chance}} por recompensa",
+  "from_date": "A partir del {{date}}"
+}

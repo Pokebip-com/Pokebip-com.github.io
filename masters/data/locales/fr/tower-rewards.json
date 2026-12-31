@@ -1,5 +1,7 @@
 {
+  "chance_each": "{{chance}} par récompense",
   "filters": "Filtres",
   "floor": "Étage",
+  "from_date": "À partir du {{date}}",
   "reset": "Effacer"
 }

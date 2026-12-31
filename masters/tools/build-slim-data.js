@@ -216,6 +216,16 @@ const PAGES = {
             },
         },
     },
+    "tower-rewards": {
+        scripts: ["header.js", "utils.js", "tower-rewards.js"],
+        rowFilters: {
+            // tower-rewards.js only looks for the start dates of the rewards
+            Schedule: {
+                key: "scheduleId",
+                referencedBy: [["PassioTowerRandomBox", "scheduleId"]],
+            },
+        },
+    },
     "progress-events": {
         scripts: ["header.js", "utils.js", "progress-events.js"],
         // Main rewards of an event (isGrandPrix)

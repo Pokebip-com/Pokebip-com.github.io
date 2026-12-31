@@ -23,6 +23,7 @@ on:
       - "masters/js/mission-texts.js"
       - "masters/js/missions.js"
       - "masters/js/lodge.js"
+      - "masters/js/tower-rewards.js"
       # abbreviated names of the sync grid tiles (data-slim/abbr)
       - "masters/data/lsd/ability_name_*.json"
       - "masters/data/lsd/passive_skill_name_*.json"

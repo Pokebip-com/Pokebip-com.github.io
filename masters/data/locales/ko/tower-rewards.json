@@ -1,1 +1,4 @@
-{}
+{
+  "chance_each": "보상별 {{chance}}",
+  "from_date": "{{date}}부터"
+}
