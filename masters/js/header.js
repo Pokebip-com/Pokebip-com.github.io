@@ -434,6 +434,9 @@ async function buildHeader(baseDir = ".") {
                 { "title": jData.locale.common.adminsubmenu_bingo, "url": `${baseDir}/bingo.html` },
                 { "title": jData.locale.common.adminsubmenu_missions, "url": `${baseDir}/missions.html` },
                 { "title": jData.locale.common.adminsubmenu_lodge, "url": `${baseDir}/lodge.html` },
+                { "title": jData.locale.common.adminsubmenu_towerRewards, "url": `${baseDir}/tower/rewards.html` },
+                { "title": jData.locale.common.adminsubmenu_passives, "url": `${baseDir}/passives-list.html` },
+                { "title": jData.locale.common.adminsubmenu_passives_extra, "url": `${baseDir}/passives-extra-list.html` },
                 { "title": jData.locale.common.submenu_guild, "url": `${baseDir}/guild.html` },
             ]
         }

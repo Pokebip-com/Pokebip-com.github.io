@@ -1,238 +1,154 @@
-let passiveListDiv;
+/*
+ * Pages Passives List and Passives Extra List: names and descriptions of the passive skills.
+ * The second one also loads passives-extra-list.js, which chooses its rows and adds a column.
+ */
+
+// Rows added at each step: the list has more than 14 000 of them
+const ROWS_STEP = 100;
+
+const isExtraList = typeof getExtraValues === "function";
+
+let passives;
+let results = [];
+let displayedCount = 0;
+let tbody;
 
 async function getData() {
     await buildHeader();
 
-    // // PROTO
-    // jsonCache.preloadProto("Banner");
-    // jsonCache.preloadProto("ItemSet");
-    // jsonCache.preloadProto("Mission");
-    // jsonCache.preloadProto("MissionGroup");
-    //
-    // // LSD
-    // jsonCache.preloadLsd("team_skill_tag");
-    // jsonCache.preloadLsd("mission_detail");
-    // jsonCache.preloadLsd("story_quest_name");
-    //
-    // // Locale
-    // jsonCache.preloadLocale("passive-list");
+    // Data used by getPassiveSkillName and getPassiveSkillDescr (moves-passive-skills.js)
+    jsonCache.preloadProto("PassiveSkillChild");
+    jsonCache.preloadSlim("move-and-passive-skill-digit");
+    jsonCache.preloadLsd("move_name");
+    jsonCache.preloadLsd("passive_skill_and_move_number");
+    jsonCache.preloadLsd("passive_skill_description");
+    jsonCache.preloadLsd("passive_skill_description_parts");
+    jsonCache.preloadLsd("passive_skill_name");
+    jsonCache.preloadLsd("passive_skill_name_parts");
+    jsonCache.preloadLsd("tag_name_with_prepositions");
 
-    // Other Preloads
-    //preloadUtils();
-    preloadMovePassiveSkills();
+    if(isExtraList)
+        preloadExtraList();
+
+    // Locale
+    jsonCache.preloadLocale("passives-list");
 
     await jsonCache.runPreload();
 }
 
-function populateSelect() {
-    for (let i = 0; i < jData.proto.itemExchangeGroup.length; i++) {
-
-        if(jData.proto.itemExchangeGroup[i].banner == null) continue;
-
-        let text = jData.proto.itemExchangeGroup[i].banner.text1 + (jData.proto.itemExchangeGroup[i].banner.text2 ? " - " + jData.proto.itemExchangeGroup[i].banner.text2 : "");
-
-        let option = new Option(text.replace("\n", " "), jData.proto.itemExchangeGroup[i].itemExchangeGroupId);
-        missionsList.appendChild(option);
-    }
-
-    missionsList.addEventListener("change", selectChange);
-
-    urlStateChange();
-    window.addEventListener('popstate', urlStateChange);
+// Text without accents nor capitals
+function getSearchText(text) {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase();
 }
 
-function selectChange() {
-    const url = new URL(window.location);
-    url.searchParams.set('exchangeId', missionsList.value);
+function getPassives() {
+    const children = new Map(jData.proto.passiveSkillChild.map(psc => [String(psc.passiveSkillId), psc.passiveSkillChildIds]));
+    const ids = isExtraList ? getExtraIds() : Object.keys(jData.lsd.passiveSkillName);
 
-    window.history.pushState(null, '', url.toString());
-
-    setEventInfos(missionsList.value);
-}
-
-function urlStateChange() {
-    const url = new URL(window.location);
-    const urlExchangeId = url.searchParams.get('exchangeId');
-
-    if(urlExchangeId !== null) {
-        missionsList.value = urlExchangeId;
-    }
-
-    setEventInfos(missionsList.value);
-}
-
-function getItemsFromItemSets(itemSets) {
-
-    let itemsList = "";
-
-    for(let i = 0; i < itemSets.length; i++) {
-        const is = jData.proto.itemSet.find(is => is.itemSetId === itemSets[i]);
-
-        for(let j = 1; is[`item${j}`] && is[`item${j}`] !== "0"; j++) {
-            if(is[`item${j}`] === "0") {
-                break;
-            }
-
-            const name = getItemName(is[`item${j}`]);
-            const quantity = is[`item${j}Quantity`];
-
-            itemsList += `${name} (x${quantity})<br>`;
-        }
-    }
-
-    return itemsList.replace(new RegExp("<br>$"), "");
-}
-
-function getMissionInfo(mission) {
-    let text = jData.lsd.missionDetail[mission.requirementId]
-        .replace(/\n/g, '<br>')
-        .replace('[Digit:6digits Idx="2" ]', mission.objectives[0])
-        .replace('[Name:QuestPlayType ]', "solo")
-        .replace('[Digit:2digits Idx="1" ]', mission.parameters[0])
-        .replace('[Name:QuestTitle ]', jData.lsd.storyQuestName[`quest_title_${mission.parameters[2]}`]);
-    let element = jData.lsd.missionDetail[mission.requirementId + "_element"].replace("[Name:TeamSkillTag ]", jData.lsd.teamSkillTag[mission.parameters[1]]);
-
-
-    return `${text}<br>${element}`;
-}
-
-function getBipcodeMissionGroupTable(missionGroupId) {
-    let missionGroup = findBy(jData.proto.missionGroup, "missionGroupId", missionGroupId);
-    let missions = filterBy(jData.proto.mission, "missionGroupId", missionGroupId);
-
-    let tableStr = "[center][table]\n";
-    tableStr += "\t[tr][th]N°[/th][th]Mission[/th][th]Récompense obtenue[/th][/tr]\n";
-
-    for(let i = 0; i < missions.length; i++) {
-        tableStr += `\t[tr][td]${missions[i].number}[/td][td]${getMissionInfo(missions[i])}[/td][td][img]/pages/jeuxvideo/pokemon-masters/images/item-2/certificat-excellence.png[/img][br]${getItemsFromItemSets(missions[i].itemSetIds)}[/td][/tr]\n`;
-    }
-
-    tableStr += `\t[tr][th|colspan=3]Après avoir fini 49 missions :[/th][/tr]\n`;
-    tableStr += `\t[tr][td|colspan=3]${getItemsFromItemSets(...missionGroup.itemSetId)}[/td][/tr]\n`;
-    tableStr += "[/tr][/table][/center]";
-
-    return tableStr;
-}
-
-function setMissionGroupInfos(missionGroupId) {
-    let missionGroup = findBy(jData.proto.missionGroup, "missionGroupId", missionGroupId);
-    let missions = filterBy(jData.proto.mission, "missionGroupId", missionGroupId);
-
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-
-    let thead = document.createElement("thead");
-
-    let tr = document.createElement("tr");
-
-    let numberTh = document.createElement("th");
-    numberTh.innerText = "N°";
-    tr.appendChild(numberTh);
-
-    let missionTh = document.createElement("th");
-    missionTh.innerText = "Mission";
-    tr.appendChild(missionTh);
-
-    let rewardTh = document.createElement("th");
-    rewardTh.innerText = "Récompense obtenue";
-    tr.appendChild(rewardTh);
-
-    thead.appendChild(tr);
-
-    let tbody = document.createElement("tbody");
-
-    for(let i = 0; i < missions.length; i++) {
-        let tr = document.createElement("tr");
-
-        let numberTd = document.createElement("td");
-        numberTd.innerText = missions[i].number;
-        tr.appendChild(numberTd);
-
-        let missionTd = document.createElement("td");
-        missionTd.innerHTML = getMissionInfo(missions[i]);
-        tr.appendChild(missionTd);
-
-        let rewardTd = document.createElement("td");
-        rewardTd.innerHTML = getItemsFromItemSets(missions[i].itemSetIds);
-        tr.appendChild(rewardTd);
-
-        tbody.appendChild(tr);
-    }
-
-    tr = document.createElement("tr");
-
-    let allMissionsRewardTh = document.createElement("th");
-    allMissionsRewardTh.colSpan = "3";
-    allMissionsRewardTh.innerText = "Après avoir fini 49 missions :";
-    tr.appendChild(allMissionsRewardTh);
-
-    tbody.appendChild(tr);
-    tr = document.createElement("tr");
-
-    let allMissionsRewardTd = document.createElement("td");
-    allMissionsRewardTd.colSpan = "3";
-    allMissionsRewardTd.innerHTML = getItemsFromItemSets(...missionGroup.itemSetId);
-    tr.appendChild(allMissionsRewardTd);
-
-    tbody.appendChild(tr);
-
-    table.appendChild(thead);
-    table.appendChild(tbody);
-
-    passiveListDiv.appendChild(table);
-}
-
-function setPassiveList() {
-    let table = document.createElement("table");
-    table.classList.add("bipcode");
-    table.style.textAlign = "center";
-
-    let tr = document.createElement("tr");
-
-    let thId = document.createElement("th");
-    thId.innerText = "ID";
-
-    let th = document.createElement("th");
-    th.innerText = "Nom";
-
-    let th2 = document.createElement("th");
-    th2.innerText = "Description";
-
-    tr.appendChild(thId);
-    tr.appendChild(th);
-    tr.appendChild(th2);
-
-    table.appendChild(tr);
-
-    Object.keys(jData.lsd.passiveSkillName).forEach(id => {
-        let tr = document.createElement("tr");
-
-        let tdId = document.createElement("td");
-        tdId.innerText = id;
-        tr.appendChild(tdId);
-
-        let tdName = document.createElement("td");
-        tdName.innerHTML = getDetailedPassiveSkillName(id);
-        tr.appendChild(tdName);
-
-        let tdDescr = document.createElement("td");
-        tdDescr.innerText = getPassiveSkillDescr(id);
-        tr.appendChild(tdDescr);
-
-        table.appendChild(tr);
+    return ids.map(id => {
+        const passive = {
+            id,
+            name: getPassiveSkillName(id) || "—",
+            descr: getPassiveSkillDescr(id) || "—",
+            children: (children.get(id) ?? []).map(childId => getPassiveSkillName(childId)).filter(Boolean),
+            extra: isExtraList ? getExtraValues(id) : [],
+        };
+        passive.search = getSearchText([id, passive.name, passive.descr, ...passive.children, ...passive.extra].join("\n"));
+        return passive;
     });
+}
 
-    passiveListDiv.appendChild(table);
+function createPills(texts) {
+    const list = document.createElement("ul");
+    list.className = "subSkills";
+    list.append(...texts.map(text => {
+        const li = document.createElement("li");
+        li.innerText = text;
+        return li;
+    }));
+    return list;
+}
+
+function createRow(passive) {
+    const tr = document.createElement("tr");
+    tr.insertCell().innerText = passive.id;
+
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.innerText = passive.name;
+    tr.appendChild(name);
+
+    const descr = tr.insertCell();
+    descr.innerText = passive.descr;
+    if(passive.children.length > 0)
+        descr.appendChild(createPills(passive.children));
+
+    if(isExtraList)
+        tr.insertCell().appendChild(createPills(passive.extra));
+
+    return tr;
+}
+
+function displayMore() {
+    const rows = results.slice(displayedCount, displayedCount + ROWS_STEP);
+    tbody.append(...rows.map(createRow));
+    displayedCount += rows.length;
+}
+
+function setResults() {
+    const words = getSearchText(document.getElementById("searchInput").value).split(/\s+/).filter(Boolean);
+    results = passives.filter(passive => words.every(word => passive.search.includes(word)));
+
+    document.getElementById("resultsCount").innerText = jData.locale.passivesList.count
+        .replace("{{count}}", results.length.toLocaleString(lng));
+
+    displayedCount = 0;
+    tbody.replaceChildren();
+    displayMore();
 }
 
 function setup() {
-    document.getElementById("pageTitle").innerText = jData.locale.common.adminsubmenu_itemExchange;
-    passiveListDiv = document.getElementById("passivesListDiv");
+    const { adminsubmenu_passives, adminsubmenu_passives_extra } = jData.locale.common;
+    document.getElementById("pageTitle").innerText = isExtraList ? adminsubmenu_passives_extra : adminsubmenu_passives;
 
-    setPassiveList()
+    const { id, name, description, values, search } = jData.locale.passivesList;
+    document.querySelectorAll("#passivesTable thead th").forEach((th, i) => th.innerText = [id, name, description, values][i]);
+    tbody = document.querySelector("#passivesTable tbody");
+    passives = getPassives();
 
-    //populateSelect();
+    const url = new URL(window.location);
+    const searchInput = document.getElementById("searchInput");
+    searchInput.placeholder = search;
+    searchInput.ariaLabel = search;
+    searchInput.value = url.searchParams.get("q") ?? "";
+
+    let timer;
+    searchInput.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const newUrl = new URL(window.location);
+            if(searchInput.value) newUrl.searchParams.set("q", searchInput.value);
+            else newUrl.searchParams.delete("q");
+            window.history.replaceState(null, "", newUrl.toString());
+
+            setResults();
+        }, 150);
+    });
+
+    setResults();
+    document.getElementById("passivesListDiv").hidden = false;
+
+    // The next rows are added before the end of the table is visible. The observer is started again after each step,
+    // because it says nothing when the end is still visible
+    const observer = new IntersectionObserver(entries => {
+        if(!entries.at(-1).isIntersecting || displayedCount >= results.length) return;
+
+        displayMore();
+        observer.unobserve(listEnd);
+        observer.observe(listEnd);
+    }, { rootMargin: "1500px" });
+    const listEnd = document.getElementById("listEnd");
+    observer.observe(listEnd);
 }
 
 getData().then(() => setup());

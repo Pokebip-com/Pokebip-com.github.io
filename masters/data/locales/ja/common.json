@@ -6,6 +6,9 @@
   "adminsubmenu_itemExchange": "Item Exchange",
   "adminsubmenu_lodge": "Lodge",
   "adminsubmenu_missions": "ミッション",
+  "adminsubmenu_passives": "パッシブスキル一覧",
+  "adminsubmenu_passives_extra": "パッシブスキル：追加データ",
+  "adminsubmenu_towerRewards": "タワーの報酬",
   "atk": "こうげき",
   "base_trainer_name": "Trainer (Scottie/Bettie)",
   "category_names": {

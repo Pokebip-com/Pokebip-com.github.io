@@ -6,6 +6,9 @@
   "adminsubmenu_itemExchange": "Item Exchange",
   "adminsubmenu_lodge": "Lodge",
   "adminsubmenu_missions": "任務",
+  "adminsubmenu_passives": "被動技能列表",
+  "adminsubmenu_passives_extra": "被動技能：額外資料",
+  "adminsubmenu_towerRewards": "高塔獎勵",
   "atk": "攻擊",
   "base_trainer_name": "Trainer (Scottie/Bettie)",
   "category_names": {

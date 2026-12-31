@@ -6,6 +6,9 @@
   "adminsubmenu_itemExchange": "Item Exchange",
   "adminsubmenu_lodge": "Lodge",
   "adminsubmenu_missions": "미션",
+  "adminsubmenu_passives": "패시브 스킬 목록",
+  "adminsubmenu_passives_extra": "패시브 스킬: 추가 데이터",
+  "adminsubmenu_towerRewards": "타워 보상",
   "atk": "공격",
   "base_trainer_name": "Trainer (Scottie/Bettie)",
   "category_names": {

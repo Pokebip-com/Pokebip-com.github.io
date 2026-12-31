@@ -1,0 +1,8 @@
+{
+  "count": "Talents : {{count}}",
+  "description": "Description",
+  "id": "ID",
+  "name": "Nom",
+  "search": "Rechercher un nom, une description ou un ID",
+  "values": "Valeurs"
+}

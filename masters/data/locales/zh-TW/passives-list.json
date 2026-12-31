@@ -1,0 +1,8 @@
+{
+  "count": "被動技能：{{count}}",
+  "description": "說明",
+  "id": "ID",
+  "name": "名稱",
+  "search": "搜尋名稱、說明或ID",
+  "values": "數值"
+}

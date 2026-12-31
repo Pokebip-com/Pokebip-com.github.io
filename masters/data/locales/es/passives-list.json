@@ -1,0 +1,8 @@
+{
+  "count": "Habilidades pasivas: {{count}}",
+  "description": "Descripción",
+  "id": "ID",
+  "name": "Nombre",
+  "search": "Buscar un nombre, una descripción o un ID",
+  "values": "Valores"
+}

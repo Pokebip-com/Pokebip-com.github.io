@@ -1,0 +1,8 @@
+{
+  "count": "パッシブスキル：{{count}}",
+  "description": "説明",
+  "id": "ID",
+  "name": "名前",
+  "search": "名前・説明・IDで検索",
+  "values": "値"
+}

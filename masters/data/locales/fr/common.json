@@ -6,6 +6,9 @@
   "adminsubmenu_itemExchange": "Item Exchange",
   "adminsubmenu_lodge": "Lodge",
   "adminsubmenu_missions": "Missions",
+  "adminsubmenu_passives": "Liste des talents",
+  "adminsubmenu_passives_extra": "Talents : données extra",
+  "adminsubmenu_towerRewards": "Récompenses des tours",
   "atk": "Attaque",
   "base_trainer_name": "Dresseur (Scottie/Bettie)",
   "category_names": {

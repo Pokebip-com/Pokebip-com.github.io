@@ -1,0 +1,8 @@
+{
+  "count": "패시브 스킬: {{count}}",
+  "description": "설명",
+  "id": "ID",
+  "name": "이름",
+  "search": "이름, 설명 또는 ID 검색",
+  "values": "값"
+}

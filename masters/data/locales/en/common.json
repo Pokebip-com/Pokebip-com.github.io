@@ -6,6 +6,9 @@
   "adminsubmenu_itemExchange": "Item Exchange",
   "adminsubmenu_lodge": "Lodge",
   "adminsubmenu_missions": "Missions",
+  "adminsubmenu_passives": "Passive Skill List",
+  "adminsubmenu_passives_extra": "Passive Skills: Extra Data",
+  "adminsubmenu_towerRewards": "Tower Rewards",
   "atk": "Attack",
   "base_trainer_name": "Trainer (Scottie/Bettie)",
   "category_names": {
