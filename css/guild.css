@@ -1,12 +1,67 @@
 /* Page « Mon Arène » (masters/guild.html) */
 #guildApp, .g-dialog {
-    --g-blue: #4879ab;
-    --g-dark: #2c4259;
-    --g-line: #a4bfef;
-    --g-soft: #e4f4ff;
+    --g-blue: #4879ab;       /* titres, onglet et choix actifs */
+    --g-blue-hover: #38638f;
+    --g-edge: #4879ab;       /* bord des cartes et des boutons */
+    --g-dark: #2c4259;       /* texte des boutons et des onglets */
+    --g-text: #222;
     --g-muted: #4d5b68;
+    --g-panel: #f4f8fd;
+    --g-field: #fff;         /* champs et boutons */
+    --g-field-edge: #8aa4bf;
+    --g-soft: #dbe8f6;       /* onglets, survol, noms des lignes */
+    --g-selected: #cfe3f7;
+    --g-line: #d3e0ee;       /* séparateurs */
+    --g-badge: #dfe8f2;
+    --g-badge-text: #22384e;
+    --g-ex: #ffe08a;
+    --g-ex-text: #4a3500;
+    --g-rule: #ffe3dc;
+    --g-rule-text: #5c1a0e;
+    --g-red: #b3261e;
+    --g-red-soft: #fdecea;
+    --g-done: #dff2e1;
+    --g-done-text: #14401d;
+    --g-weak: #eceff2;
+    --g-weak-text: #5c6670;
     font-size: 15px;
     line-height: 1.45;
+}
+
+/* Thème sombre (avec css/dark.css) */
+[data-theme="dark"] :is(#guildApp, .g-dialog) {
+    --g-blue: #2f5f8c;
+    --g-blue-hover: #3a71a5;
+    --g-edge: #3d678c;
+    --g-dark: #dae8f3;
+    --g-text: #dae8f3;
+    --g-muted: #a9bfd0;
+    --g-panel: #1a2c3c;
+    --g-field: #0e1a25;
+    --g-field-edge: #55748d;
+    --g-soft: #274155;
+    --g-selected: #234561;
+    --g-line: #34506a;
+    --g-badge: #34506a;
+    --g-badge-text: #dae8f3;
+    --g-ex: #6b5310;
+    --g-ex-text: #ffe9ad;
+    --g-rule: #5a2a22;
+    --g-rule-text: #ffd9d0;
+    --g-red: #ff9a92;
+    --g-red-soft: #4a2226;
+    --g-done: #1d4a2e;
+    --g-done-text: #c9f0d2;
+    --g-weak: #15232f;
+    --g-weak-text: #93a8b8;
+}
+
+[data-theme="dark"] .g-dialog a {
+    color: #f3a6a6;
+}
+
+[data-theme="dark"] .g-choice-icon[aria-pressed=true] {
+    box-shadow: inset 0 0 0 2px var(--dark-accent);
 }
 
 #guildApp {
@@ -23,8 +78,9 @@
 }
 
 .g-panel {
-    background: #fff;
-    border: 1px solid var(--g-line);
+    background: var(--g-panel);
+    border: 1px solid var(--g-edge);
+    border-radius: 12px;
     padding: 14px;
     margin: 0 0 12px;
 }
@@ -55,7 +111,7 @@
 }
 
 .g-error {
-    color: #b3261e;
+    color: var(--g-red);
     font-weight: 600;
 }
 
@@ -74,10 +130,10 @@
     width: 100%;
     min-height: 40px;
     padding: 6px 10px;
-    border: 1px solid #8aa4bf;
-    border-radius: 4px;
-    background: #fff;
-    color: #222;
+    border: 1px solid var(--g-field-edge);
+    border-radius: 8px;
+    background: var(--g-field);
+    color: var(--g-text);
     font: inherit;
     font-size: 16px; /* évite le zoom automatique sur iPhone */
 }
@@ -110,9 +166,9 @@
 .g-btn {
     min-height: 40px;
     padding: 6px 14px;
-    border: 1px solid var(--g-blue);
-    border-radius: 4px;
-    background: #fff;
+    border: 1px solid var(--g-edge);
+    border-radius: 8px;
+    background: var(--g-field);
     color: var(--g-dark);
     font: inherit;
     font-weight: 600;
@@ -134,7 +190,7 @@
 }
 
 .g-primary:hover {
-    background: #38638f;
+    background: var(--g-blue-hover);
 }
 
 .g-discord {
@@ -150,12 +206,12 @@
 }
 
 .g-danger {
-    border-color: #b3261e;
-    color: #b3261e;
+    border-color: var(--g-red);
+    color: var(--g-red);
 }
 
 .g-danger:hover {
-    background: #fdecea;
+    background: var(--g-red-soft);
 }
 
 .g-link {
@@ -206,9 +262,10 @@
 .g-tab {
     min-height: 44px;
     padding: 8px 16px;
-    border: 1px solid var(--g-line);
+    border: 1px solid var(--g-edge);
     border-bottom: 0;
-    background: #eaeff5;
+    border-radius: 10px 10px 0 0;
+    background: var(--g-soft);
     color: var(--g-dark);
     font: inherit;
     font-weight: 600;
@@ -217,8 +274,11 @@
 
 .g-tab[aria-current] {
     background: var(--g-blue);
-    border-color: var(--g-blue);
     color: #fff;
+}
+
+.g-tab:not([aria-current]):hover {
+    background: var(--g-selected);
 }
 
 /* Collection */
@@ -392,18 +452,18 @@
 }
 
 .g-badge {
-    padding: 0 5px;
-    border-radius: 3px;
-    background: #dfe8f2;
-    color: #22384e;
+    padding: 1px 9px;
+    border-radius: 12px;
+    background: var(--g-badge);
+    color: var(--g-badge-text);
     font-size: 12px;
     line-height: 18px;
     white-space: nowrap;
 }
 
 .g-ex {
-    background: #ffe08a;
-    color: #4a3500;
+    background: var(--g-ex);
+    color: var(--g-ex-text);
 }
 
 /* Fenêtres */
@@ -412,9 +472,10 @@
     max-height: calc(100dvh - 16px);
     margin: auto;
     padding: 0;
-    border: 1px solid var(--g-dark);
-    background: #fff;
-    color: #222;
+    border: 1px solid var(--g-edge);
+    border-radius: 12px;
+    background: var(--g-panel);
+    color: var(--g-text);
 }
 
 .g-dialog::backdrop {
@@ -495,12 +556,16 @@
     min-width: 44px;
     min-height: 40px;
     padding: 4px 9px;
-    border: 1px solid #8aa4bf;
-    border-radius: 4px;
-    background: #fff;
-    color: #222;
+    border: 1px solid var(--g-field-edge);
+    border-radius: 8px;
+    background: var(--g-field);
+    color: var(--g-text);
     font: inherit;
     cursor: pointer;
+}
+
+.g-choice:not([aria-pressed=true]):hover {
+    background: var(--g-soft);
 }
 
 .g-choice[aria-pressed=true] {
@@ -548,7 +613,7 @@
 .g-filter-section {
     margin-top: 10px;
     padding-top: 6px;
-    border-top: 1px solid #c9d6e4;
+    border-top: 1px solid var(--g-line);
 }
 
 .g-filter-section > fieldset:first-of-type {
@@ -579,8 +644,8 @@
 }
 
 .g-choice-icon[aria-pressed=true] {
-    background: #cfe3f7;
-    color: #222;
+    background: var(--g-selected);
+    color: var(--g-text);
     box-shadow: inset 0 0 0 2px var(--g-blue);
 }
 
@@ -653,8 +718,8 @@ legend .g-mode {
     align-items: center;
     gap: 6px;
     padding-left: 6px;
-    border: 1px solid var(--g-blue);
-    border-radius: 4px;
+    border: 1px solid var(--g-edge);
+    border-radius: 8px;
     background: var(--g-soft);
 }
 
@@ -668,6 +733,7 @@ legend .g-mode {
     height: 40px;
     border: 0;
     background: none;
+    color: inherit;
     font-size: 22px;
     cursor: pointer;
 }
@@ -682,25 +748,59 @@ legend .g-mode {
     gap: 6px;
     width: 100%;
     padding: 3px 8px;
-    border: 1px solid #c3cedb;
+    border: 1px solid var(--g-field-edge);
     border-top: 0;
-    background: #fff;
-    color: #222;
+    background: var(--g-field);
+    color: var(--g-text);
     font: inherit;
     text-align: left;
     cursor: pointer;
 }
 
 .g-suggestions button:hover {
-    background: #fff0e0;
+    background: var(--g-soft);
 }
 
 .g-table {
+    position: relative;
+    z-index: 0; /* les noms fixes des lignes passent sous le menu du site */
+    width: fit-content;
+    max-width: 100%;
     overflow-x: auto;
+    border: 1px solid var(--g-edge);
+    border-radius: 12px;
 }
 
 .g-table table {
     margin: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#guildApp .g-table :is(th, td) {
+    border: 0;
+}
+
+#guildApp .g-table tr {
+    background: none;
+}
+
+#guildApp .g-table thead th {
+    background: var(--g-blue);
+    color: #fff;
+}
+
+#guildApp .g-table :is(tbody, tfoot) :is(th, td) {
+    padding: 4px 10px;
+    border-top: 1px solid var(--g-line);
+}
+
+/* Nom de la ligne : reste visible quand le tableau défile */
+#guildApp .g-table :is(tbody, tfoot) th {
+    background: var(--g-soft);
+    color: var(--g-text);
+    text-align: left;
 }
 
 .g-table thead th {
@@ -720,8 +820,8 @@ legend .g-mode {
 }
 
 #guildApp .g-weak {
-    background: #eceff2;
-    color: #5c6670;
+    background: var(--g-weak);
+    color: var(--g-weak-text);
 }
 
 .g-weak .g-still {
@@ -749,7 +849,7 @@ legend .g-mode {
 
 .g-avatar {
     border-radius: 50%;
-    background: #dfe8f2;
+    background: var(--g-badge);
 }
 
 .g-member-main {
@@ -818,7 +918,7 @@ legend .g-mode {
     justify-content: space-between;
     gap: 6px 12px;
     padding: 6px 0;
-    border-top: 1px solid #dfe8f2;
+    border-top: 1px solid var(--g-line);
 }
 
 .g-attacks small, .g-plan-members small {
@@ -835,10 +935,10 @@ legend .g-mode {
     width: 100%;
     min-height: 40px;
     padding: 6px 10px;
-    border: 1px solid #8aa4bf;
-    border-radius: 4px;
-    background: #fff;
-    color: #222;
+    border: 1px solid var(--g-field-edge);
+    border-radius: 8px;
+    background: var(--g-field);
+    color: var(--g-text);
     font: inherit;
     font-size: 16px;
 }
@@ -863,16 +963,16 @@ legend .g-mode {
 }
 
 .g-cell:hover {
-    background: #fff0e0;
+    background: var(--g-selected);
 }
 
 #guildApp td.g-done, #guildApp .g-round.g-done {
-    background: #dff2e1;
-    color: #14401d;
+    background: var(--g-done);
+    color: var(--g-done-text);
 }
 
 .g-over {
-    color: #b3261e;
+    color: var(--g-red);
     font-weight: 600;
 }
 
@@ -948,8 +1048,8 @@ legend .g-mode {
 }
 
 .g-rule {
-    background: #ffe3dc;
-    color: #5c1a0e;
+    background: var(--g-rule);
+    color: var(--g-rule-text);
     white-space: normal;
 }
 
@@ -964,9 +1064,16 @@ legend .g-mode {
         padding: 10px;
     }
 
+    /* Sur plusieurs lignes : des boutons entiers */
+    .g-tabs {
+        margin-bottom: 10px;
+    }
+
     .g-tab {
         flex: 1;
         padding: 8px 6px;
+        border-bottom: 1px solid var(--g-edge);
+        border-radius: 8px;
     }
 
     .g-grid {
